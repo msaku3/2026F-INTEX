@@ -14,6 +14,17 @@ app.get('/about', (req, res) => res.render('about'));
 app.get('/get-involved', (req, res) => res.render('get-involved'));
 app.get('/donate', (req, res) => res.render('donate'));
 
+app.get('/explore', (req, res) => res.render('explore'));
+app.get('/contact', (req, res) => {
+  const contact = {
+    name: process.env.SRCA_CONTACT_NAME,
+    role: process.env.SRCA_CONTACT_ROLE,
+    email: process.env.SRCA_CONTACT_EMAIL
+  };
+
+  res.render('contact', { contact, inquiryPath: null });
+});
+
 if (require.main === module) {
   app.listen(port, () => {
     console.log(`SR&C website is running at http://localhost:${port}`);
