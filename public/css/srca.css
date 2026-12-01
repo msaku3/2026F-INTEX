@@ -1,0 +1,73 @@
+:root {
+  --srca-cream: #f8f5ed;
+  --srca-teal: #154f49;
+  --srca-ink: #213630;
+}
+
+body {
+  background: var(--srca-cream);
+  color: var(--srca-ink);
+}
+
+.srca-hero {
+  background: var(--srca-teal);
+  color: white;
+  border-radius: 1rem;
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+
+.srca-hero h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  max-width: 18ch;
+}
+
+.srca-hero p {
+  max-width: 55ch;
+}
+
+.srca-pillar {
+  background: white;
+  border: 1px solid #ddd8cd;
+  border-radius: 1rem;
+  padding: 1.5rem;
+}
+
+.srca-slide-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.srca-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.srca-pillar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.srca-pillar-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.srca-pillar .btn {
+  margin-top: auto;
+}
+
+@media (max-width: 767.98px) {
+  .srca-pillars {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}

@@ -5,27 +5,104 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Explore SRCA</title>
   <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/srca.css">
 </head>
 <body>
   <nav class="container py-3 d-flex flex-wrap gap-3 border-bottom" aria-label="Main navigation">
     <a href="/">Home</a><a href="/about">About</a><a href="/explore" aria-current="page">Explore</a><a href="/contact">Contact</a><a href="/get-involved">Get involved</a>
   </nav>
   <main class="container py-4">
-    <h1>Explore SRCA</h1>
-    <p>Learn how Solomon Rise &amp; Care Association supports communities in the Solomon Islands.</p>
-    <section aria-labelledby="pillars">
-      <h2 id="pillars">Our areas of work</h2>
-      <ul>
-        <li><strong>Education</strong> — Support opportunities to learn and develop skills.</li>
-        <li><strong>Basic human needs</strong> — Support access to essentials such as clean water and shelter.</li>
-        <li><strong>Job creation</strong> — Help create local employment through small businesses.</li>
-      </ul>
-    </section>
-    <section aria-labelledby="tourism">
-      <h2 id="tourism">Proposed initiative: community-led tourism</h2>
-      <p>Local guides and artisans could offer snorkeling, guided history tours, and coconut craft workshops. Visitors would pay to participate, providing income for local hosts. Hosts would choose which stories and traditions to share and build on skills and resources they already have.</p>
-    </section>
-    <a href="/contact" class="btn btn-primary">Contact SRCA</a>
+    <section class="srca-hero mb-5" aria-labelledby="explore-title">
+  <div class="row align-items-center g-4">
+    <div class="col-12 col-lg-7">
+      <h1 id="explore-title">Explore SRCA’s work in the Solomon Islands</h1>
+      <p class="lead">
+        Learn how Solomon Rise &amp; Care Association supports education,
+        basic human needs, and local job creation.
+      </p>
+      <a href="/contact" class="btn btn-light">Contact SRCA</a>
+    </div>
+
+    <div class="col-12 col-lg-5">
+      <div id="srcaPhotos" class="carousel slide" role="region" aria-label="SRCA photo slideshow" data-bs-ride="carousel" data-bs-interval="5000">
+        <div class="carousel-inner rounded-3">
+          <div class="carousel-item active">
+            <img src="/images/Education - 1.JPG" class="srca-slide-photo"
+                 alt="Describe what is shown in the first photo">
+          </div>
+          <div class="carousel-item">
+            <img src="/images/Field Officers.JPG" class="srca-slide-photo"
+                 alt="Describe what is shown in the second photo" loading="lazy">
+          </div>
+          <div class="carousel-item">
+            <img src="/images/Water Tank - 2.JPG" class="srca-slide-photo"
+                 alt="Describe what is shown in the third photo" loading="lazy">
+          </div>
+        </div>
+
+        <button class="carousel-control-prev" type="button"
+                data-bs-target="#srcaPhotos" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Previous photo</span>
+        </button>
+
+        <button class="carousel-control-next" type="button"
+                data-bs-target="#srcaPhotos" data-bs-slide="next">
+          <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Next photo</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="mb-5" aria-labelledby="pillars-title">
+  <h2 id="pillars-title" class="mb-3">Our areas of work</h2>
+
+  <div class="srca-pillars">
+    <article class="srca-pillar">
+      <img class="srca-pillar-photo" src="/images/Education%20-%202.JPG"
+           alt="Students working together in a classroom" loading="lazy">
+
+      <h3>Education</h3>
+      <p>Support opportunities to learn and develop skills.</p>
+      <a class="btn btn-outline-dark" href="#education">
+        Explore education projects
+      </a>
+    </article>
+
+    <article class="srca-pillar">
+      <img class="srca-pillar-photo" src="/images/Home%20Repair%20-%20After.JPG"
+           alt="A home after repairs" loading="lazy">
+
+      <h3>Basic human needs</h3>
+      <p>Support access to essentials such as clean water and shelter.</p>
+      <a class="btn btn-outline-dark" href="#basic-needs">
+        Explore basic needs projects
+      </a>
+    </article>
+
+    <article class="srca-pillar">
+      <img class="srca-pillar-photo" src="/images/Small%20business%20classes.JPG"
+           alt="Participants in a small business class" loading="lazy">
+
+      <h3>Job creation</h3>
+      <p>Help create local employment through small businesses.</p>
+      <a class="btn btn-outline-dark" href="#job-creation">
+        Explore job creation projects
+      </a>
+    </article>
+  </div>
+</section>
+<section class="srca-pillar mb-4" aria-labelledby="tourism-title">
+  <h2 id="tourism-title">Proposed initiative: community-led tourism</h2>
+  <p class="mb-0">
+    Local guides and artisans could offer snorkeling, guided history tours,
+    and coconut craft workshops. Visitors would pay to participate, providing
+    income for local hosts. Hosts would choose which stories and traditions
+    to share and build on skills and resources they already have.
+  </p>
+</section>
   </main>
+  <script src="/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
