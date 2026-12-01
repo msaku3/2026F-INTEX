@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#284d37">
+  <meta name="description" content="Explore local businesses and community projects connected with Solomon Rise and Care Association.">
+  <title>Explore | Solomon Rise &amp; Care Association</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    :root { --forest:#284d37; --leaf:#557c46; --water:#4f7f8a; --sky:#dbe8e5; --sand:#e8e0ce; --paper:#f8f7f2; --white:#fff; --ink:#272e29; --muted:#657068; --line:#d7d9cf; --head:'Barlow Condensed','Arial Narrow',sans-serif; --body:'Lato',Arial,sans-serif; --max:1160px; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; color:var(--ink); background:var(--paper); font-family:var(--body); }
+    a { color:inherit; }
+    .wrap { width:min(var(--max),calc(100% - 56px)); margin-inline:auto; }
+    .skip { position:absolute; top:-50px; left:12px; z-index:20; padding:10px 14px; background:#fff; color:var(--forest); }
+    .skip:focus { top:12px; }
+    .header { background:var(--forest); color:#fff; }
+    .nav { min-height:78px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,.23); }
+    .brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; }
+    .brand-mark { width:37px; height:37px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.75); border-radius:50%; font:700 11px var(--head); }
+    .brand-copy { font:700 13px var(--head); letter-spacing:.08em; text-transform:uppercase; line-height:1.05; }
+    .brand-copy small { display:block; margin-top:4px; font:400 9px var(--body); letter-spacing:.2em; }
+    .links { display:flex; align-items:center; gap:28px; }
+    .links a { color:#fff; font-size:12px; font-weight:700; text-decoration:none; }
+    .links a:hover { text-decoration:underline; text-underline-offset:5px; }
+    .links .current { text-decoration:underline; text-underline-offset:6px; text-decoration-color:#d8c98c; }
+    .links .login { padding:9px 13px; border:1px solid rgba(255,255,255,.58); border-radius:2px; }
+    .menu { display:none; padding:9px 12px; color:#fff; border:1px solid rgba(255,255,255,.7); background:transparent; }
+
+    .page-intro { padding:64px 0 42px; background:var(--paper); }
+    .eyebrow { margin:0 0 9px; color:var(--leaf); font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; }
+    h1,h2,h3,p { margin-top:0; }
+    h1,h2 { color:var(--forest); font-family:var(--head); font-weight:700; line-height:.98; text-transform:uppercase; }
+    h1 { max-width:800px; margin-bottom:14px; font-size:clamp(46px,7vw,78px); letter-spacing:.015em; }
+    .intro-copy { max-width:670px; margin:0; color:var(--muted); font-size:14px; line-height:1.75; }
+
+    .featured { padding:0 0 68px; background:var(--paper); }
+    .section-top { display:flex; align-items:end; justify-content:space-between; gap:22px; margin-bottom:20px; }
+    .section-top h2 { margin:0; font-size:34px; }
+    .section-top p { max-width:390px; margin:0; color:var(--muted); font-size:11px; line-height:1.6; }
+    .feature-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+    .feature { background:#fff; }
+    .feature img { display:block; width:100%; height:152px; object-fit:cover; }
+    .feature-content { padding:13px 14px 15px; }
+    .feature-type { display:block; margin-bottom:7px; color:var(--leaf); font-size:9px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; }
+    .feature h3 { margin:0 0 6px; color:var(--forest); font:700 20px/1.02 var(--head); text-transform:uppercase; }
+    .feature p { margin:0; color:var(--muted); font-size:10px; line-height:1.55; }
+
+    .map-section { padding:65px 0 78px; background:var(--sky); }
+    .map-heading { display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:22px; }
+    .map-heading h2 { margin:0; font-size:clamp(38px,5vw,55px); }
+    .map-heading p { max-width:400px; margin:0; color:#53645e; font-size:12px; line-height:1.65; }
+    .explore-grid { display:grid; grid-template-columns:340px 1fr; gap:16px; align-items:stretch; }
+    .listing-panel { padding:17px; background:#fff; }
+    .search { width:100%; height:42px; padding:0 12px; border:1px solid var(--line); border-radius:2px; color:var(--ink); background:#fff; font:13px var(--body); }
+    .filters { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 14px; }
+    .filter { padding:7px 10px; border:1px solid var(--line); border-radius:20px; color:var(--forest); background:white; font:700 10px var(--body); cursor:pointer; }
+    .filter[aria-pressed="true"] { border-color:var(--forest); color:#fff; background:var(--forest); }
+    .listings { display:grid; gap:8px; max-height:415px; overflow:auto; }
+    .listing { padding:12px; border:1px solid #e3e5de; background:#fbfbf7; cursor:pointer; }
+    .listing:hover,.listing:focus-visible { border-color:var(--leaf); }
+    .listing-tag { display:block; margin-bottom:4px; color:var(--leaf); font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+    .listing h3 { margin:0 0 4px; color:var(--forest); font:700 19px/1 var(--head); text-transform:uppercase; }
+    .listing p { margin:0; color:var(--muted); font-size:10px; line-height:1.45; }
+    .map-wrap { position:relative; min-height:490px; overflow:hidden; border:1px solid rgba(40,77,55,.16); background:#e7e8df; }
+    #map { width:100%; height:490px; }
+    .map-fallback { display:none; position:absolute; inset:0; background:linear-gradient(135deg,#e8ece4,#d9e6e3); }
+    .map-fallback svg { width:100%; height:100%; }
+    .map-demo-note { position:absolute; z-index:500; top:12px; left:12px; max-width:260px; padding:9px 12px; border:1px solid rgba(40,77,55,.18); background:rgba(255,255,255,.94); color:var(--forest); font-size:10px; line-height:1.45; }
+    .map-error { display:none; position:absolute; inset:auto 12px 12px; z-index:500; padding:10px; background:#fff; color:var(--soil,#57493a); font-size:10px; }
+    .listing-cta { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:18px; padding:18px 20px; background:var(--sand); }
+    .listing-cta strong { display:block; margin-bottom:4px; color:var(--forest); font:700 21px var(--head); text-transform:uppercase; }
+    .listing-cta span { color:#59635b; font-size:11px; line-height:1.5; }
+    .button { display:inline-flex; min-height:39px; align-items:center; justify-content:center; padding:0 16px; border:0; border-radius:999px; color:#fff; background:var(--forest); font:700 10px var(--body); letter-spacing:.06em; text-decoration:none; text-transform:uppercase; cursor:pointer; white-space:nowrap; }
+    .button:hover { background:var(--leaf); }
+
+    .form-section { padding:70px 0 78px; background:var(--paper); }
+    .form-grid { display:grid; grid-template-columns:.8fr 1.2fr; gap:60px; align-items:start; }
+    .form-copy h2 { margin-bottom:13px; font-size:clamp(38px,5vw,52px); }
+    .form-copy p:not(.eyebrow) { max-width:360px; color:var(--muted); font-size:12px; line-height:1.7; }
+    .form-card { padding:23px; background:#fff; border:1px solid #e5e4dc; }
+    .form-card h3 { margin:0 0 6px; color:var(--forest); font:700 24px var(--head); text-transform:uppercase; }
+    .form-help { margin-bottom:18px; color:var(--muted); font-size:10px; line-height:1.6; }
+    .form-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .field { display:grid; gap:5px; }
+    .field.full { grid-column:1/-1; }
+    .field label { color:var(--forest); font-size:10px; font-weight:700; }
+    .field input,.field select,.field textarea { width:100%; min-height:39px; padding:9px 10px; border:1px solid var(--line); border-radius:2px; color:var(--ink); background:#fff; font:12px var(--body); }
+    .field textarea { min-height:84px; resize:vertical; }
+    .consent { display:flex; gap:8px; align-items:flex-start; margin:13px 0; color:var(--muted); font-size:10px; line-height:1.5; }
+    .consent input { margin-top:2px; }
+    .form-status { min-height:17px; margin:10px 0 0; color:var(--forest); font-size:10px; }
+    .review-note { margin:15px 0 0; padding-top:12px; border-top:1px solid var(--line); color:var(--muted); font-size:9px; line-height:1.55; }
+
+    footer { padding:25px 0; color:rgba(255,255,255,.82); background:#26382d; }
+    .footer-row { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    .footer-row p { margin:0; font-size:10px; line-height:1.65; }
+    .footer-row a { color:white; font-size:11px; }
+    .footer-bottom { display:flex; justify-content:space-between; gap:15px; margin-top:17px; padding-top:12px; border-top:1px solid rgba(255,255,255,.2); color:rgba(255,255,255,.57); font-size:9px; }
+    :focus-visible { outline:3px solid #d9c078; outline-offset:3px; }
+
+    @media (max-width:900px) {
+      .feature-grid { grid-template-columns:repeat(2,1fr); }
+      .explore-grid { grid-template-columns:300px 1fr; }
+      .form-grid { gap:32px; }
+    }
+    @media (max-width:650px) {
+      .wrap { width:calc(100% - 32px); }
+      .nav { min-height:68px; }
+      .menu { display:block; }
+      .links { display:none; position:absolute; z-index:900; top:68px; right:16px; left:16px; flex-direction:column; align-items:stretch; gap:0; padding:8px 14px; background:rgba(40,77,55,.98); }
+      .links.open { display:flex; }
+      .links a { padding:12px 0; border-bottom:1px solid rgba(255,255,255,.15); font-size:12px; }
+      .links .login { margin:8px 0; padding:10px; text-align:center; }
+      .page-intro { padding:48px 0 32px; }
+      .section-top,.map-heading { align-items:start; flex-direction:column; gap:10px; }
+      .section-top h2 { font-size:30px; }
+      .feature-grid { grid-template-columns:1fr 1fr; gap:9px; }
+      .feature img { height:115px; }
+      .feature-content { padding:10px; }
+      .feature h3 { font-size:17px; }
+      .feature p { font-size:9px; }
+      .map-section { padding:50px 0 56px; }
+      .explore-grid { grid-template-columns:1fr; }
+      .listings { max-height:280px; }
+      .map-wrap { min-height:370px; order:-1; }
+      #map { height:370px; }
+      .listing-cta { align-items:flex-start; flex-direction:column; }
+      .form-section { padding:55px 0; }
+      .form-grid { grid-template-columns:1fr; gap:17px; }
+      .form-fields { grid-template-columns:1fr; }
+      .field.full { grid-column:auto; }
+      .form-card { padding:17px; }
+      .footer-row,.footer-bottom { align-items:flex-start; flex-direction:column; }
+    }
+    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { transition:none!important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="wrap nav">
+      <a class="brand" href="/" aria-label="Solomon Rise and Care Association home"><span class="brand-mark" aria-hidden="true">SR&amp;C</span><span class="brand-copy">Solomon Rise &amp; Care<small>Association</small></span></a>
+      <button class="menu" type="button" aria-expanded="false" aria-controls="site-links">Menu</button>
+      <nav class="links" id="site-links" aria-label="Main navigation"><a href="/">Home</a><a href="/explore">Explore</a><a class="current" href="/explore-map" aria-current="page">Impact map</a><a href="/about">About &amp; impact</a><a href="/#contact">Get involved</a><a class="login" href="/admin">Admin login</a></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-intro">
+      <div class="wrap"><p class="eyebrow">Explore the Solomon Islands</p><h1>Local businesses<br>&amp; projects</h1><p class="intro-copy">Discover community businesses, learning opportunities, and projects connected with Solomon Rise and Care. Browse the map or suggest a listing for review.</p></div>
+    </section>
+
+    <section class="featured" aria-labelledby="featured-title">
+      <div class="wrap">
+        <div class="section-top"><h2 id="featured-title">Featured businesses &amp; projects</h2><p>These examples use the photos provided for the draft. Confirm the details and public photo permissions before publishing listings.</p></div>
+        <div class="feature-grid">
+          <article class="feature"><img src="/assets/business-classes.jpg" alt="Community members attending a small business class"><div class="feature-content"><span class="feature-type">Business learning</span><h3>Small business classes</h3><p>Community learning and local enterprise.</p></div></article>
+          <article class="feature"><img src="/assets/project-team.jpg" alt="A local team working on a construction project"><div class="feature-content"><span class="feature-type">Community project</span><h3>Building together</h3><p>Project work that supports safer homes.</p></div></article>
+          <article class="feature"><img src="/assets/office-team.jpg" alt="Community members gathered for a meeting"><div class="feature-content"><span class="feature-type">Community</span><h3>Learning together</h3><p>People sharing knowledge and support.</p></div></article>
+          <article class="feature"><img src="/assets/shoreline.jpg" alt="Homes and a wooden pier beside the water"><div class="feature-content"><span class="feature-type">Local places</span><h3>Island communities</h3><p>Explore places where community life happens.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="map-section" id="where" aria-labelledby="map-title">
+      <div class="wrap">
+        <div class="map-heading"><div><p class="eyebrow">Find a listing</p><h2 id="map-title">Where are they?</h2></div><p>Choose a marker to view a listing. Search by name or filter by business and project type.</p></div>
+        <div class="explore-grid">
+          <aside class="listing-panel" aria-label="Search and listing results">
+            <label class="eyebrow" for="listing-search">Search listings</label>
+            <input class="search" id="listing-search" type="search" placeholder="Business, project, or area">
+            <div class="filters" role="group" aria-label="Filter listings">
+              <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
+              <button class="filter" type="button" data-filter="business" aria-pressed="false">Businesses</button>
+              <button class="filter" type="button" data-filter="project" aria-pressed="false">Projects</button>
+            </div>
+            <div class="listings" id="listing-results" aria-live="polite"></div>
+            <div class="listing-cta"><div><strong>Know a local listing?</strong><span>Suggest a business or project for the team to review.</span></div><a class="button" href="#suggest">Suggest a listing</a></div>
+          </aside>
+          <div class="map-wrap">
+            <div class="map-demo-note" id="map-note">Sample pins are for layout only. Real locations must come from approved listing records.</div>
+            <div id="map" role="application" aria-label="Interactive map of the Solomon Islands"></div>
+            <div class="map-fallback" id="map-fallback" aria-label="Illustrative map preview with sample pins">
+              <svg viewBox="0 0 900 520" role="img" aria-labelledby="fallback-title fallback-description">
+                <title id="fallback-title">Illustrative Solomon Islands map preview</title>
+                <desc id="fallback-description">A simplified chain of islands with three clearly marked sample positions.</desc>
+                <rect width="900" height="520" fill="#dce9e4"/>
+                <path d="M0 110c135 30 188-15 302 11s149 74 270 52 206-65 328-13" fill="none" stroke="#c4d9d1" stroke-width="2"/>
+                <path d="M-20 420c130-52 205-25 305-11s174-41 292-13 205 27 360-10" fill="none" stroke="#c4d9d1" stroke-width="2"/>
+                <g fill="#8fa77c" stroke="#66865c" stroke-width="2">
+                  <path d="M78 190c18-23 44-25 59-11s12 26 33 30 19 24-1 33-43-1-58-14-44-16-33-38Z"/>
+                  <path d="M206 252c11-17 30-22 43-13s16 19 29 22 7 20-10 25-24-2-35-10-37-7-27-24Z"/>
+                  <path d="M310 187c31-22 57-18 81-10s38 1 62 14 57 15 77 4 41-6 53 8-14 25-42 24-44 9-61 15-26 23-53 18-46-10-69-7-28 16-48 7-8-22-24-30-17-26 24-43Z"/>
+                  <path d="M506 276c25-21 53-18 68-5s13 25 42 25 37 13 23 27-41 10-65 4-30 4-50-1-43-29-18-50Z"/>
+                  <path d="M655 205c20-17 44-18 61-6s27 10 45 4 38 5 39 21-18 23-39 19-31 7-54 4-75-20-52-42Z"/>
+                  <path d="M751 324c17-12 33-11 45-2s26 9 38 4 27 6 23 17-21 15-39 10-26 5-42 0-43-17-25-29Z"/>
+                </g>
+                <g fill="#284d37" stroke="#fff" stroke-width="4">
+                  <circle cx="370" cy="213" r="12"/><circle cx="554" cy="290" r="12"/><circle cx="725" cy="220" r="12"/>
+                </g>
+                <g font-family="Arial,sans-serif" font-size="12" fill="#284d37" font-weight="700">
+                  <text x="386" y="208">SAMPLE 1</text><text x="570" y="286">SAMPLE 2</text><text x="741" y="216">SAMPLE 3</text>
+                </g>
+                <text x="450" y="486" text-anchor="middle" fill="#547066" font-family="Arial,sans-serif" font-size="13">Illustrative layout only · sample pins are not confirmed locations</text>
+              </svg>
+            </div>
+            <div class="map-error" id="map-error">The live map could not load. The sample map preview is shown instead.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section" id="suggest" aria-labelledby="form-title">
+      <div class="wrap form-grid">
+        <div class="form-copy"><p class="eyebrow">Open listings</p><h2 id="form-title">Suggest a business or project.</h2><p>Know a local business or community project that should be included? Send a suggestion for the SRCA team to review.</p></div>
+        <form class="form-card" id="listing-form">
+          <h3>Suggest a listing</h3><p class="form-help">This page is a visual draft. The form does not save or send information yet.</p>
+          <div class="form-fields">
+            <div class="field"><label for="entry-type">Listing type</label><select id="entry-type" required><option value="">Choose one</option><option>Business</option><option>Project</option></select></div>
+            <div class="field"><label for="entry-name">Business or project name</label><input id="entry-name" name="name" required maxlength="100" placeholder="Name"></div>
+            <div class="field"><label for="entry-province">Province or area</label><input id="entry-province" name="area" required maxlength="100" placeholder="Where is it?"></div>
+            <div class="field"><label for="entry-contact">Contact email</label><input id="entry-contact" name="email" type="email" placeholder="Optional"></div>
+            <div class="field full"><label for="entry-description">Short description</label><textarea id="entry-description" name="description" maxlength="500" placeholder="What should people know?"></textarea></div>
+          </div>
+          <label class="consent"><input type="checkbox" required><span>I have permission to share this information and any photos with Solomon Rise and Care.</span></label>
+          <button class="button" type="submit">Submit for review</button>
+          <p class="form-status" id="form-status" aria-live="polite"></p>
+          <p class="review-note">Suggested listings should be reviewed by SRCA staff before they appear publicly. Do not include private information about people receiving assistance.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap"><div class="footer-row"><p><strong>Solomon Rise and Care Association</strong><br>Unit F, Ace Compound, Kukum Highway<br>Honiara, Solomon Islands</p><p><a href="mailto:solomonriseandcare@gmail.com">solomonriseandcare@gmail.com</a><br>+677 715 0132 &nbsp;·&nbsp; +677 756 6868</p></div><div class="footer-bottom"><span>Rising Together, Caring Forever</span><span>© Solomon Rise and Care Association</span></div></div></footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    const sampleListings = [
+      { id: 1, title: 'Small business classes', type: 'business', area: 'Sample area', detail: 'Sample business listing for layout only.', lat: -9.42, lng: 159.96 },
+      { id: 2, title: 'Community project', type: 'project', area: 'Sample area', detail: 'Sample project listing for layout only.', lat: -8.65, lng: 160.3 },
+      { id: 3, title: 'Community project', type: 'project', area: 'Sample area', detail: 'Sample project listing for layout only.', lat: -8.15, lng: 156.85 }
+    ];
+    let activeFilter = 'all';
+    let map = null;
+    const markerById = new Map();
+    const listHost = document.querySelector('#listing-results');
+
+    function filteredListings() {
+      const query = document.querySelector('#listing-search').value.trim().toLowerCase();
+      return sampleListings.filter(item => {
+        const matchesType = activeFilter === 'all' || item.type === activeFilter;
+        const matchesText = `${item.title} ${item.area} ${item.type}`.toLowerCase().includes(query);
+        return matchesType && matchesText;
+      });
+    }
+    function showListings() {
+      const rows = filteredListings();
+      listHost.innerHTML = rows.length ? rows.map(item => `
+        <article class="listing" tabindex="0" data-id="${item.id}">
+          <span class="listing-tag">${item.type === 'business' ? 'Business' : 'Project'} · sample</span>
+          <h3>${item.title}</h3><p>${item.area} · Demo location only</p>
+        </article>`).join('') : '<p class="form-help">No sample listings match that search.</p>';
+      document.querySelectorAll('.listing').forEach(row => {
+        const openMarker = () => markerById.get(Number(row.dataset.id))?.openPopup();
+        row.addEventListener('click', openMarker);
+        row.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMarker(); } });
+      });
+      if (map) {
+        const visible = new Set(rows.map(item => item.id));
+        markerById.forEach((marker, id) => {
+          if (visible.has(id) && !map.hasLayer(marker)) marker.addTo(map);
+          if (!visible.has(id) && map.hasLayer(marker)) map.removeLayer(marker);
+        });
+      }
+    }
+    document.querySelector('#listing-search').addEventListener('input', showListings);
+    document.querySelectorAll('.filter').forEach(button => button.addEventListener('click', () => {
+      activeFilter = button.dataset.filter;
+      document.querySelectorAll('.filter').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      showListings();
+    }));
+
+    if (window.location.protocol === 'file:' || !window.L) {
+      document.querySelector('#map-fallback').style.display = 'block';
+      document.querySelector('#map-error').style.display = 'block';
+      document.querySelector('#map-error').textContent = window.L ? 'Local preview: sample map only. Approved locations will appear on the live map.' : 'The live map library did not load. The sample map preview is shown instead.';
+      document.querySelector('#map').style.display = 'none';
+    } else {
+      map = L.map('map', { scrollWheelZoom: false }).setView([-9.1, 159.2], 6);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+      }).addTo(map);
+      sampleListings.forEach(item => {
+        const marker = L.marker([item.lat, item.lng]).bindPopup(`<strong>Sample pin</strong><br>${item.type === 'business' ? 'Business' : 'Project'} listing preview<br><small>Approximate demo location only</small>`);
+        markerById.set(item.id, marker);
+        marker.addTo(map);
+      });
+    }
+    showListings();
+
+    document.querySelector('#listing-form').addEventListener('submit', event => {
+      event.preventDefault();
+      document.querySelector('#form-status').textContent = 'Preview only: this form is not connected to a database yet.';
+    });
+
+    const menu = document.querySelector('.menu');
+    const links = document.querySelector('#site-links');
+    menu.addEventListener('click', () => {
+      const open = menu.getAttribute('aria-expanded') === 'true';
+      menu.setAttribute('aria-expanded', String(!open));
+      links.classList.toggle('open', !open);
+    });
+    links.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      menu.setAttribute('aria-expanded', 'false');
+      links.classList.remove('open');
+    }));
+  </script>
+</body>
+</html>
