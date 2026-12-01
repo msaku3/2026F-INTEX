@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact SRCA</title>
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+</head>
+<body>
+  <main class="container py-4">
+    <h1>Contact SRCA</h1>
+    <p>Solomon Rise &amp; Care Association welcomes inquiries from donors, universities, businesses, and other potential partners.</p>
+    <% if (contact && contact.name && contact.email) { %>
+      <h2>Your SRCA contact</h2>
+      <p><%= contact.name %><% if (contact.role) { %>, <%= contact.role %><% } %></p>
+      <p><a href="mailto:<%= contact.email %>"><%= contact.email %></a></p>
+    <% } %>
+    <h2>Send an inquiry</h2>
+    <p>Tell SRCA how you’d like to support or partner with its work.</p>
+    <% if (inquiryPath) { %>
+      <p><a href="<%= inquiryPath %>">Open the inquiry form</a></p>
+    <% } else { %>
+      <p>The online inquiry form is coming soon.</p>
+    <% } %>
+    <a href="/explore" class="btn btn-outline-primary">Explore SRCA’s work</a>
+  </main>
+</body>
+</html>
