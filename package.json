@@ -10,6 +10,7 @@
   "author": "section 4 team 3",
   "license": "ISC",
   "dependencies": {
+    "@aws-sdk/client-ses": "^3.1184.0",
     "bootstrap": "^5.3.9",
     "cookie-parser": "^1.4.7",
     "ejs": "^7.0.2",
