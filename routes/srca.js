@@ -167,6 +167,14 @@ router.post('/inquiry', (req, res) => {
     lastResponseAt: null,
     message: message.trim()
   });
+  if (process.env.NODE_ENV !== 'production' &&
+    process.env.INQUIRY_EMAIL_PREVIEW === '1') {
+  console.info('[Inquiry acknowledgment preview]', {
+    to: email,
+    subject: 'We received your SRCA inquiry',
+    text: 'Thank you for contacting Solomon Rise & Care Association. We received your inquiry. Our team will review it and follow up by email.'
+  });
+}
   req.session.inquirySent = true;
   return res.redirect(303, '/contact#inquiry');
 });
