@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const crypto = require('crypto');
+const inquiryOptions = require('./inquiry-options');
 
 // Structured in-memory demo data keeps every page usable while the schema is finalized.
 // TODO: Replace with Knex PostgreSQL query
@@ -140,32 +141,53 @@ router.get('/logout', (req, res) => {
   });
 });
 
-const inquiryTopics = new Map([
-  ['donations', 'Donations'],
-  ['partnerships', 'Partnerships'],
-  ['programs', 'Programs'],
-  ['general', 'General inquiry']
-]);
-
 router.post('/inquiry', (req, res) => {
-  const { topic, name, email, message } = req.body || {};
-  const fields = [[name, 120], [email, 254], [message, 3000]];
-  if (!inquiryTopics.has(topic) ||
-      fields.some(([value, max]) => typeof value !== 'string' || !value.trim() || value.trim().length > max) ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-    return res.status(400).send('Please go back and enter a valid topic, name, email, and message.');
+  const body = req.body || {};
+  const text = key => typeof body[key] === 'string' ? body[key].trim() : '';
+  const selections = key => [...new Set([body[key]].flat().filter(Boolean))];
+  const type = text('inquiryType');
+  const name = text('name');
+  const email = text('email');
+  const phone = text('phone');
+  const organizationAndRole = text('organizationAndRole');
+  const country = text('country');
+  const state = text('state');
+  const selectedPillars = selections('pillars');
+  const support = selections('support');
+  const givingRange = ['donor', 'funder'].includes(type) ? text('givingRange') : '';
+  const universityAndProgram = type === 'university' ? text('universityAndProgram') : '';
+  const message = text('message');
+  const sourcePage = text('sourcePage');
+  const isOrganization = body.representsOrganization === 'yes' || ['university', 'business'].includes(type);
+
+  if (!Object.hasOwn(inquiryOptions.types, type) || !name || name.length > 120 ||
+      email.length > 254 || !/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(email) ||
+      phone.length > 40 || (isOrganization && !organizationAndRole) ||
+      organizationAndRole.length > 200 || !Object.hasOwn(inquiryOptions.countries, country) ||
+      state.length > 100 || !selectedPillars.length ||
+      selectedPillars.some(pillar => !inquiryOptions.pillars.includes(pillar)) ||
+      !support.length || support.some(item => !inquiryOptions.support.includes(item)) ||
+      (['donor', 'funder'].includes(type) && !inquiryOptions.givingRanges.includes(givingRange)) ||
+      (type === 'university' && (!universityAndProgram || universityAndProgram.length > 200)) ||
+      !message || message.length > 3000 || body.contactConsent !== 'yes' ||
+      !inquiryOptions.sources.includes(sourcePage)) {
+    return res.status(400).send('Please go back and complete all required inquiry fields, including consent to be contacted.');
   }
 
   inquiries.unshift({
     id: 'I-' + crypto.randomUUID(),
-    name: name.trim(),
-    email: email.trim(),
-    subject: inquiryTopics.get(topic),
-    pillar: 'Unassigned',
+    name, email, phone, organizationAndRole, state, support, givingRange, universityAndProgram,
+    country: inquiryOptions.countries[country],
+    subject: inquiryOptions.types[type],
+    pillars: selectedPillars,
+    pillar: selectedPillars.join(', '),
+    newsletterOptIn: body.newsletterOptIn === 'yes',
+    contactConsent: true,
+    sourcePage,
     status: 'New',
     createdAt: new Date().toISOString().slice(0, 10),
     lastResponseAt: null,
-    message: message.trim()
+    message
   });
   req.session.inquirySent = true;
   return res.redirect(303, '/contact#inquiry');
@@ -175,7 +197,7 @@ router.get('/admin', requireStaff, (req, res) => {
   // Remember the last viewed public pillar in a small preference cookie for the next visit.
   const selectedPillar = req.query.pillar || req.cookies.srca_last_pillar || '';
   const status = req.query.status || '';
-  const visibleInquiries = inquiries.filter(i => (!status || i.status === status) && (!selectedPillar || i.pillar === selectedPillar));
+  const visibleInquiries = inquiries.filter(i => (!status || i.status === status) && (!selectedPillar || (i.pillars || [i.pillar]).includes(selectedPillar)));
   res.render('admin', {
     title: 'Staff Dashboard', data: metrics(), entries, inquiries: visibleInquiries, allInquiries: inquiries,
     statuses: ['New', 'Contacted', 'In conversation', 'Partner/Donor', 'Closed'], pillars: [...pillars, 'Unassigned'],
@@ -224,7 +246,14 @@ router.get('/admin/inquiries.csv', requireStaff, (req, res) => {
     const safe = /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(text) ? "'" + text : text;
     return '"' + safe.replace(/"/g, '""') + '"';
   };
-  const rows = [['ID', 'Name', 'Email', 'Subject', 'Pillar', 'Status', 'Created', 'Message'], ...inquiries.map(i => [i.id, i.name, i.email, i.subject, i.pillar, i.status, i.createdAt, i.message])];
+  const rows = [
+    ['ID', 'Name', 'Email', 'Subject', 'Pillars', 'Status', 'Created', 'Message',
+      'Phone', 'Organization and role', 'Country', 'State', 'Support', 'Giving range',
+      'University and program', 'Newsletter opt-in', 'Contact consent', 'Source page'],
+    ...inquiries.map(i => [i.id, i.name, i.email, i.subject, i.pillar, i.status, i.createdAt, i.message,
+      i.phone, i.organizationAndRole, i.country, i.state, i.support?.join(', '), i.givingRange,
+      i.universityAndProgram, i.newsletterOptIn, i.contactConsent, i.sourcePage])
+  ];
   res.type('text/csv').attachment('srca-inquiries.csv').send(rows.map(row => row.map(q).join(',')).join('\r\n'));
 });
 
