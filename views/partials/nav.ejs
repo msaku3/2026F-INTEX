@@ -1,0 +1,26 @@
+<header class="site-header srca-header">
+  <div class="nav-wrap">
+    <a class="brand" href="/" aria-label="Solomon Rise and Care Association home">
+      <span class="brand-mark" aria-hidden="true">SR&amp;C</span>
+      <span class="brand-copy">Solomon Rise &amp; Care<small>Association</small></span>
+    </a>
+    <nav class="srca-nav" aria-label="Main navigation">
+      <a class="srca-nav-link <%= currentPath === '/' ? 'active' : '' %>" href="/">Home</a>
+      <a class="srca-nav-link <%= currentPath === '/about' ? 'active' : '' %>" href="/about">About</a>
+      <a class="srca-nav-link <%= currentPath === '/explore' ? 'active' : '' %>" href="/explore">Explore</a>
+      <a class="srca-nav-link <%= currentPath === '/explore-map' ? 'active' : '' %>" href="/explore-map">Impact Map</a>
+      <a class="srca-nav-link <%= currentPath === '/contact' ? 'active' : '' %>" href="/contact">Contact</a>
+      <a class="nav-button nav-cta" href="/get-involved">Get Involved <span aria-hidden="true">↗</span></a>
+      <a class="srca-nav-link <%= currentPath === '/our-work' ? 'active' : '' %>" href="/our-work">Our Work</a>
+      <% if (user && ['admin', 'editor', 'viewer'].includes(user.role)) { %>
+        <a class="nav-button" href="/admin">Admin Dashboard</a>
+        <a class="nav-button" href="/logout">Log Out</a>
+      <% } else if (user && user.role === 'member') { %>
+        <a class="nav-button" href="/account">My Account</a>
+        <a class="nav-button" href="/logout">Log Out</a>
+      <% } else { %>
+        <a class="nav-button" href="/signin">Sign In</a>
+      <% } %>
+    </nav>
+  </div>
+</header>

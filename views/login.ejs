@@ -1,0 +1,54 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main id="main" class="srca-page srca-login-layout">
+  <section class="srca-login-intro">
+    <p class="eyebrow"><span></span> Staff workspace</p>
+    <h1><%= pendingMfa ? 'One more step to sign in.' : 'Welcome back to the work.' %></h1>
+    <p>Secure access for SR&amp;C staff to review community updates, partner inquiries, and programme results.</p>
+    <div class="srca-demo-note">
+      <strong><%= pendingMfa ? 'Demo verification' : 'Demo access' %></strong><br>
+      <% if (pendingMfa) { %>
+        Enter the six-digit code <strong>123456</strong> to finish signing in.
+      <% } else { %>
+        Your role is assigned automatically from your staff account. Every account uses verification code <strong>123456</strong>.
+      <% } %>
+    </div>
+  </section>
+
+  <section class="srca-form-card" aria-labelledby="signin-title">
+    <p class="eyebrow"><span></span> SR&amp;C team</p>
+    <h2 id="signin-title"><%= pendingMfa ? 'Verify your sign in' : 'Staff sign in' %></h2>
+    <p><%= pendingMfa ? 'Enter the six-digit demo verification code.' : 'Sign in to continue to the staff dashboard.' %></p>
+    <% if (error) { %><p class="srca-error" role="alert"><%= error %></p><% } %>
+
+    <% if (pendingMfa) { %>
+      <form action="/login" method="post">
+        <label for="code">6-digit verification code</label>
+        <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        <button class="srca-primary-button" type="submit">Verify and continue</button>
+      </form>
+    <% } else { %>
+      <form action="/login" method="post">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="srca-primary-button" type="submit">Continue to verification</button>
+      </form>
+      <section class="srca-demo-accounts" aria-labelledby="demo-accounts-title">
+        <h3 id="demo-accounts-title">Demo sign-in details</h3>
+        <p>These temporary accounts work until the staff database is connected.</p>
+        <div class="srca-credential-list">
+          <article><strong>Admin</strong><span>Email: <code>admin@srca.org</code></span><span>Password: <code>admin123</code></span></article>
+          <article><strong>Editor</strong><span>Email: <code>editor@srca.org</code></span><span>Password: <code>editor123</code></span></article>
+          <article><strong>Viewer</strong><span>Email: <code>viewer@srca.org</code></span><span>Password: <code>viewer123</code></span></article>
+        </div>
+        <p class="srca-code-note">Verification code for each account: <strong>123456</strong></p>
+      </section>
+    <% } %>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><nav aria-label="Footer navigation"><a href="/our-work">Our Work</a><a href="/">Home</a><a href="/signin">Sign In</a></nav><span class="copyright">© 2026 SR&amp;C Association</span></div>
+</footer>
+</body></html>

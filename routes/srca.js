@@ -1,0 +1,252 @@
+const express = require('express');
+const router = express.Router();
+const crypto = require('crypto');
+
+// Structured in-memory demo data keeps every page usable while the schema is finalized.
+// TODO: Replace with Knex PostgreSQL query
+const entries = [
+  { id: 'E-101', project: 'Kukum Learning Centre', pillar: 'Education', type: 'People served', date: '2026-11-28', gps: '-9.4333, 159.9500', metricLabel: 'Learners', metricValue: 42, consent: true, submittedBy: 'M. Ramo', status: 'approved' },
+  { id: 'E-102', project: 'Gizo Safe Water', pillar: 'Basic Human Needs', type: 'Households reached', date: '2026-11-30', gps: '-8.1030, 156.8419', metricLabel: 'Households', metricValue: 18, consent: true, submittedBy: 'L. Talo', status: 'pending' },
+  { id: 'E-103', project: 'SoloSideQuests', pillar: 'Job Creation', type: 'Business activity', date: '2026-11-29', gps: '-9.4456, 159.9729', metricLabel: 'Local guides trained', metricValue: 6, consent: true, submittedBy: 'J. Kera', status: 'pending' },
+  { id: 'E-104', project: 'Honiara Family Shelter', pillar: 'Basic Human Needs', type: 'People served', date: '2026-11-20', gps: '-9.4310, 159.9550', metricLabel: 'People', metricValue: 25, consent: false, submittedBy: 'P. Sade', status: 'pending' },
+  { id: 'E-105', project: 'Malaita School Supplies', pillar: 'Education', type: 'People served', date: '2026-11-25', gps: '-9.4330, 160.0160', metricLabel: 'Students', metricValue: 31, consent: true, submittedBy: 'A. Rini', status: 'approved' }
+];
+const businesses = [
+  { name: 'SoloSideQuests', status: 'active' }, { name: 'Gizo Coconut Crafts', status: 'active' },
+  { name: 'Malaita Market Garden', status: 'active' }, { name: 'Honiara Weaving Circle', status: 'inactive' }
+];
+const inquiries = [
+  { id: 'I-201', name: 'Pacific Learning Fund', email: 'hello@example.org', subject: 'Education partnership', pillar: 'Education', status: 'New', createdAt: '2026-11-18', lastResponseAt: null, message: 'We would like to learn about supporting rural learning centres.' },
+  { id: 'I-202', name: 'Island Hotels Group', email: 'partner@example.org', subject: 'Tourism collaboration', pillar: 'Job Creation', status: 'In conversation', createdAt: '2026-11-27', lastResponseAt: '2026-11-28', message: 'Could we discuss local guide referrals for our guests?' },
+  { id: 'I-203', name: 'Water for Communities', email: 'team@example.org', subject: 'Clean water project', pillar: 'Basic Human Needs', status: 'Contacted', createdAt: '2026-11-14', lastResponseAt: '2026-11-14', message: 'We are interested in the Gizo water project.' }
+];
+
+const demoUsers = {
+  'admin@srca.org': { password: 'admin123', role: 'admin', name: 'SR&C Administrator' },
+  'editor@srca.org': { password: 'editor123', role: 'editor', name: 'Field Editor' },
+  'viewer@srca.org': { password: 'viewer123', role: 'viewer', name: 'Read-only Viewer' }
+};
+// Local demo member accounts live only for this server process. Passwords are
+// hashed even in the prototype; replace this array with Knex-backed accounts.
+// TODO: Replace with Knex PostgreSQL query
+const memberAccounts = [];
+const staffRoles = ['admin', 'editor', 'viewer'];
+const pillars = ['Education', 'Basic Human Needs', 'Job Creation'];
+
+function requireStaff(req, res, next) {
+  if (!req.session.user || !staffRoles.includes(req.session.user.role)) return res.redirect('/login');
+  next();
+}
+// RBAC is enforced on the server for every mutating endpoint and export. Hiding controls in EJS
+// improves clarity, but does not replace these checks because clients can craft POST requests.
+function requireEditor(req, res, next) {
+  if (!req.session.user || !staffRoles.includes(req.session.user.role)) return res.redirect('/login');
+  if (!['admin', 'editor'].includes(req.session.user.role)) return res.status(403).send('Your viewer role cannot change records.');
+  next();
+}
+function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
+  return { salt, hash: crypto.scryptSync(password, salt, 64).toString('hex') };
+}
+function passwordsMatch(password, account) {
+  const candidate = Buffer.from(hashPassword(password, account.salt).hash, 'hex');
+  const stored = Buffer.from(account.passwordHash, 'hex');
+  return candidate.length === stored.length && crypto.timingSafeEqual(candidate, stored);
+}
+function setMemberSession(req, res, account) {
+  req.session.user = { email: account.email, name: account.name, role: 'member' };
+  res.cookie('srca_role', 'member', { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 8 * 60 * 60 * 1000 });
+  req.session.save(() => res.redirect('/account'));
+}
+function businessDaysBetween(startValue, end = new Date()) {
+  const start = new Date(`${startValue}T00:00:00Z`);
+  let count = 0;
+  for (let d = new Date(start); d < end; d.setUTCDate(d.getUTCDate() + 1)) {
+    const day = d.getUTCDay();
+    if (day !== 0 && day !== 6) count++;
+  }
+  return count;
+}
+function metrics() {
+  const approved = entries.filter(entry => entry.status === 'approved');
+  return {
+    peopleServed: approved.filter(e => e.type === 'People served').reduce((sum, e) => sum + Number(e.metricValue || 0), 0),
+    activeBusinesses: businesses.filter(b => b.status === 'active').length,
+    pendingEntries: entries.filter(e => e.status === 'pending').length,
+    overdueInquiries: inquiries.filter(i => !i.lastResponseAt && businessDaysBetween(i.createdAt) > 5).length,
+    approvedEntries: approved
+  };
+}
+
+router.get('/signin', (req, res) => {
+  if (req.session.user && staffRoles.includes(req.session.user.role)) return res.redirect('/admin');
+  if (req.session.user && req.session.user.role === 'member') return res.redirect('/account');
+  res.render('account', { title: 'Sign In', error: null, staffError: null, notice: null, user: null });
+});
+router.get('/login', (req, res) => res.redirect('/signin#staff-sign-in'));
+router.post('/login', (req, res) => {
+  if (req.body.code !== undefined) {
+    const pending = req.session.pendingMfa;
+    if (!pending || req.body.code.trim() !== '123456') {
+      return res.status(400).render('login', { title: 'Staff Sign In', error: 'That verification code is not valid. Use 123456 for the demo.', pendingMfa: Boolean(pending) });
+    }
+    req.session.user = pending;
+    delete req.session.pendingMfa;
+    res.cookie('srca_role', pending.role, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 8 * 60 * 60 * 1000 });
+    return req.session.save(() => res.redirect('/admin'));
+  }
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const account = demoUsers[email];
+  if (!account || account.password !== req.body.password) {
+    return res.status(400).render('account', { title: 'Sign In', user: null, error: null, notice: null, staffError: 'Staff email or password is incorrect. Use the staff demo credentials listed below.' });
+  }
+  req.session.pendingMfa = { email, role: account.role, name: account.name };
+  res.render('login', { title: 'Verify sign in', error: null, pendingMfa: true });
+});
+router.get('/account', (req, res) => {
+  if (!req.session.user) return res.redirect('/signin');
+  res.render('account', { title: 'My Account', error: null, staffError: null, notice: null, user: req.session.user });
+});
+router.post('/account/register', (req, res) => {
+  const name = String(req.body.name || '').trim().replace(/\s+/g, ' ');
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const password = String(req.body.password || '');
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if (name.length < 2 || name.length > 100 || !validEmail || password.length < 10 || password.length > 200) {
+    return res.status(400).render('account', { title: 'Sign In', user: null, notice: null, staffError: null, error: 'Add your name, a valid email, and a password between 10 and 200 characters.' });
+  }
+  if (memberAccounts.some(account => account.email === email)) {
+    return res.status(409).render('account', { title: 'Sign In', user: null, notice: null, staffError: null, error: 'An account already exists for that email. Please sign in instead.' });
+  }
+  const credentials = hashPassword(password);
+  const account = { id: crypto.randomUUID(), name, email, salt: credentials.salt, passwordHash: credentials.hash, createdAt: new Date().toISOString() };
+  // TODO: Replace with Knex PostgreSQL query
+  memberAccounts.push(account);
+  setMemberSession(req, res, account);
+});
+router.post('/account/login', (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const password = String(req.body.password || '');
+  // TODO: Replace with Knex PostgreSQL query
+  const account = memberAccounts.find(item => item.email === email);
+  if (!account || !passwordsMatch(password, account)) {
+    return res.status(400).render('account', { title: 'Sign In', user: null, notice: null, staffError: null, error: 'Email or password was not recognized. New here? Create a donor account.' });
+  }
+  setMemberSession(req, res, account);
+});
+router.get('/logout', (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie('srca_role');
+    res.redirect('/our-work');
+  });
+});
+
+const inquiryTopics = new Map([
+  ['donations', 'Donations'],
+  ['partnerships', 'Partnerships'],
+  ['programs', 'Programs'],
+  ['general', 'General inquiry']
+]);
+
+router.post('/inquiry', (req, res) => {
+  const { topic, name, email, message } = req.body || {};
+  const fields = [[name, 120], [email, 254], [message, 3000]];
+  if (!inquiryTopics.has(topic) ||
+      fields.some(([value, max]) => typeof value !== 'string' || !value.trim() || value.trim().length > max) ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    return res.status(400).send('Please go back and enter a valid topic, name, email, and message.');
+  }
+
+  inquiries.unshift({
+    id: 'I-' + crypto.randomUUID(),
+    name: name.trim(),
+    email: email.trim(),
+    subject: inquiryTopics.get(topic),
+    pillar: 'Unassigned',
+    status: 'New',
+    createdAt: new Date().toISOString().slice(0, 10),
+    lastResponseAt: null,
+    message: message.trim()
+  });
+  req.session.inquirySent = true;
+  return res.redirect(303, '/contact#inquiry');
+});
+
+router.get('/admin', requireStaff, (req, res) => {
+  // Remember the last viewed public pillar in a small preference cookie for the next visit.
+  const selectedPillar = req.query.pillar || req.cookies.srca_last_pillar || '';
+  const status = req.query.status || '';
+  const visibleInquiries = inquiries.filter(i => (!status || i.status === status) && (!selectedPillar || i.pillar === selectedPillar));
+  res.render('admin', {
+    title: 'Staff Dashboard', data: metrics(), entries, inquiries: visibleInquiries, allInquiries: inquiries,
+    statuses: ['New', 'Contacted', 'In conversation', 'Partner/Donor', 'Closed'], pillars: [...pillars, 'Unassigned'],
+    status, selectedPillar, businessDaysBetween, draftFor: req.query.draft || null, notice: req.query.notice || null
+  });
+});
+router.post('/admin/entries/:id/:action', requireEditor, (req, res) => {
+  if (!['approve', 'reject'].includes(req.params.action)) return res.status(404).send('Action not found');
+  const entry = entries.find(item => item.id === req.params.id);
+  if (!entry) return res.status(404).send('Field entry not found');
+  // TODO: Replace with Knex PostgreSQL query
+  entry.status = req.params.action === 'approve' ? 'approved' : 'rejected';
+  res.redirect('/admin?notice=Entry%20' + entry.status);
+});
+router.post('/admin/inquiries/:id/status', requireEditor, (req, res) => {
+  const inquiry = inquiries.find(item => item.id === req.params.id);
+  if (!inquiry) return res.status(404).send('Inquiry not found');
+  const status = String(req.body.status || '');
+  if (!['New', 'Contacted', 'In conversation', 'Partner/Donor', 'Closed'].includes(status)) return res.status(400).send('Invalid status');
+  // TODO: Replace with Knex PostgreSQL query
+  inquiry.status = status;
+  res.redirect('/admin?notice=Inquiry%20updated');
+});
+router.post('/admin/inquiries/:id/draft-reply', requireEditor, (req, res) => {
+  const inquiry = inquiries.find(item => item.id === req.params.id);
+  if (!inquiry) return res.status(404).send('Inquiry not found');
+  // This deterministic local draft demonstrates the review step without sending data to an AI service.
+  // Staff must edit and explicitly submit the draft; generated text is never sent automatically.
+  inquiry.draft = `Hello ${inquiry.name},\n\nThank you for contacting Solomon Rise & Care Association about ${inquiry.pillar}. We appreciate your interest and would be glad to continue the conversation. A member of our team will follow up with more details.\n\nKind regards,\nSRCA`; // TODO: Replace with a human-reviewed AI draft workflow
+  res.redirect(`/admin?draft=${encodeURIComponent(inquiry.id)}`);
+});
+router.post('/admin/inquiries/:id/send-reply', requireEditor, (req, res) => {
+  const inquiry = inquiries.find(item => item.id === req.params.id);
+  const reply = String(req.body.reply || '').trim();
+  if (!inquiry || !reply) return res.status(400).send('A reply is required');
+  // TODO: Replace with Knex PostgreSQL query and a reviewed email delivery integration
+  inquiry.lastResponseAt = new Date().toISOString().slice(0, 10);
+  inquiry.status = 'Contacted';
+  delete inquiry.draft;
+  res.redirect('/admin?notice=Reply%20recorded');
+});
+router.get('/admin/inquiries.csv', requireStaff, (req, res) => {
+  if (req.session.user.role !== 'admin') return res.status(403).send('Admin role required');
+  const q = value => {
+    const text = String(value ?? '');
+    const safe = /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(text) ? "'" + text : text;
+    return '"' + safe.replace(/"/g, '""') + '"';
+  };
+  const rows = [['ID', 'Name', 'Email', 'Subject', 'Pillar', 'Status', 'Created', 'Message'], ...inquiries.map(i => [i.id, i.name, i.email, i.subject, i.pillar, i.status, i.createdAt, i.message])];
+  res.type('text/csv').attachment('srca-inquiries.csv').send(rows.map(row => row.map(q).join(',')).join('\r\n'));
+});
+
+router.get('/our-work', async (req, res) => {
+  const selectedPillar = req.query.pillar || '';
+  if (pillars.includes(selectedPillar)) res.cookie('srca_last_pillar', selectedPillar, { sameSite: 'lax', maxAge: 30 * 24 * 60 * 60 * 1000 });
+  // Fetch one compact current-conditions response server-side. A short timeout and fallback keep
+  // the page useful offline and avoid a client-side request or API key on low-bandwidth devices.
+  let weather = { available: false, summary: 'Weather conditions are temporarily unavailable.' };
+  try {
+    const response = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-9.4456&longitude=159.9729&current=temperature_2m,precipitation&timezone=Pacific%2FGuadalcanal', { signal: AbortSignal.timeout(2500) });
+    if (response.ok) {
+      const current = (await response.json()).current;
+      weather = { available: true, summary: `Honiara area: ${current.temperature_2m}°C; precipitation ${current.precipitation} mm.` };
+    }
+  } catch (_) { /* Graceful fallback: weather is useful context, never a dependency for impact data. */ }
+  const data = metrics();
+  const approvedPeople = data.peopleServed;
+  const approvedLearners = data.approvedEntries.filter(e => e.pillar === 'Education').reduce((s, e) => s + e.metricValue, 0);
+  const approvedHouseholds = data.approvedEntries.filter(e => e.pillar === 'Basic Human Needs').reduce((s, e) => s + e.metricValue, 0);
+  const approvedBusiness = data.approvedEntries.filter(e => e.pillar === 'Job Creation').reduce((s, e) => s + e.metricValue, 0);
+  res.render('our-work', { title: 'Our Work', numbers: { approvedPeople, learners: approvedLearners, households: approvedHouseholds, businesses: approvedBusiness }, asOf: new Date().toLocaleDateString('en-SB', { year: 'numeric', month: 'long', day: 'numeric' }), weather, pillars });
+});
+
+module.exports = router;
