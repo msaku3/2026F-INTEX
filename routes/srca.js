@@ -2,6 +2,9 @@ const express = require('express');
 const router = express.Router();
 const crypto = require('crypto');
 const inquiryOptions = require('./inquiry-options');
+const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
+
+const ses = new SESClient({ region: process.env.SES_REGION || 'ap-southeast-2' });
 
 // Structured in-memory demo data keeps every page usable while the schema is finalized.
 // TODO: Replace with Knex PostgreSQL query
@@ -141,7 +144,7 @@ router.get('/logout', (req, res) => {
   });
 });
 
-router.post('/inquiry', (req, res) => {
+router.post('/inquiry', async (req, res) => {
   const body = req.body || {};
   const text = key => typeof body[key] === 'string' ? body[key].trim() : '';
   const selections = key => [...new Set([body[key]].flat().filter(Boolean))];
@@ -196,6 +199,32 @@ router.post('/inquiry', (req, res) => {
     subject: 'We received your SRCA inquiry',
     text: 'Thank you for contacting Solomon Rise & Care Association. We received your inquiry. Our team will review it and follow up by email.'
   });
+}//Tell Contact to show the confirmation, then return the visitor there
+  const testEmail = process.env.SES_TEST_EMAIL?.trim();
+
+console.info('SES test check:', {
+  configured: Boolean(testEmail),
+  addressMatches: Boolean(testEmail && email.toLowerCase() === testEmail.toLowerCase())
+});
+
+if (testEmail && email.toLowerCase() === testEmail.toLowerCase()) {
+  try {
+    await ses.send(new SendEmailCommand({
+      Source: testEmail,
+      Destination: { ToAddresses: [testEmail] },
+      Message: {
+        Subject: { Data: 'We received your SRCA inquiry' },
+        Body: {
+          Text: {
+            Data: 'Thank you for contacting Solomon Rise & Care Association. We received your inquiry. Our team will review it and follow up by email.'
+          }
+        }
+      }
+    }));
+    console.info('SES accepted the acknowledgment.');
+  } catch (error) {
+    console.error('Inquiry saved, but SES could not send the acknowledgment:', error.name);
+  }
 }
   req.session.inquirySent = true;
   return res.redirect(303, '/contact#inquiry');
