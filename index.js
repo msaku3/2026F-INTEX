@@ -1,16 +1,35 @@
 const express = require('express');
+const session = require('express-session');
+const cookieParser = require('cookie-parser');
 const path = require('path');
+const srcaRoutes = require('./routes/srca');
 
 const app = express();
 const port = process.env.PORT || 3000;
 
+// Keep the team's existing EJS pages and static assets available alongside the new SRCA module.
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public')));
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({ extended: false, limit: '20kb' }));
+app.use(cookieParser());
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'srca-demo-change-this-secret',
+  resave: false,
+  saveUninitialized: false,
+  cookie: { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 8 * 60 * 60 * 1000 }
+}));
 
+// The role cookie is only a UI hint. Protected actions check the server-side session role.
+app.use((req, res, next) => {
+  res.locals.user = req.session.user || null;
+  res.locals.currentPath = req.path;
+  next();
+});
+
+// Use the team's new home page while preserving their public page routes.
 app.get('/', (req, res) => res.render('home'));
-app.get('/home', (req, res) => res.render('index'));
+app.get('/home', (req, res) => res.redirect('/'));
 app.get('/about', (req, res) => res.render('about'));
 app.get('/get-involved', (req, res) => res.render('get-involved'));
 app.get('/donate', (req, res) => res.render('donate'));
@@ -25,24 +44,17 @@ app.get('/contact', (req, res) => {
     role: process.env.SRCA_CONTACT_ROLE,
     email: process.env.SRCA_CONTACT_EMAIL
   };
-
-  res.render('contact', { contact, inquiryPath: null });
+  const inquirySent = req.session.inquirySent === true;
+  delete req.session.inquirySent;
+  const inquiryTopic = ['donations', 'partnerships'].includes(req.query.topic) ? req.query.topic : '';
+  res.render('contact', { contact, inquirySent, inquiryTopic });
 });
+
+app.use('/', srcaRoutes);
+app.use((req, res) => res.status(404).send('Page not found'));
 
 if (require.main === module) {
-  app.listen(port, () => {
-    console.log(`SR&C website is running at http://localhost:${port}`);
-  });
+  app.listen(port, () => console.log(`SR&C website is running at http://localhost:${port}`));
 }
-
-app.post("/inquiry", (req, res) => {
-    const { topic, name, email, message } = req.body;
-
-    if (!topic || !name?.trim() || !email?.trim() || !message?.trim()) {
-        return res.status(400).send("Please fill out all fields.");
-    }
-
-    res.send("Form reached the server. This test did not save the inquiry.");
-});
 
 module.exports = app;

@@ -1,0 +1,82 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/nav') %>
+
+<main id="main" class="srca-page srca-account-page">
+  <% if (user && user.role === 'member') { %>
+    <section class="srca-account-welcome">
+      <p class="eyebrow"><span></span> Donor &amp; member space</p>
+      <h1>Welcome, <%= user.name %>.</h1>
+      <p>Your supporter profile is ready. You can explore SR&amp;C’s work or update your giving plans when donation tools become available.</p>
+      <div class="srca-account-actions"><a class="srca-primary-button" href="/our-work">Explore our work</a><a class="srca-outline-button" href="/logout">Sign out</a></div>
+      <p class="srca-account-note">This prototype stores accounts in memory. Your account will be cleared when the demo server restarts. Donations and payment details are not collected here.</p>
+    </section>
+  <% } else if (user) { %>
+    <section class="srca-account-welcome">
+      <p class="eyebrow"><span></span> Supporter accounts</p>
+      <h1>You’re signed in as SR&amp;C staff.</h1>
+      <p>Donor and member accounts are separate from employee access. Sign out of the staff workspace before creating a supporter account.</p>
+      <div class="srca-account-actions"><a class="srca-primary-button" href="/admin">Admin Dashboard</a><a class="srca-outline-button" href="/logout">Sign Out</a></div>
+    </section>
+  <% } else { %>
+    <section class="srca-account-intro">
+      <p class="eyebrow"><span></span> One sign-in page</p>
+      <h1>Welcome, friends<br><em>and supporters.</em></h1>
+      <p>Sign in as a donor/member, create a supporter account, or use the staff sign-in below. You can also browse as a guest—no account is needed to explore our work.</p>
+      <a class="text-link" href="/our-work">Continue as a guest <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <div class="srca-account-forms">
+      <section class="srca-form-card" aria-labelledby="member-login-title">
+        <p class="eyebrow"><span></span> Returning supporter</p>
+        <h2 id="member-login-title">Sign in</h2>
+        <p>Access your donor/member profile.</p>
+        <% if (error) { %><p class="srca-error" role="alert"><%= error %></p><% } %>
+        <form action="/account/login" method="post">
+          <label for="signin-email">Email address</label>
+          <input id="signin-email" name="email" type="email" autocomplete="username" required>
+          <label for="signin-password">Password</label>
+          <input id="signin-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="srca-primary-button" type="submit">Sign in to account</button>
+        </form>
+      </section>
+
+      <section class="srca-form-card" aria-labelledby="member-register-title">
+        <p class="eyebrow"><span></span> New to SR&amp;C?</p>
+        <h2 id="member-register-title">Create an account</h2>
+        <p>Set up a supporter profile with your name and email.</p>
+        <form action="/account/register" method="post">
+          <label for="member-name">Full name</label>
+          <input id="member-name" name="name" autocomplete="name" minlength="2" maxlength="100" required>
+          <label for="member-email">Email address</label>
+          <input id="member-email" name="email" type="email" autocomplete="email" required>
+          <label for="member-password">Create a password</label>
+          <input id="member-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="200" aria-describedby="password-hint" required>
+          <small id="password-hint">Use at least 10 characters.</small>
+          <button class="srca-primary-button" type="submit">Create donor account</button>
+        </form>
+      </section>
+      <p class="srca-account-note">Demo accounts are stored in memory and reset when the server restarts. This prototype does not collect donations or payment details.</p>
+    </div>
+    <details class="srca-staff-access" <%= staffError ? 'open' : '' %>>
+      <summary><span><strong>SR&amp;C staff sign in</strong><small>Employee access · verification required</small></span><span class="srca-staff-toggle" aria-hidden="true">+</span></summary>
+      <div class="srca-staff-panel" aria-labelledby="staff-sign-in">
+        <h2 id="staff-sign-in">Staff sign in</h2>
+        <p>Staff access uses employee credentials and a verification code.</p>
+        <% if (staffError) { %><p class="srca-error" role="alert"><%= staffError %></p><% } %>
+        <form action="/login" method="post">
+          <label for="staff-email">Staff email</label>
+          <input id="staff-email" name="email" type="email" autocomplete="username" required>
+          <label for="staff-password">Password</label>
+          <input id="staff-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="srca-primary-button" type="submit">Continue to verification</button>
+        </form>
+        <div class="srca-staff-demo"><strong>Staff demo credentials</strong><span>Admin: admin@srca.org / admin123</span><span>Editor: editor@srca.org / editor123</span><span>Viewer: viewer@srca.org / viewer123</span><span>MFA code: 123456</span></div>
+      </div>
+    </details>
+  <% } %>
+</main>
+
+<footer class="site-footer">
+  <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><nav aria-label="Footer navigation"><a href="/our-work">Our Work</a><a href="/signin">Sign In</a><a href="/get-involved">Get involved</a></nav><span class="copyright">© 2026 SR&amp;C Association</span></div>
+</footer>
+</body></html>

@@ -11,25 +11,44 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <style>
-    :root { --forest:#284d37; --leaf:#557c46; --water:#4f7f8a; --sky:#dbe8e5; --sand:#e8e0ce; --paper:#f8f7f2; --white:#fff; --ink:#272e29; --muted:#657068; --line:#d7d9cf; --head:'Barlow Condensed','Arial Narrow',sans-serif; --body:'Lato',Arial,sans-serif; --max:1160px; }
+    :root { --forest:#284d37; --leaf:#557c46; --water:#4f7f8a; --sky:#dbe8e5; --sand:#e8e0ce; --paper:#f8f7f2; --white:#fff; --ink:#272e29; --muted:#657068; --line:#d7d9cf; --head:'Barlow Condensed','Arial Narrow',sans-serif; --body:'Lato',Arial,sans-serif; --max:1120px; }
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; }
     body { margin:0; color:var(--ink); background:var(--paper); font-family:var(--body); }
     a { color:inherit; }
-    .wrap { width:min(var(--max),calc(100% - 56px)); margin-inline:auto; }
+    .wrap { width:min(var(--max),calc(100% - 64px)); margin-inline:auto; }
     .skip { position:absolute; top:-50px; left:12px; z-index:20; padding:10px 14px; background:#fff; color:var(--forest); }
     .skip:focus { top:12px; }
     .header { background:var(--forest); color:#fff; }
-    .nav { min-height:78px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,.23); }
+    .nav { min-height:86px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,.23); }
     .brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; }
     .brand-mark { width:37px; height:37px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.75); border-radius:50%; font:700 11px var(--head); }
     .brand-copy { font:700 13px var(--head); letter-spacing:.08em; text-transform:uppercase; line-height:1.05; }
     .brand-copy small { display:block; margin-top:4px; font:400 9px var(--body); letter-spacing:.2em; }
-    .links { display:flex; align-items:center; gap:28px; }
-    .links a { color:#fff; font-size:12px; font-weight:700; text-decoration:none; }
+    .links { display:flex; flex-wrap:wrap; align-items:center; gap:22px; }
+    .links.authenticated { gap:12px; }
+    .links a { display:inline-flex; min-height:44px; align-items:center; justify-content:center; box-sizing:border-box; color:#fff; font-size:12px; font-weight:600; text-decoration:none; white-space:nowrap; }
+    .links a[href="/"] { width:52px; }
+    .links a[href="/about"] { width:56px; }
+    .links a[href="/explore"] { width:78px; }
+    .links a[href="/explore-map"] { width:100px; }
+    .links a[href="/contact"] { width:80px; }
+    .links a[href="/get-involved"] { width:142px; }
+    .links a[href="/our-work"] { width:82px; }
+    .links .login { width:94px; }
     .links a:hover { text-decoration:underline; text-underline-offset:5px; }
     .links .current { text-decoration:underline; text-underline-offset:6px; text-decoration-color:#d8c98c; }
-    .links .login { padding:9px 13px; border:1px solid rgba(255,255,255,.58); border-radius:2px; }
+    .links .login { display:inline-flex; height:49px; min-height:49px; align-items:center; justify-content:center; box-sizing:border-box; padding:12px 17px; border:1px solid rgba(255,255,255,.58); border-radius:2px; }
+    .links .nav-cta { display:inline-flex; width:142px; height:49px; min-height:49px; align-items:center; justify-content:center; box-sizing:border-box; padding:12px 17px; border:1px solid rgba(255,255,255,.58); border-radius:2px; }
+    .links .nav-cta span { padding-left:9px; font-size:15px; }
+    .links .login.staff-dashboard { width:154px; }
+    .links .login.my-account { width:100px; }
+    .links .logout { display:inline-flex; width:80px; height:49px; min-height:49px; align-items:center; justify-content:center; box-sizing:border-box; padding:12px 10px; border:1px solid rgba(255,255,255,.58); border-radius:2px; }
+    .links .login:hover, .links .nav-cta:hover, .links .logout:hover,
+    .links .login:focus-visible, .links .nav-cta:focus-visible, .links .logout:focus-visible,
+    .links .login:active, .links .nav-cta:active, .links .logout:active {
+      color:var(--forest); border-color:var(--sand); background:var(--sand); opacity:1; text-decoration:none;
+    }
     .menu { display:none; padding:9px 12px; color:#fff; border:1px solid rgba(255,255,255,.7); background:transparent; }
 
     .page-intro { padding:64px 0 42px; background:var(--paper); }
@@ -110,13 +129,13 @@
       .form-grid { gap:32px; }
     }
     @media (max-width:650px) {
-      .wrap { width:calc(100% - 32px); }
-      .nav { min-height:68px; }
-      .menu { display:block; }
-      .links { display:none; position:absolute; z-index:900; top:68px; right:16px; left:16px; flex-direction:column; align-items:stretch; gap:0; padding:8px 14px; background:rgba(40,77,55,.98); }
-      .links.open { display:flex; }
-      .links a { padding:12px 0; border-bottom:1px solid rgba(255,255,255,.15); font-size:12px; }
-      .links .login { margin:8px 0; padding:10px; text-align:center; }
+      .wrap { width:min(100% - 40px, 500px); }
+      .nav { min-height:73px; flex-wrap:wrap; padding-block:12px; }
+      .menu { display:none; }
+      .links, .links.authenticated { position:static; width:100%; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:4px 12px; padding:8px 0 0; background:transparent; }
+      .links a { min-height:42px; font-size:12px; }
+      .links .login, .links .login.staff-dashboard, .links .login.my-account { margin:0; }
+      .links .logout { min-height:42px; }
       .page-intro { padding:48px 0 32px; }
       .section-top,.map-heading { align-items:start; flex-direction:column; gap:10px; }
       .section-top h2 { font-size:30px; }
@@ -147,7 +166,7 @@
     <div class="wrap nav">
       <a class="brand" href="/" aria-label="Solomon Rise and Care Association home"><span class="brand-mark" aria-hidden="true">SR&amp;C</span><span class="brand-copy">Solomon Rise &amp; Care<small>Association</small></span></a>
       <button class="menu" type="button" aria-expanded="false" aria-controls="site-links">Menu</button>
-      <nav class="links" id="site-links" aria-label="Main navigation"><a href="/">Home</a><a href="/explore">Explore</a><a class="current" href="/explore-map" aria-current="page">Impact map</a><a href="/about">About &amp; impact</a><a href="/#contact">Get involved</a><a class="login" href="/admin">Admin login</a></nav>
+      <nav class="links <%= user ? 'authenticated' : '' %>" id="site-links" aria-label="Main navigation"><a href="/">Home</a><a href="/about">About</a><a href="/explore">Explore</a><a class="current" href="/explore-map" aria-current="page">Impact Map</a><a href="/contact">Contact</a><a class="nav-cta" href="/get-involved">Get Involved <span aria-hidden="true">↗</span></a><a href="/our-work">Our Work</a><% if (user && ['admin', 'editor', 'viewer'].includes(user.role)) { %><a class="login staff-dashboard" href="/admin">Admin Dashboard</a><a class="logout" href="/logout">Log Out</a><% } else if (user && user.role === 'member') { %><a class="login my-account" href="/account">My Account</a><a class="logout" href="/logout">Log Out</a><% } else { %><a class="login" href="/signin">Sign In</a><% } %></nav>
     </div>
   </header>
 
@@ -160,7 +179,7 @@
       <div class="wrap">
         <div class="section-top"><h2 id="featured-title">Featured businesses &amp; projects</h2><p>These examples use the photos provided for the draft. Confirm the details and public photo permissions before publishing listings.</p></div>
         <div class="feature-grid">
-          <article class="feature"><img src="/assets/Small business classes.jpg" alt="Community members attending a small business class"><div class="feature-content"><span class="feature-type">Business learning</span><h3>Small business classes</h3><p>Community learning and local enterprise.</p></div></article>
+          <article class="feature"><img src="/assets/business-classes.jpg" alt="Community members attending a small business class"><div class="feature-content"><span class="feature-type">Business learning</span><h3>Small business classes</h3><p>Community learning and local enterprise.</p></div></article>
           <article class="feature"><img src="/assets/project-team.jpg" alt="A local team working on a construction project"><div class="feature-content"><span class="feature-type">Community project</span><h3>Building together</h3><p>Project work that supports safer homes.</p></div></article>
           <article class="feature"><img src="/assets/office-team.jpg" alt="Community members gathered for a meeting"><div class="feature-content"><span class="feature-type">Community</span><h3>Learning together</h3><p>People sharing knowledge and support.</p></div></article>
           <article class="feature"><img src="/assets/shoreline.jpg" alt="Homes and a wooden pier beside the water"><div class="feature-content"><span class="feature-type">Local places</span><h3>Island communities</h3><p>Explore places where community life happens.</p></div></article>

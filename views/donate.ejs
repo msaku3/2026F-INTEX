@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Explore donation options for Solomon Rise & Care Association.">
-  <meta name="theme-color" content="#f8f7f1">
+  <meta name="theme-color" content="#284d37">
   <title>Donate | Solomon Rise &amp; Care Association</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body class="donate-page">
@@ -16,15 +16,18 @@
   <header class="site-header">
     <div class="nav-wrap">
       <a class="brand" href="/" aria-label="Solomon Rise and Care Association home">
-        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
-        <span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span>
+        <span class="brand-mark" aria-hidden="true">SR&amp;C</span>
+        <span class="brand-copy">Solomon Rise &amp; Care<small>Association</small></span>
       </a>
       <nav aria-label="Main navigation">
         <a class="nav-link" href="/">Home</a>
         <a class="nav-link" href="/about">About</a>
         <a class="nav-link" href="/explore">Explore</a>
+        <a class="nav-link" href="/explore-map">Impact Map</a>
         <a class="nav-link" href="/contact">Contact</a>
-        <a class="nav-button" href="/get-involved">Get involved <span aria-hidden="true">↗</span></a>
+        <a class="nav-button nav-cta" href="/get-involved">Get Involved <span aria-hidden="true">↗</span></a>
+        <a class="nav-link" href="/our-work">Our Work</a>
+        <% if (user && ['admin', 'editor', 'viewer'].includes(user.role)) { %><a class="nav-button" href="/admin">Admin Dashboard</a><a class="nav-button" href="/logout">Log Out</a><% } else if (user && user.role === 'member') { %><a class="nav-button" href="/account">My Account</a><a class="nav-button" href="/logout">Log Out</a><% } else { %><a class="nav-button" href="/signin">Sign In</a><% } %>
       </nav>
     </div>
   </header>
@@ -43,45 +46,21 @@
       </div>
 
       <aside class="donation-panel" aria-labelledby="donation-title">
-        <div class="panel-heading"><p class="eyebrow"><span></span> Solomon Rise &amp; Care</p><h2 id="donation-title">Make a gift</h2><p>Choose a sample amount and giving frequency.</p></div>
-
-        <fieldset class="frequency-options">
-          <legend>Gift frequency</legend>
-          <div class="frequency-control">
-            <label><input type="radio" name="frequency" value="once" checked><span>One-time</span></label>
-            <label><input type="radio" name="frequency" value="monthly"><span>Monthly</span></label>
-            <label><input type="radio" name="frequency" value="yearly"><span>Yearly</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="gift-amount-options">
-          <legend>Choose an amount <span>Sample values</span></legend>
-          <div class="amount-grid">
-            <label><input type="radio" name="amount" value="25"><span>$25</span></label>
-            <label><input type="radio" name="amount" value="50" checked><span>$50</span></label>
-            <label><input type="radio" name="amount" value="100"><span>$100</span></label>
-            <label><input type="radio" name="amount" value="250"><span>$250</span></label>
-          </div>
-          <label class="custom-amount"><span>Other amount</span><span class="custom-input-wrap"><b>$</b><input type="number" min="1" step="1" placeholder="Enter amount" aria-label="Enter another sample amount"></span></label>
-        </fieldset>
-
-        <div class="checkout-preview">
-          <span class="checkout-icon" aria-hidden="true">♡</span>
-          <div><strong>Secure giving setup</strong><p>Payment details will appear here after SR&amp;C selects a donation provider.</p></div>
+        <div class="panel-heading">
+          <h2 id="donation-title">Ask about donating</h2>
+          <p>Tell SR&amp;C how you’d like to give. The team can discuss giving arrangements and answer questions.</p>
         </div>
-        <button class="donate-submit" type="button" disabled>Donation checkout coming soon</button>
-        <p class="donation-footnote">Amounts and currency shown are examples for this page design. No payment is collected here.</p>
+        <a class="donate-submit" style="display:block;text-align:center;text-decoration:none" href="/contact?topic=donations#inquiry">Send a donation inquiry</a>
       </aside>
     </section>
 
     <section class="donation-bottom page-shell">
       <a class="back-link" href="/get-involved"><span aria-hidden="true">←</span> Back to Get involved</a>
-      <span class="donation-bottom-note">Payment methods and final gift options are to be confirmed by SR&amp;C.</span>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><nav aria-label="Footer navigation"><a href="/about">About</a><a href="/explore">Explore</a><a href="/contact">Contact</a><a href="/get-involved">Get involved</a></nav><span class="copyright">© 2026 SR&amp;C Association</span></div>
+    <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><nav aria-label="Footer navigation"><a href="/about">About</a><a href="/explore">Explore</a><a href="/contact">Contact</a><a href="/get-involved">Get involved</a><a href="/signin">Sign In</a></nav><span class="copyright">© 2026 SR&amp;C Association</span></div>
   </footer>
 </body>
 </html>

@@ -1,0 +1,121 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main id="main" class="srca-page srca-dashboard">
+  <header class="srca-dashboard-heading">
+    <div>
+      <p class="eyebrow"><span></span> Staff workspace</p>
+      <h1>Welcome, <%= user.name.replace('SRCA', 'SR&C') %>.</h1>
+      <p>Review field updates and follow up with community partners. Signed in as <strong><%= user.role %></strong>.</p>
+    </div>
+    <a class="srca-outline-button" href="/our-work">View public impact</a>
+  </header>
+  <% if (notice) { %><p class="srca-notice" role="status"><%= notice %></p><% } %>
+
+  <section class="srca-dashboard-section" aria-labelledby="metrics-title">
+    <div class="srca-dashboard-section-heading"><div><p class="eyebrow"><span></span> At a glance</p><h2 id="metrics-title">Current service metrics</h2></div></div>
+    <div class="srca-dashboard-metrics">
+      <article class="srca-dashboard-metric"><span>Total approved people served</span><strong><%= data.peopleServed.toLocaleString() %></strong></article>
+      <article class="srca-dashboard-metric"><span>Active community businesses</span><strong><%= data.activeBusinesses %></strong></article>
+      <article class="srca-dashboard-metric"><span>Pending field entries</span><strong><%= data.pendingEntries %></strong></article>
+      <article class="srca-dashboard-metric"><span>Unanswered for over 5 business days</span><strong><%= data.overdueInquiries %></strong></article>
+    </div>
+  </section>
+
+  <section class="srca-dashboard-section" aria-labelledby="entries-title">
+    <div class="srca-dashboard-section-heading">
+      <div><p class="eyebrow"><span></span> Review queue</p><h2 id="entries-title">Field entries</h2></div>
+      <span class="srca-count"><%= data.pendingEntries %> pending</span>
+    </div>
+    <% const pendingEntries = entries.filter(e => e.status === 'pending'); %>
+    <% if (pendingEntries.length) { %>
+      <div class="srca-record-grid">
+        <% pendingEntries.forEach(entry => { %>
+          <article class="srca-record-card">
+            <div class="srca-record-heading">
+              <div><span class="srca-topic-tag"><%= entry.pillar %></span><h3><%= entry.project %></h3></div>
+              <span class="srca-status pending">Needs review</span>
+            </div>
+            <dl class="srca-detail-grid">
+              <div><dt>Entry type</dt><dd><%= entry.type %></dd></div>
+              <div><dt>Date submitted</dt><dd><time datetime="<%= entry.date %>"><%= entry.date %></time></dd></div>
+              <div><dt>Location</dt><dd><%= entry.gps %></dd></div>
+              <div><dt>Reported result</dt><dd><%= entry.metricValue %> <%= entry.metricLabel %></dd></div>
+              <div><dt>Consent verified</dt><dd class="<%= entry.consent ? 'srca-consent-ok' : 'srca-consent-missing' %>"><%= entry.consent ? 'Yes' : 'No — check before approval' %></dd></div>
+              <div><dt>Submitted by</dt><dd><%= entry.submittedBy %></dd></div>
+            </dl>
+            <% if (user.role === 'viewer') { %>
+              <p class="srca-readonly-note">Viewer access is read-only.</p>
+              <div class="srca-record-actions"><button class="srca-action-button" disabled>Approve</button><button class="srca-action-button danger" disabled>Reject</button></div>
+            <% } else { %>
+              <div class="srca-record-actions">
+                <form action="/admin/entries/<%= entry.id %>/approve" method="post"><button class="srca-action-button" type="submit">Approve entry</button></form>
+                <form action="/admin/entries/<%= entry.id %>/reject" method="post"><button class="srca-action-button danger" type="submit">Reject entry</button></form>
+              </div>
+            <% } %>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <p class="srca-empty-state">All field entries have been reviewed.</p>
+    <% } %>
+    <p class="srca-section-note">Approving an entry updates the public impact totals. Check consent and supporting details before approval.</p>
+  </section>
+
+  <section class="srca-dashboard-section" aria-labelledby="crm-title">
+    <div class="srca-dashboard-section-heading">
+      <div><p class="eyebrow"><span></span> Partner follow-up</p><h2 id="crm-title">Inquiries</h2></div>
+      <% if (user.role === 'admin') { %><a class="srca-outline-button" href="/admin/inquiries.csv">Export CRM to CSV</a><% } %>
+    </div>
+    <form class="srca-filter-form" method="get" action="/admin" aria-label="Filter inquiries">
+      <div><label for="status">Filter by status</label><select id="status" name="status"><option value="">All statuses</option><% statuses.forEach(s => { %><option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div>
+      <div><label for="pillar">Filter by pillar</label><select id="pillar" name="pillar"><option value="">All pillars</option><% pillars.forEach(p => { %><option value="<%= p %>" <%= selectedPillar === p ? 'selected' : '' %>><%= p %></option><% }) %></select></div>
+      <button class="srca-action-button" type="submit">Apply filters</button>
+    </form>
+
+    <% if (inquiries.length) { %>
+      <div class="srca-record-grid">
+        <% inquiries.forEach(inquiry => { const overdue = !inquiry.lastResponseAt && businessDaysBetween(inquiry.createdAt) > 5; %>
+          <article class="srca-record-card <%= overdue ? 'overdue' : '' %>">
+            <div class="srca-record-heading">
+              <div><span class="srca-topic-tag"><%= inquiry.pillar %></span><h3><%= inquiry.name %></h3></div>
+              <span class="srca-status"><%= inquiry.status %></span>
+            </div>
+            <p class="srca-inquiry-subject"><%= inquiry.subject %></p>
+            <p class="srca-inquiry-message"><%= inquiry.message %></p>
+            <dl class="srca-detail-grid inquiry-details">
+              <div><dt>Email</dt><dd><a href="mailto:<%= inquiry.email %>"><%= inquiry.email %></a></dd></div>
+              <div><dt>Received</dt><dd><time datetime="<%= inquiry.createdAt %>"><%= inquiry.createdAt %></time></dd></div>
+              <% if (overdue) { %><div class="srca-overdue-label"><dt>Follow-up</dt><dd>Needs a response</dd></div><% } %>
+            </dl>
+            <% if (user.role === 'viewer') { %>
+              <p class="srca-readonly-note">Viewer access is read-only.</p>
+            <% } else { %>
+              <div class="srca-inquiry-actions">
+                <form class="srca-status-form" action="/admin/inquiries/<%= inquiry.id %>/status" method="post">
+                  <label for="s-<%= inquiry.id %>">Update status</label>
+                  <select id="s-<%= inquiry.id %>" name="status"><% statuses.forEach(s => { %><option value="<%= s %>" <%= inquiry.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select>
+                  <button class="srca-action-button secondary" type="submit">Save status</button>
+                </form>
+                <form action="/admin/inquiries/<%= inquiry.id %>/draft-reply" method="post"><button class="srca-action-button secondary" type="submit">Draft a reply</button></form>
+              </div>
+              <% if (draftFor === inquiry.id && inquiry.draft) { %>
+                <form class="srca-reply-form" action="/admin/inquiries/<%= inquiry.id %>/send-reply" method="post">
+                  <label for="reply-<%= inquiry.id %>">Review and edit the draft before recording your reply</label>
+                  <textarea id="reply-<%= inquiry.id %>" name="reply" required><%= inquiry.draft %></textarea>
+                  <button class="srca-action-button" type="submit">Record reviewed reply</button>
+                </form>
+              <% } %>
+            <% } %>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <p class="srca-empty-state">No inquiries match these filters.</p>
+    <% } %>
+    <p class="srca-section-note">Drafts stay in this demo app. Review and edit them before recording a reply; nothing is sent automatically.</p>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><nav aria-label="Footer navigation"><a href="/our-work">Our Work</a><a href="/">Home</a><a href="/signin">Sign In</a></nav><span class="copyright">© 2026 SR&amp;C Association</span></div>
+</footer>
+</body></html>

@@ -1,219 +1,52 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Contact | Solomon Rise &amp; Care Association</title>
+<%- include('partials/head', { title: 'Contact' }) %>
+<%- include('partials/nav') %>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/bootstrap.min.css">
+<main id="main" class="contact-page">
+  <section class="contact-hero page-shell">
+    <div>
+      <p class="eyebrow"><span></span> Contact SR&amp;C</p>
+      <h1>Let’s build<br><em>something meaningful.</em></h1>
+      <p class="contact-lede">We welcome inquiries from donors, universities, businesses, and community partners interested in supporting work across the Solomon Islands.</p>
+    </div>
+    <aside class="contact-panel" aria-labelledby="contact-details-title">
+      <p class="eyebrow"><span></span> Get in touch</p>
+      <h2 id="contact-details-title">Start a conversation.</h2>
+      <% if (contact.name) { %>
+        <p class="contact-person"><strong><%= contact.name %></strong><% if (contact.role) { %><span><%= contact.role %></span><% } %></p>
+      <% } %>
+      <address>Unit F, ACE Compound, Kukum Highway<br>Honiara, Solomon Islands</address>
+      <p>Mailing address: PO Box 739, Honiara, Solomon Islands</p>
+      <p><a href="tel:+6777150132">+677 715 0132</a> · <a href="tel:+6777566868">+677 756 6868</a></p>
+      <a class="srca-primary-button" href="mailto:<%= contact && contact.email ? contact.email : 'solomonriseandcare@gmail.com' %>">Email the SR&amp;C team</a>
+    </aside>
+  </section>
 
-  <style>
-    .contact-page {
-      --forest: #203a31;
-      --cream: #f7f3e9;
-      --line: #d9ded4;
-      color: var(--forest);
-      background: var(--cream);
-      font-family: "Lato", sans-serif;
-    }
-
-    .contact-page h1,
-    .contact-page h2,
-    .contact-page h3,
-    .contact-brand {
-      font-family: "Barlow Condensed", sans-serif;
-      font-weight: 700;
-    }
-
-    .contact-page a {
-      color: inherit;
-      text-underline-offset: 0.2em;
-    }
-
-    .contact-nav {
-      background: var(--cream);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .contact-brand {
-      font-size: 1.5rem;
-      text-decoration: none;
-    }
-
-    .contact-nav [aria-current="page"] {
-      font-weight: 700;
-    }
-
-    .contact-hero,
-    .contact-footer {
-      background: var(--forest);
-      color: var(--cream);
-    }
-
-    .contact-hero h1 {
-      font-size: clamp(3rem, 8vw, 5.5rem);
-      line-height: 0.95;
-    }
-
-    .contact-hero p {
-      max-width: 38rem;
-      font-size: 1.125rem;
-    }
-
-    .contact-heading {
-      font-size: clamp(2rem, 5vw, 3.25rem);
-    }
-
-    .contact-panel {
-      height: 100%;
-      padding: clamp(1.25rem, 3vw, 2rem);
-      background: #fffdf7;
-      border: 1px solid var(--line);
-      border-radius: 0.75rem;
-    }
-
-    .contact-email {
-      overflow-wrap: anywhere;
-    }
-
-    .contact-page .contact-button {
-      display: inline-block;
-      padding: 0.65rem 1.15rem;
-      border-radius: 999px;
-      background: var(--forest);
-      color: var(--cream);
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    .contact-page .contact-button:hover,
-    .contact-page .contact-button:focus-visible {
-      background: #2d5144;
-    }
-
-    .founders-photo {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 0.75rem;
-    }
-
-    .founders-bio p {
-      line-height: 1.7;
-    }
-
-    <style>
-  #inquiry > summary .inquiry-close-label,
-  #inquiry[open] > summary .inquiry-open-label {
-    display: none;
-  }
-
-  #inquiry[open] > summary .inquiry-close-label {
-    display: inline;
-  }
-</style>
-  </style>
-</head>
-
-<body class="contact-page">
-  <header class="contact-nav">
-    <nav class="container py-3 d-flex flex-wrap align-items-center justify-content-between gap-3"
-         aria-label="Main navigation">
-      <a href="/" class="contact-brand">Solomon Rise &amp; Care</a>
-      <div class="d-flex flex-wrap gap-3">
-        <a href="/">Home</a>
-        <a href="/about">About</a>
-        <a href="/explore">Explore</a>
-        <a href="/contact" aria-current="page">Contact</a>
-        <a href="/get-involved">Get involved</a>
+  <section class="contact-details-section">
+    <div class="page-shell contact-details-grid">
+      <div><p class="eyebrow"><span></span> Work with us</p><h2>Partnership begins<br>with listening.</h2></div>
+      <div class="contact-copy">
+        <p>Tell us what you’re interested in—education, basic human needs, job creation, or another way to work together. Our team can help you find the right next step.</p>
+        <a class="text-link contact-work-link" href="/explore">Explore our work <span aria-hidden="true">↗</span></a>
       </div>
-    </nav>
-  </header>
+    </div>
+  </section>
 
-  <main>
-    <section class="contact-hero py-5" aria-labelledby="contact-title">
-      <div class="container py-md-3">
-        <h1 id="contact-title" class="mb-3">Contact SR&C</h1>
-        <p class="mb-0">
-          Solomon Rise &amp; Care Association welcomes inquiries from donors,
-          universities, businesses, and other potential partners.
-        </p>
-      </div>
-    </section>
-
-    <div class="container py-5">
-      <section class="mb-5" aria-labelledby="contact-details-title">
-        <h2 id="contact-details-title" class="contact-heading mb-4">Get in touch</h2>
-
-        <div class="row g-4">
-          <div class="col-md-6">
-            <div class="contact-panel">
-              <h3>Email and phone</h3>
-              <p>
-                <a class="contact-email" href="mailto:solomonriseandcare@gmail.com">
-                  solomonriseandcare@gmail.com
-                </a>
-              </p>
-              <ul class="list-unstyled mb-0">
-                <li><a href="tel:+6777150132">+677 715 0132</a></li>
-                <li><a href="tel:+6777566868">+677 756 6868</a></li>
-              </ul>
-
-              <% if (typeof contact !== 'undefined' && contact && contact.name && contact.email) { %>
-                <h3 class="mt-4">Your SRCA contact</h3>
-                <p class="mb-1">
-                  <%= contact.name %><% if (contact.role) { %>, <%= contact.role %><% } %>
-                </p>
-                <p class="mb-0">
-                  <a class="contact-email" href="mailto:<%= contact.email %>"><%= contact.email %></a>
-                </p>
-              <% } %>
-
-              <% if (typeof inquiryPath !== 'undefined' && inquiryPath) { %>
-                <a class="contact-button mt-4" href="<%= inquiryPath %>">Send an inquiry</a>
-              <% } %>
-            </div>
-          </div>
-
-          <div class="col-md-6">
-            <div class="contact-panel">
-              <h3>Office address</h3>
-              <address>
-                Unit F, ACE Compound<br>
-                Kukum Highway<br>
-                Honiara, Solomon Islands
-              </address>
-
-              <h3>Mailing address</h3>
-              <address class="mb-0">
-                PO Box 739<br>
-                Honiara, Solomon Islands
-              </address>
-            </div>
-          </div>
-        </div>
-      </section>
-
-<section class="mt-5 pt-4 border-top" aria-labelledby="inquiry-title">
-  <h2 id="inquiry-title" class="h4">Get in touch</h2>
-  <p>
-    Interested in donating or partnering with SRCA? Send us an inquiry
-    and our team can share next steps.
-  </p>
-
-  <details id="inquiry" class="mt-4">
-    <summary class="btn btn-success px-4 py-2">Send an inquiry</summary>
+  <section id="inquiry" class="page-shell contact-inquiry" aria-labelledby="inquiry-title">
+    <h2 id="inquiry-title">Send us a message</h2>
+    <p>Interested in donating or partnering with SR&amp;C? Tell us how you’d like to help.</p>
+    <% if (inquirySent) { %>
+      <p role="status"><strong>Thanks, your inquiry was sent.</strong></p>
+    <% } %>
+  <details class="contact-inquiry-toggle" <%= inquiryTopic ? "open" : "" %>>
+    <summary class="srca-primary-button">Send an inquiry</summary>
 
     <form class="mt-4" action="/inquiry" method="POST">
       <div class="mb-3">
         <label class="form-label" for="inquiry-topic">Topic</label>
         <select class="form-select" id="inquiry-topic" name="topic" required>
-          <option value="" selected disabled>Choose a topic</option>
-          <option value="donations">Donations</option>
-          <option value="partnerships">Partnerships</option>
+          <option value="" <%= inquiryTopic ? "" : "selected" %> disabled>Choose a topic</option>
+          <option value="donations" <%= inquiryTopic === "donations" ? "selected" : "" %>>Donations</option>
+          <option value="partnerships" <%= inquiryTopic === "partnerships" ? "selected" : "" %>>Partnerships</option>
           <option value="programs">Programs</option>
           <option value="general">General inquiry</option>
         </select>
@@ -221,32 +54,31 @@
 
       <div class="mb-3">
         <label class="form-label" for="inquiry-name">Name</label>
-        <input class="form-control" id="inquiry-name" name="name"
+        <input class="form-control" id="inquiry-name" name="name" maxlength="120"
                autocomplete="name" required>
       </div>
 
       <div class="mb-3">
         <label class="form-label" for="inquiry-email">Email</label>
-        <input class="form-control" id="inquiry-email" name="email"
+        <input class="form-control" id="inquiry-email" name="email" maxlength="254"
                type="email" autocomplete="email" required>
       </div>
 
       <div class="mb-3">
         <label class="form-label" for="inquiry-message">Message</label>
-        <textarea class="form-control" id="inquiry-message" name="message"
+        <textarea class="form-control" id="inquiry-message" name="message" maxlength="3000"
                   rows="4" required></textarea>
       </div>
 
-      <button class="btn btn-dark mt-3 px-4" type="submit">
+      <button class="srca-primary-button" type="submit">
         Submit inquiry
       </button>
     </form>
   </details>
-  <div class="border-top mt-4" aria-hidden="true"></div>
-</section>
+  </section>
 
-      <section class="row g-4 g-lg-5 align-items-start" aria-labelledby="founders-title">
-        <div class="col-md-7 founders-bio">
+      <section class="page-shell contact-details-grid contact-founders" aria-labelledby="founders-title">
+        <div class="founders-bio">
           <h2 id="founders-title" class="contact-heading mb-3">Meet the founders</h2>
 
           <p>Corey and Janis Lindley have spent decades helping families around the world build lives of dignity and self-reliance. Together, and with support of local Solomon Islander citizens, they founded and continue to fund Solomon Rise &amp; Care Association (SRCA) to solve the complex set of humanitarian issues they observed while living in the Solomon Islands on an 18-month mission for the Church of Jesus Christ of Latter-day Saints.</p>
@@ -257,38 +89,35 @@
 
           <p>Corey and Janis have 8 children and 31 grandchildren, and they enjoy running, horse riding, golf, and spending time with their family.</p>
 
-          <a href="/explore" class="contact-button">Explore SR&C’s work</a>
+          <a href="/explore" class="text-link">Explore SR&C’s work</a>
         </div>
 
-        <figure class="col-md-5 mb-0">
+        <figure class="founders-figure">
           <img class="founders-photo"
-               src="/images/Corey & Janis - 1.JPG"
+               src="/images/Corey%20%26%20Janis%20-%201.JPG"
                alt="Corey and Janis Lindley with community members beside a water tank"
                width="1536" height="2048" loading="lazy">
           <figcaption class="small mt-2">Corey and Janis Lindley in the Solomon Islands</figcaption>
         </figure>
       </section>
-    </div>
-  </main>
 
-  <footer class="contact-footer py-4">
-    <div class="container d-flex flex-wrap justify-content-between gap-2">
-      <span>Rising Together, Caring Forever</span>
-      <span>© Solomon Rise and Care Association</span>
-    </div>
-  </footer>
-  <script>
-  const inquiryDetails = document.getElementById("inquiry");
-  const inquirySummary = inquiryDetails.querySelector("summary");
+  <section class="closing page-shell">
+    <div class="closing-mark" aria-hidden="true">✳</div>
+    <div><p class="eyebrow eyebrow-light">Solomon Rise &amp; Care Association</p><h2>Opportunity grows when<br>we build it together.</h2></div>
+    <a class="closing-link" href="/get-involved" aria-label="Get involved">↗</a>
+  </section>
+</main>
 
+<footer class="site-footer">
+  <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><nav aria-label="Footer navigation"><a href="/about">About</a><a href="/explore">Explore</a><a href="/contact">Contact</a><a href="/get-involved">Get involved</a><a href="/signin">Sign In</a></nav><span class="copyright">© 2026 SR&amp;C Association</span></div>
+</footer>
+<script>
+  const inquiryDetails = document.querySelector('.contact-inquiry-toggle');
+  const inquirySummary = inquiryDetails.querySelector('summary');
   function updateInquiryLabel() {
-    inquirySummary.textContent = inquiryDetails.open
-      ? "Cancel"
-      : "Send an inquiry";
+    inquirySummary.textContent = inquiryDetails.open ? 'Cancel' : 'Send an inquiry';
   }
-
-  inquiryDetails.addEventListener("toggle", updateInquiryLabel);
+  inquiryDetails.addEventListener('toggle', updateInquiryLabel);
   updateInquiryLabel();
 </script>
-</body>
-</html>
+</body></html>

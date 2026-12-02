@@ -1,0 +1,84 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main id="main">
+  <section class="srca-page srca-work-hero">
+    <div>
+      <p class="eyebrow"><span></span> Learn · meet needs · build livelihoods</p>
+      <h1>Local skills.<br><em>Shared futures.</em></h1>
+      <p class="srca-work-lede">SR&amp;C works alongside Solomon Islands communities to strengthen education, support basic needs, and grow locally led opportunities.</p>
+      <a class="text-link" href="#solosidequests">Explore the SoloSideQuests pilot <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="srca-hero-art" role="img" aria-label="Illustration of hills and water at sunrise">
+      <span class="srca-hero-hill" aria-hidden="true"></span><span class="srca-hero-water" aria-hidden="true"></span>
+      <span class="srca-hero-caption">Community-led work in the Solomon Islands</span>
+    </div>
+  </section>
+
+  <section class="srca-page srca-impact" aria-labelledby="impact-title">
+    <div class="srca-section-heading">
+      <div><p class="eyebrow"><span></span> Results so far</p><h2 id="impact-title">Progress, led locally.</h2></div>
+      <p>Totals use approved field entries only. As of <time><%= asOf %></time>.</p>
+    </div>
+    <div class="srca-impact-grid">
+      <article class="srca-stat-card"><h3>Education</h3><strong><%= numbers.learners.toLocaleString() %></strong><p>Learners reached in approved entries</p></article>
+      <article class="srca-stat-card"><h3>Basic Human Needs</h3><strong><%= numbers.households.toLocaleString() %></strong><p>Households reached through clean water and shelter work</p></article>
+      <article class="srca-stat-card"><h3>Job Creation</h3><strong><%= numbers.businesses.toLocaleString() %></strong><p>Local guides and business activities recorded</p></article>
+    </div>
+    <p class="srca-muted">Together, approved entries account for <strong><%= numbers.approvedPeople.toLocaleString() %></strong> people served.</p>
+  </section>
+
+  <section class="srca-pillar-section" aria-labelledby="pillars-title">
+    <div class="srca-pillar-inner">
+      <div class="srca-section-heading"><div><p class="eyebrow"><span></span> Three connected priorities</p><h2 id="pillars-title">Work that meets people where they are.</h2></div></div>
+      <div class="srca-pillar-grid">
+        <article class="srca-pillar-card"><span class="pillar-number">01 <i>—</i> LEARN</span><h3>Education</h3><p>Support learning and skill-building so people can shape more options for themselves and their communities.</p></article>
+        <article class="srca-pillar-card"><span class="pillar-number">02 <i>—</i> MEET NEEDS</span><h3>Basic Human Needs</h3><p>Work with communities on practical needs such as clean water and safe shelter, based on local priorities.</p></article>
+        <article class="srca-pillar-card"><span class="pillar-number">03 <i>—</i> CREATE</span><h3>Job Creation</h3><p>Grow local income and business opportunities around skills, knowledge, and resources people already have.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="srca-page srca-feature-section" id="solosidequests" aria-labelledby="solo-title">
+    <div class="srca-feature">
+      <div>
+        <p class="eyebrow"><span></span> Featured job creation pilot · SoloSideQuests</p>
+        <h2 id="solo-title">A travel package shaped by local hosts.</h2>
+        <p>SoloSideQuests is a small, locally led tourism pilot. Community guides and artisans share the places, stories, and traditions they choose through experiences built around their existing skills.</p>
+        <p>Young adults and artisans gain a path to income, business training, and direct connections with visitors who may become customers for local services and crafts.</p>
+      </div>
+      <aside class="srca-activity-list" aria-label="Pilot activities">
+        <h3>Experiences led by local people</h3>
+        <ul><li>Snorkeling with local guides</li><li>Historical and cultural tours</li><li>Coconut craft workshops</li></ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="srca-page srca-project-detail" aria-labelledby="why-title">
+    <div><p class="eyebrow"><span></span> Designed for local context</p><h2 id="why-title">Build on what is already here.</h2></div>
+    <div>
+      <p>The pilot can use community knowledge, existing skills, familiar spaces, and locally available materials. Hosts decide which stories and practices to share, and how to welcome visitors while protecting their cultural identity. Activities follow hosts' own methods and do not require formal education or adopting unfamiliar business practices.</p>
+      <div class="srca-fit-list">
+        <div class="srca-fit-item"><strong>Local choice</strong><span>Guides and artisans choose the stories, places, and traditions they want to share.</span></div>
+        <div class="srca-fit-item"><strong>Low start-up needs</strong><span>Existing spaces and local materials help keep costs manageable.</span></div>
+        <div class="srca-fit-item"><strong>Works offline</strong><span>Tours and workshops can run with little electricity or internet access.</span></div>
+        <div class="srca-fit-item"><strong>More local livelihoods</strong><span>Growing businesses can hire and train others over time.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="srca-support-section" aria-labelledby="support-title">
+    <div class="srca-support-inner">
+      <div class="srca-section-heading"><div><p class="eyebrow"><span></span> A partner, not the lead</p><h2 id="support-title">How SR&amp;C supports the pilot.</h2></div><p>Community members lead the experiences; SR&amp;C helps local entrepreneurs get started and connect with partners.</p></div>
+      <div class="srca-support-grid">
+        <div class="srca-support-item"><strong>Initial funding</strong><span>Seed support to help launch the first activities.</span></div>
+        <div class="srca-support-item"><strong>Business training</strong><span>Practical tools to plan, price, and grow locally owned services.</span></div>
+        <div class="srca-support-item"><strong>Website support</strong><span>Website deployment and training for local hosts.</span></div>
+        <div class="srca-support-item"><strong>Tourism connections</strong><span>Introductions to hotels and tourism partners.</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><nav aria-label="Footer navigation"><a href="/">Home</a><a href="/signin">Sign In</a></nav><span class="copyright">© 2026 SR&amp;C Association</span></div>
+</footer>
+</body></html>
