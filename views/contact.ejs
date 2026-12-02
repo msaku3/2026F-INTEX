@@ -5,7 +5,7 @@
   <section class="contact-hero page-shell">
     <div>
       <p class="eyebrow"><span></span> Contact SR&amp;C</p>
-      <h1>Let’s build<br><em>something meaningful.</em></h1>
+      <h1>Let’s start a<br><em>conversation.</em></h1>
       <p class="contact-lede">We welcome inquiries from donors, universities, businesses, and community partners interested in supporting work across the Solomon Islands.</p>
     </div>
     <aside class="contact-panel" aria-labelledby="contact-details-title">
@@ -47,10 +47,62 @@
           <option value="" <%= inquiryTopic ? "" : "selected" %> disabled>Choose a topic</option>
           <option value="donations" <%= inquiryTopic === "donations" ? "selected" : "" %>>Donations</option>
           <option value="partnerships" <%= inquiryTopic === "partnerships" ? "selected" : "" %>>Partnerships</option>
+          <option value="university-project" <%= inquiryTopic === "university-project" ? "selected" : "" %>>University project</option>
+          <option value="business-opportunity" <%= inquiryTopic === "business-opportunity" ? "selected" : "" %>>Business opportunity</option>
+          <option value="community-support" <%= inquiryTopic === "community-support" ? "selected" : "" %>>Community or volunteer support</option>
           <option value="programs">Programs</option>
           <option value="general">General inquiry</option>
         </select>
       </div>
+
+      <fieldset class="donation-inquiry-fields" id="donation-inquiry-fields" <%= inquiryTopic === 'donations' ? '' : 'hidden disabled' %>>
+        <legend>Donation details</legend>
+        <p>These details help our team understand what you have in mind. This form does not take a payment or ask for financial account details.</p>
+        <div class="mb-3">
+          <label class="form-label" for="donation-range">Estimated gift range (USD)</label>
+          <select id="donation-range" name="donationRange" required>
+            <option value="" selected disabled>Choose a range</option>
+            <option>Under $100</option>
+            <option>$100–$499</option>
+            <option>$500–$999</option>
+            <option>$1,000–$4,999</option>
+            <option>$5,000 or more</option>
+            <option>Not sure yet</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="donation-frequency">How often would you like to give?</label>
+          <select id="donation-frequency" name="donationFrequency" required>
+            <option value="" selected disabled>Choose a frequency</option>
+            <option>One-time</option>
+            <option>Monthly</option>
+            <option>Yearly</option>
+            <option>Not sure yet</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="donation-focus">What would you most like to support?</label>
+          <select id="donation-focus" name="donationFocus" required>
+            <option value="" selected disabled>Choose an area</option>
+            <option>Education</option>
+            <option>Basic Human Needs</option>
+            <option>Job Creation</option>
+            <option>Where it is needed most</option>
+            <option>Not sure yet</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="donation-method">Preferred way to give</label>
+          <select id="donation-method" name="donationMethod" required>
+            <option value="" selected disabled>Choose a preference</option>
+            <option>Card, when online giving is available</option>
+            <option>Check or money order</option>
+            <option>Bank transfer</option>
+            <option>Discuss options with SR&amp;C</option>
+            <option>Not sure yet</option>
+          </select>
+        </div>
+      </fieldset>
 
       <div class="mb-3">
         <label class="form-label" for="inquiry-name">Name</label>
@@ -69,6 +121,11 @@
         <textarea class="form-control" id="inquiry-message" name="message" maxlength="3000"
                   rows="4" required></textarea>
       </div>
+
+      <label class="contact-consent" for="contact-consent">
+        <input id="contact-consent" name="contactConsent" type="checkbox" value="agreed" required>
+        <span>I have read the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and agree to be contacted about this inquiry.</span>
+      </label>
 
       <button class="srca-primary-button" type="submit">
         Submit inquiry
@@ -109,15 +166,32 @@
 </main>
 
 <footer class="site-footer">
-  <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><nav aria-label="Footer navigation"><a href="/about">About</a><a href="/explore">Explore</a><a href="/contact">Contact</a><a href="/get-involved">Get involved</a><a href="/signin">Sign In</a></nav><span class="copyright">© 2026 SR&amp;C Association</span></div>
+  <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><%- include('partials/footer-links') %><span class="copyright">© 2026 SR&amp;C Association</span></div>
 </footer>
 <script>
   const inquiryDetails = document.querySelector('.contact-inquiry-toggle');
   const inquirySummary = inquiryDetails.querySelector('summary');
+  const inquiryForm = inquiryDetails.querySelector('form');
+  const inquiryTopicSelect = inquiryForm.querySelector('#inquiry-topic');
+  const donationInquiryFields = inquiryForm.querySelector('#donation-inquiry-fields');
+  function updateDonationFields() {
+    const isDonationInquiry = inquiryTopicSelect.value === 'donations';
+    donationInquiryFields.hidden = !isDonationInquiry;
+    donationInquiryFields.disabled = !isDonationInquiry;
+  }
+  inquiryTopicSelect.addEventListener('change', updateDonationFields);
+  inquirySummary.addEventListener('click', () => {
+    if (!inquiryDetails.open) return;
+    inquiryForm.reset();
+    inquiryForm.querySelectorAll('input, textarea').forEach(field => { field.value = ''; });
+    inquiryTopicSelect.selectedIndex = 0;
+    updateDonationFields();
+  });
   function updateInquiryLabel() {
     inquirySummary.textContent = inquiryDetails.open ? 'Cancel' : 'Send an inquiry';
   }
   inquiryDetails.addEventListener('toggle', updateInquiryLabel);
+  updateDonationFields();
   updateInquiryLabel();
 </script>
 </body></html>

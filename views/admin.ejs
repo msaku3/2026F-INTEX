@@ -82,9 +82,18 @@
             </div>
             <p class="srca-inquiry-subject"><%= inquiry.subject %></p>
             <p class="srca-inquiry-message"><%= inquiry.message %></p>
+            <% if (inquiry.donationDetails) { %>
+              <dl class="srca-detail-grid inquiry-donation-details">
+                <div><dt>Estimated gift</dt><dd><%= inquiry.donationDetails.range %> USD</dd></div>
+                <div><dt>Frequency</dt><dd><%= inquiry.donationDetails.frequency %></dd></div>
+                <div><dt>Support area</dt><dd><%= inquiry.donationDetails.focus %></dd></div>
+                <div><dt>Preferred method</dt><dd><%= inquiry.donationDetails.method %></dd></div>
+              </dl>
+            <% } %>
             <dl class="srca-detail-grid inquiry-details">
               <div><dt>Email</dt><dd><a href="mailto:<%= inquiry.email %>"><%= inquiry.email %></a></dd></div>
               <div><dt>Received</dt><dd><time datetime="<%= inquiry.createdAt %>"><%= inquiry.createdAt %></time></dd></div>
+              <% if (inquiry.contactConsentAt) { %><div><dt>Contact consent</dt><dd>Agreed · <time datetime="<%= inquiry.contactConsentAt %>"><%= inquiry.contactConsentAt.slice(0, 10) %></time></dd></div><% } %>
               <% if (overdue) { %><div class="srca-overdue-label"><dt>Follow-up</dt><dd>Needs a response</dd></div><% } %>
             </dl>
             <% if (user.role === 'viewer') { %>
@@ -116,6 +125,6 @@
   </section>
 </main>
 <footer class="site-footer">
-  <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><nav aria-label="Footer navigation"><a href="/our-work">Our Work</a><a href="/">Home</a><a href="/signin">Sign In</a></nav><span class="copyright">© 2026 SR&amp;C Association</span></div>
+  <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><%- include('partials/footer-links') %><span class="copyright">© 2026 SR&amp;C Association</span></div>
 </footer>
 </body></html>

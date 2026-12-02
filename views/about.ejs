@@ -4,28 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Meet Solomon Rise & Care Association, a Solomon Islands charity building opportunity through education, essential needs, and community-led employment.">
-  <meta name="theme-color" content="#284d37">
+  <meta name="theme-color" content="#084973">
   <title>About | Solomon Rise &amp; Care Association</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
+  <script src="/js/mobile-nav.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="nav-wrap">
       <a class="brand" href="/" aria-label="Solomon Rise and Care Association home">
-        <span class="brand-mark" aria-hidden="true">SR&amp;C</span>
+        <img class="brand-logo" src="/images/srca-logo.svg" alt="">
         <span class="brand-copy">Solomon Rise &amp; Care<small>Association</small></span>
       </a>
-      <nav aria-label="Main navigation">
+      <button class="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation">Menu</button>
+      <nav class="mobile-menu-panel" id="site-navigation" aria-label="Main navigation">
         <a class="nav-link" href="/">Home</a>
         <a class="nav-link active" href="/about" aria-current="page">About</a>
         <a class="nav-link" href="/explore">Explore</a>
         <a class="nav-link" href="/explore-map">Impact Map</a>
         <a class="nav-link" href="/contact">Contact</a>
-        <a class="nav-button nav-cta" href="/get-involved">Get Involved <span aria-hidden="true">↗</span></a>
+        <a class="nav-button nav-cta" href="/get-involved">Get Involved</a>
+        <a class="nav-link" href="/donate">Donate</a>
         <a class="nav-link" href="/our-work">Our Work</a>
         <% if (user && ['admin', 'editor', 'viewer'].includes(user.role)) { %><a class="nav-button" href="/admin">Admin Dashboard</a><a class="nav-button" href="/logout">Log Out</a><% } else if (user && user.role === 'member') { %><a class="nav-button" href="/account">My Account</a><a class="nav-button" href="/logout">Log Out</a><% } else { %><a class="nav-button" href="/signin">Sign In</a><% } %>
       </nav>
@@ -34,13 +34,10 @@
 
   <main id="main">
     <section class="hero page-shell">
-      <div class="hero-art" role="img" aria-label="Illustration of a sunrise over the Solomon Islands, with green hills and blue water">
-        <div class="art-sun"></div>
-        <div class="art-cloud cloud-one"></div><div class="art-cloud cloud-two"></div>
-        <div class="art-hill hill-back"></div><div class="art-hill hill-front"></div>
-        <div class="art-water"></div>
-        <span class="art-caption">SOLOMON ISLANDS <b>•</b> EST. 2025</span>
-      </div>
+      <figure class="hero-art about-photo">
+        <img src="/images/Corey%20%26%20Janis%20-%201.JPG" alt="Community members with Corey and Janis beside a water tank" fetchpriority="high">
+        <figcaption class="art-caption">Solomon Islands · Est. 2025</figcaption>
+      </figure>
       <div class="hero-copy">
         <p class="eyebrow"><span></span> About Solomon Rise &amp; Care</p>
         <h1>Care that helps<br><em>communities rise.</em></h1>
@@ -88,7 +85,7 @@
   </main>
 
   <footer class="site-footer">
-    <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><nav aria-label="Footer navigation"><a href="/about">About</a><a href="/explore">Explore</a><a href="/contact">Contact</a><a href="/get-involved">Get involved</a><a href="/signin">Sign In</a></nav><span class="copyright">© 2026 SR&amp;C Association</span></div>
+    <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><%- include('partials/footer-links') %><span class="copyright">© 2026 SR&amp;C Association</span></div>
   </footer>
 </body>
 </html>

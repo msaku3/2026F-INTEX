@@ -82,6 +82,8 @@ router.get('/signin', (req, res) => {
   if (req.session.user && req.session.user.role === 'member') return res.redirect('/account');
   res.render('account', { title: 'Sign In', error: null, staffError: null, notice: null, user: null });
 });
+router.get('/privacy', (req, res) => res.render('privacy', { title: 'Privacy Policy' }));
+router.get('/accountability', (req, res) => res.render('accountability', { title: 'Accountability' }));
 router.get('/login', (req, res) => res.redirect('/signin#staff-sign-in'));
 router.post('/login', (req, res) => {
   if (req.body.code !== undefined) {
@@ -110,7 +112,11 @@ router.post('/account/register', (req, res) => {
   const name = String(req.body.name || '').trim().replace(/\s+/g, ' ');
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
+  const privacyAccepted = req.body.privacyConsent === 'accepted';
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if (!privacyAccepted) {
+    return res.status(400).render('account', { title: 'Sign In', user: null, notice: null, staffError: null, error: 'Please read and accept the Privacy Policy to create an account.' });
+  }
   if (name.length < 2 || name.length > 100 || !validEmail || password.length < 10 || password.length > 200) {
     return res.status(400).render('account', { title: 'Sign In', user: null, notice: null, staffError: null, error: 'Add your name, a valid email, and a password between 10 and 200 characters.' });
   }
@@ -118,8 +124,12 @@ router.post('/account/register', (req, res) => {
     return res.status(409).render('account', { title: 'Sign In', user: null, notice: null, staffError: null, error: 'An account already exists for that email. Please sign in instead.' });
   }
   const credentials = hashPassword(password);
-  const account = { id: crypto.randomUUID(), name, email, salt: credentials.salt, passwordHash: credentials.hash, createdAt: new Date().toISOString() };
-  // TODO: Replace with Knex PostgreSQL query
+  const privacyAcceptedAt = new Date().toISOString();
+  const account = {
+    id: crypto.randomUUID(), name, email, salt: credentials.salt, passwordHash: credentials.hash,
+    createdAt: privacyAcceptedAt, privacyAcceptedAt, privacyPolicyVersion: '2026-12-02'
+  };
+  // TODO: Replace with Knex PostgreSQL query; persist privacyAcceptedAt and privacyPolicyVersion with the account.
   memberAccounts.push(account);
   setMemberSession(req, res, account);
 });
@@ -143,29 +153,53 @@ router.get('/logout', (req, res) => {
 const inquiryTopics = new Map([
   ['donations', 'Donations'],
   ['partnerships', 'Partnerships'],
+  ['university-project', 'University project'],
+  ['business-opportunity', 'Business opportunity'],
+  ['community-support', 'Community or volunteer support'],
   ['programs', 'Programs'],
   ['general', 'General inquiry']
 ]);
+const donationInquiryOptions = {
+  range: ['Under $100', '$100–$499', '$500–$999', '$1,000–$4,999', '$5,000 or more', 'Not sure yet'],
+  frequency: ['One-time', 'Monthly', 'Yearly', 'Not sure yet'],
+  focus: ['Education', 'Basic Human Needs', 'Job Creation', 'Where it is needed most', 'Not sure yet'],
+  method: ['Card, when online giving is available', 'Check or money order', 'Bank transfer', 'Discuss options with SR&C', 'Not sure yet']
+};
 
 router.post('/inquiry', (req, res) => {
   const { topic, name, email, message } = req.body || {};
   const fields = [[name, 120], [email, 254], [message, 3000]];
+  const contactConsent = req.body.contactConsent === 'agreed';
+  const donationDetails = topic === 'donations' ? {
+    range: req.body.donationRange,
+    frequency: req.body.donationFrequency,
+    focus: req.body.donationFocus,
+    method: req.body.donationMethod
+  } : null;
+  const donationDetailsInvalid = donationDetails && Object.entries(donationDetails).some(([key, value]) =>
+    typeof value !== 'string' || !donationInquiryOptions[key].includes(value)
+  );
   if (!inquiryTopics.has(topic) ||
       fields.some(([value, max]) => typeof value !== 'string' || !value.trim() || value.trim().length > max) ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-    return res.status(400).send('Please go back and enter a valid topic, name, email, and message.');
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+      donationDetailsInvalid || !contactConsent) {
+    return res.status(400).send('Please go back and enter valid contact details, choose a topic, and agree to be contacted. Donation inquiries also need the requested gift details.');
   }
 
+  const submittedAt = new Date().toISOString();
+  // TODO: Replace with Knex PostgreSQL query; preserve donationDetails and contact consent with the inquiry.
   inquiries.unshift({
     id: 'I-' + crypto.randomUUID(),
     name: name.trim(),
     email: email.trim(),
     subject: inquiryTopics.get(topic),
-    pillar: 'Unassigned',
+    pillar: donationDetails && pillars.includes(donationDetails.focus) ? donationDetails.focus : 'Unassigned',
     status: 'New',
-    createdAt: new Date().toISOString().slice(0, 10),
+    createdAt: submittedAt.slice(0, 10),
     lastResponseAt: null,
-    message: message.trim()
+    message: message.trim(),
+    donationDetails,
+    contactConsentAt: submittedAt
   });
   req.session.inquirySent = true;
   return res.redirect(303, '/contact#inquiry');
@@ -224,7 +258,11 @@ router.get('/admin/inquiries.csv', requireStaff, (req, res) => {
     const safe = /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(text) ? "'" + text : text;
     return '"' + safe.replace(/"/g, '""') + '"';
   };
-  const rows = [['ID', 'Name', 'Email', 'Subject', 'Pillar', 'Status', 'Created', 'Message'], ...inquiries.map(i => [i.id, i.name, i.email, i.subject, i.pillar, i.status, i.createdAt, i.message])];
+  const rows = [
+    ['ID', 'Name', 'Email', 'Subject', 'Pillar', 'Status', 'Created', 'Message', 'Gift Range', 'Gift Frequency', 'Donation Focus', 'Preferred Payment Method', 'Contact Consent At'],
+    ...inquiries.map(i => [i.id, i.name, i.email, i.subject, i.pillar, i.status, i.createdAt, i.message,
+      i.donationDetails?.range || '', i.donationDetails?.frequency || '', i.donationDetails?.focus || '', i.donationDetails?.method || '', i.contactConsentAt || ''])
+  ];
   res.type('text/csv').attachment('srca-inquiries.csv').send(rows.map(row => row.map(q).join(',')).join('\r\n'));
 });
 

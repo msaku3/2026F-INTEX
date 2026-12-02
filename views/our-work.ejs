@@ -4,7 +4,7 @@
   <section class="srca-page srca-work-hero">
     <div>
       <p class="eyebrow"><span></span> Learn · meet needs · build livelihoods</p>
-      <h1>Local skills.<br><em>Shared futures.</em></h1>
+      <h1>Care in action.<br><em>Opportunity in reach.</em></h1>
       <p class="srca-work-lede">SR&amp;C works alongside Solomon Islands communities to strengthen education, support basic needs, and grow locally led opportunities.</p>
       <a class="text-link" href="#solosidequests">Explore the SoloSideQuests pilot <span aria-hidden="true">↓</span></a>
     </div>
@@ -19,6 +19,7 @@
       <div><p class="eyebrow"><span></span> Results so far</p><h2 id="impact-title">Progress, led locally.</h2></div>
       <p>Totals use approved field entries only. As of <time><%= asOf %></time>.</p>
     </div>
+    <p class="srca-preview-data-note"><strong>Preview notice:</strong> These totals currently come from demo records and need SR&amp;C confirmation before public reporting.</p>
     <div class="srca-impact-grid">
       <article class="srca-stat-card"><h3>Education</h3><strong><%= numbers.learners.toLocaleString() %></strong><p>Learners reached in approved entries</p></article>
       <article class="srca-stat-card"><h3>Basic Human Needs</h3><strong><%= numbers.households.toLocaleString() %></strong><p>Households reached through clean water and shelter work</p></article>
@@ -36,6 +37,46 @@
         <article class="srca-pillar-card"><span class="pillar-number">03 <i>—</i> CREATE</span><h3>Job Creation</h3><p>Grow local income and business opportunities around skills, knowledge, and resources people already have.</p></article>
       </div>
     </div>
+  </section>
+
+  <section class="srca-page srca-projects" aria-labelledby="projects-title">
+    <div class="srca-section-heading">
+      <div><p class="eyebrow"><span></span> Work in the community</p><h2 id="projects-title">Small steps. Practical change.</h2></div>
+      <p>Examples of the kinds of community work SR&amp;C supports across its three priorities.</p>
+    </div>
+    <div class="srca-project-filters" role="group" aria-label="Filter work examples">
+      <button type="button" class="srca-project-filter is-active" data-project-filter="all" aria-pressed="true">All work</button>
+      <button type="button" class="srca-project-filter" data-project-filter="education" aria-pressed="false">Education</button>
+      <button type="button" class="srca-project-filter" data-project-filter="needs" aria-pressed="false">Basic needs</button>
+      <button type="button" class="srca-project-filter" data-project-filter="jobs" aria-pressed="false">Job creation</button>
+    </div>
+    <div class="srca-project-grid" id="srca-project-grid">
+      <article class="srca-project-card" data-project-category="education">
+        <img src="/images/Education%20-%201.JPG" alt="Students taking part in a learning activity" loading="lazy" decoding="async">
+        <div><span>Education</span><h3>Learning and school support</h3><p>School visits and learning resources can support students, teachers, and learning environments.</p></div>
+      </article>
+      <article class="srca-project-card" data-project-category="education">
+        <img src="/images/Field%20Officers.JPG" alt="Local field officers working alongside community members" loading="lazy" decoding="async">
+        <div><span>Education and community</span><h3>People and local leadership</h3><p>Working with local teams helps projects respond to community priorities.</p></div>
+      </article>
+      <article class="srca-project-card" data-project-category="needs">
+        <img src="/images/Completed%20Sink.JPG" alt="Community washing station" loading="lazy" decoding="async">
+        <div><span>Basic needs</span><h3>Clean water and sanitation</h3><p>Water tanks and washing facilities can make essential resources easier to access.</p></div>
+      </article>
+      <article class="srca-project-card" data-project-category="needs">
+        <img src="/images/Home%20Repair%20-%20After.JPG" alt="Completed home repair" loading="lazy" decoding="async">
+        <div><span>Basic needs</span><h3>Safer shelter</h3><p>Home repair work supports safer, more dependable places for families.</p></div>
+      </article>
+      <article class="srca-project-card" data-project-category="jobs">
+        <img src="/images/Small%20business%20classes.JPG" alt="Participants attending a small business training session" loading="lazy" decoding="async">
+        <div><span>Job Creation</span><h3>Small business skills</h3><p>Training and connections that help local ideas grow into livelihoods.</p></div>
+      </article>
+      <article class="srca-project-card" data-project-category="needs">
+        <img src="/images/Water%20Tank%20-%202.JPG" alt="Families gathered beside a community water tank" loading="lazy" decoding="async">
+        <div><span>Basic needs</span><h3>Water storage</h3><p>Community water projects are part of practical support for daily needs.</p></div>
+      </article>
+    </div>
+    <p class="srca-project-note">Photos show example activities; descriptions are illustrative and should be confirmed with SR&amp;C before formal reporting.</p>
   </section>
 
   <section class="srca-page srca-feature-section" id="solosidequests" aria-labelledby="solo-title">
@@ -79,6 +120,22 @@
   </section>
 </main>
 <footer class="site-footer">
-  <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><nav aria-label="Footer navigation"><a href="/">Home</a><a href="/signin">Sign In</a></nav><span class="copyright">© 2026 SR&amp;C Association</span></div>
+  <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><%- include('partials/footer-links') %><span class="copyright">© 2026 SR&amp;C Association</span></div>
 </footer>
+<script>
+  // Tiny client-side filter keeps the project gallery usable without adding a library or another request.
+  (() => {
+    const buttons = document.querySelectorAll('[data-project-filter]');
+    const cards = document.querySelectorAll('[data-project-category]');
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      const selected = button.dataset.projectFilter;
+      buttons.forEach((item) => {
+        const active = item === button;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      cards.forEach((card) => { card.hidden = selected !== 'all' && card.dataset.projectCategory !== selected; });
+    }));
+  })();
+</script>
 </body></html>

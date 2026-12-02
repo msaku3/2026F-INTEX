@@ -1,6 +1,6 @@
 /* Shared styles for the SRCA service, impact, and staff pages. */
 .srca-header .nav-wrap { gap: 18px; }
-.srca-header .srca-nav { gap: 22px; flex-wrap: wrap; }
+.srca-header .srca-nav { gap: 12px; flex-wrap: wrap; }
 .srca-nav-link { display: inline-flex; align-items: center; color: #596d65; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .srca-nav-link:hover, .srca-nav-link.active { color: var(--flag-blue); }
 
@@ -20,6 +20,8 @@
 .srca-hero-water { position: absolute; left: 0; right: 0; bottom: 0; height: 47px; background: #a9d2e2; border-top: 1px solid rgba(255,255,255,.7); }
 .srca-hero-caption { position: relative; z-index: 1; align-self: flex-end; padding: 8px 11px; border-radius: 4px; color: #355b4d; background: rgba(255,254,250,.92); font-size: 9px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
 .srca-impact { padding-block: 28px 70px; border-top: 1px solid var(--line); }
+.srca-preview-data-note { margin: 0 0 16px; padding: 11px 14px; border-left: 4px solid var(--yellow); color: var(--muted); background: #fff8db; font-size: 11px; line-height: 1.6; }
+.srca-preview-data-note strong { color: var(--blue); }
 .srca-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 26px; margin-bottom: 24px; }
 .srca-section-heading h2 { margin: 0; }
 .srca-section-heading p { max-width: 370px; margin: 0; color: var(--muted); font-size: 11px; }
@@ -65,15 +67,15 @@
 .srca-login-intro h1 { max-width: 480px; }
 .srca-login-intro > p:not(.eyebrow) { max-width: 450px; color: var(--muted); font-size: 13px; }
 .srca-demo-note { margin-top: 30px; padding: 19px 21px; border-left: 3px solid var(--flag-yellow); background: #edf0e7; color: #52655a; font-size: 11px; }
-.srca-form-card { padding: 29px; border: 1px solid #e1e6dc; border-radius: 7px; background: var(--paper); box-shadow: 0 8px 28px rgba(23,62,55,.05); }
+.srca-form-card { padding: 29px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); box-shadow: 0 8px 28px rgba(8,73,115,.08); }
 .srca-form-card h2 { margin-bottom: 6px; font-size: 24px; }
 .srca-form-card > p { color: var(--muted); font-size: 11px; }
 .srca-form-card label { display: block; margin: 15px 0 6px; color: #40564c; font-size: 11px; font-weight: 700; }
 .srca-form-card input, .srca-form-card select, .srca-form-card textarea { display: block; width: 100%; min-height: 43px; padding: 10px 12px; border: 1px solid #d7ded4; border-radius: 5px; color: var(--ink); background: #fffefa; font: 12px 'Lato',sans-serif; }
 .srca-form-card textarea { min-height: 120px; }
 .srca-form-card input:focus, .srca-form-card select:focus, .srca-form-card textarea:focus { outline: 2px solid var(--flag-blue); outline-offset: 2px; }
-.srca-primary-button { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; margin-top: 18px; padding: 11px 18px; border: 1px solid var(--deep); border-radius: 99px; color: #fff; background: var(--deep); font: 700 11px 'Lato',sans-serif; cursor: pointer; }
-.srca-primary-button:hover { background: var(--flag-blue); border-color: var(--flag-blue); }
+.srca-primary-button { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; margin-top: 18px; padding: 11px 18px; border: 1px solid var(--teal); border-radius: 6px; color: #fff; background: var(--teal); font: 700 11px system-ui,Arial,sans-serif; cursor: pointer; }
+.srca-primary-button:hover { background: var(--blue); border-color: var(--blue); }
 .srca-demo-accounts { margin-top: 21px; padding-top: 14px; border-top: 1px solid var(--line); color: #52655a; font-size: 10px; }
 .srca-demo-accounts h3 { margin: 0 0 5px; color: var(--deep); font: 700 14px "Barlow Condensed",sans-serif; }
 .srca-demo-accounts > p { margin: 0 0 12px; font-size: 11px; }
@@ -134,6 +136,7 @@
 .srca-inquiry-subject { margin: -6px 0 8px; color: #40564c; font-size: 14px; font-weight: 700; }
 .srca-inquiry-message { margin-bottom: 16px; color: #52655a; font-size: 13px; }
 .srca-inquiry-details { margin-bottom: 17px; }
+.inquiry-donation-details { margin: 16px 0 19px; padding: 13px; border: 1px solid #dbe3d8; border-radius: 5px; background: #f4f6f0; }
 .srca-overdue-label dd { color: #9a4d32; font-weight: 700; }
 .srca-inquiry-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #e6e9e1; }
 .srca-status-form { flex: 1 1 190px; }
@@ -190,15 +193,23 @@
 .srca-account-staff-note { display: grid; gap: 5px; margin-top: 30px; padding: 17px 18px; border-left: 3px solid var(--flag-yellow); background: #edf0e7; color: #52655a; font-size: 12px; }
 .srca-account-staff-note strong { color: var(--deep); font: 700 13px "Barlow Condensed",sans-serif; }
 .srca-account-staff-note a { width: max-content; margin-top: 3px; color: #1c6385; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.srca-account-forms { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
-.srca-account-forms .srca-form-card { display: flex; min-width: 0; min-height: 370px; flex-direction: column; padding: 24px 21px; }
+.srca-account-forms { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; align-items: stretch; }
+.srca-account-forms .srca-form-card { display: flex; min-width: 0; min-height: 370px; flex-direction: column; padding: 28px 26px; }
 .srca-account-forms .srca-form-card form { display: flex; flex: 1; flex-direction: column; }
-.srca-account-forms .srca-form-card form .srca-primary-button { margin-top: auto; }
+.srca-account-forms .srca-form-card form > .srca-primary-button { margin-top: auto; }
+.srca-form-actions { display: flex; flex-direction: column; gap: 3px; margin-top: auto; padding-top: 16px; }
+.srca-account-forms .srca-form-actions .srca-primary-button { width: 100%; margin-top: 0; }
+.srca-account-forms .srca-form-actions .srca-outline-button { align-self: center; min-height: 34px; padding: 5px 12px; border-color: transparent; color: #68776f; background: transparent; }
+.srca-account-forms .srca-form-actions .srca-outline-button:hover { color: var(--deep); border-color: transparent; background: #edf0e7; }
 .srca-account-forms .srca-form-card h2 { font-size: 22px; }
-.srca-account-forms .srca-form-card label { margin-top: 14px; }
-.srca-account-forms .srca-form-card input { min-height: 46px; font-size: 13px; }
+.srca-account-forms .srca-form-card > p:not(.eyebrow) { min-height: 2.8em; margin-bottom: 3px; }
+.srca-account-forms .srca-form-card label { margin-top: 16px; }
+.srca-account-forms .srca-form-card input { min-height: 48px; font-size: 13px; }
+.srca-account-forms .srca-form-card .srca-privacy-consent { display: grid; grid-template-columns: 20px minmax(0,1fr); align-items: start; gap: 10px; margin: 18px 0 0; padding: 13px 14px; border: 1px solid #e1e6dc; border-radius: 6px; color: #52655a; background: #f4f5ef; font-size: 12px; font-weight: 400; line-height: 1.6; }
+.srca-account-forms .srca-form-card .srca-privacy-consent input { width: 18px; min-height: 18px; height: 18px; margin: 2px 0 0; padding: 0; accent-color: var(--deep); }
+.srca-privacy-consent a { color: #1c6385; font-weight: 700; text-underline-offset: 2px; }
 .srca-account-forms .srca-primary-button { width: 100%; }
-.srca-account-forms small { display: block; margin-top: 6px; color: var(--muted); font-size: 11px; }
+.srca-account-forms small { display: block; margin-top: 7px; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .srca-staff-access { grid-column: 1/-1; justify-self: center; width: min(100%, 680px); margin-top: 7px; border: 1px solid #e1e6dc; border-radius: 7px; background: #f1f3ed; }
 .srca-staff-access summary { display: flex; min-height: 76px; align-items: center; justify-content: space-between; gap: 20px; padding: 15px 21px; color: #52655a; cursor: pointer; list-style: none; }
 .srca-staff-access summary::-webkit-details-marker { display: none; }
@@ -224,6 +235,17 @@
 .srca-account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
 .srca-account-actions .srca-primary-button { margin-top: 0; text-decoration: none; }
 .srca-account-note { margin-top: 22px; color: #68776f; font-size: 11px; line-height: 1.75; }
+.srca-privacy-page { max-width: 900px; padding-block: 58px 78px; }
+.srca-privacy-intro { max-width: 700px; margin-bottom: 34px; }
+.srca-privacy-intro h1 { margin-bottom: 10px; }
+.srca-privacy-intro > p:not(.eyebrow) { color: var(--muted); font-size: 13px; line-height: 1.8; }
+.srca-privacy-content { display: grid; gap: 14px; }
+.srca-privacy-content section { padding: 20px 22px; border: 1px solid #e1e6dc; border-radius: 7px; background: var(--paper); }
+.srca-privacy-content h2 { margin: 0 0 7px; font-size: 20px; }
+.srca-privacy-content section p { margin: 0; color: #52655a; font-size: 13px; line-height: 1.8; }
+.srca-privacy-content a:not(.srca-outline-button) { color: #1c6385; font-weight: 700; text-underline-offset: 2px; }
+.srca-privacy-back { margin: 10px 0 0; }
+.srca-privacy-back .srca-outline-button { display: inline-flex; }
 @media (max-width: 850px) {
   .explore-hero { gap: 34px; }
   .contact-hero { gap: 38px; }
@@ -238,7 +260,7 @@
   .srca-staff-panel { padding: 18px 16px; }
   .srca-staff-access summary { min-height: 72px; padding: 13px 15px; }
   .srca-staff-panel { margin: 0 12px 12px; }
-  .srca-account-forms .srca-form-card { padding: 22px 18px; }
+  .srca-account-forms .srca-form-card { min-height: 0; padding: 24px 20px; }
   .srca-account-welcome { padding: 25px 20px; }
   .explore-hero, .contact-hero { grid-template-columns: 1fr; gap: 25px; padding-block: 43px 49px; }
   .explore-hero-photo { height: 235px; }
@@ -267,8 +289,8 @@
   .srca-login-layout { gap: 35px; }
 }
 @media (max-width: 650px) {
-  .srca-header { min-height: 78px; }
-  .srca-header .nav-wrap { align-items: flex-start; flex-direction: column; gap: 11px; padding-block: 13px; }
+  .srca-header { min-height: 72px; }
+  .srca-header .nav-wrap { align-items: center; flex-direction: row; flex-wrap: nowrap; justify-content: space-between; gap: 12px; padding-block: 12px; }
   .srca-header .srca-nav { width: 100%; justify-content: flex-start; gap: 8px 15px; }
   .srca-nav-link { font-size: 12px; }
   .srca-credential-list { grid-template-columns: 1fr; }
@@ -325,30 +347,39 @@
 .srca-header .brand-name small { color: rgba(255,255,255,.76); }
 .srca-nav-link { color: rgba(255,255,255,.92); }
 .srca-nav-link:hover, .srca-nav-link.active { color: var(--gold); }
-.srca-header .nav-button { border-radius: 2px; border-color: rgba(255,255,255,.58); color: #fff; }
+.srca-header .nav-button { border-radius: 5px; border-color: rgba(255,255,255,.58); color: #fff; }
+@media (min-width: 651px) {
+  .srca-header .srca-nav:has(a[href="/logout"]) { gap: 7px; }
+}
 .srca-header .srca-nav .nav-button:hover,
 .srca-header .srca-nav .nav-button:focus-visible,
 .srca-header .srca-nav .nav-button:active {
-  color: var(--deep);
-  border-color: var(--gold);
-  background: var(--gold);
+  color: #fff;
+  border-color: var(--teal);
+  background: var(--teal);
   opacity: 1;
   text-decoration: none;
 }
 .srca-page h1, .srca-page h2, .srca-page h3, .srca-feature h2,
 .srca-section-heading h2, .srca-dashboard-heading h1,
 .srca-dashboard-section-heading h2, .srca-record-heading h3 {
-  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-family: 'Arial Narrow', 'Roboto Condensed', Impact, Arial, sans-serif;
   letter-spacing: .015em;
   text-transform: uppercase;
 }
 .srca-page input, .srca-page select, .srca-page textarea, .srca-page button,
-.srca-page .srca-action-button { font-family: 'Lato', Arial, sans-serif; }
-.srca-pillar-section, .srca-support-section { background: #dbe8e5; }
+.srca-page .srca-action-button { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; }
+.srca-pillar-section, .srca-support-section { background: #e2f1ee; }
 .srca-stat-card, .srca-pillar-card, .srca-record-card, .srca-form-card,
-.srca-staff-access, .srca-staff-panel, .srca-account-welcome { border-radius: 3px; }
+.srca-staff-access, .srca-staff-panel, .srca-account-welcome { border-radius: 8px; }
 .srca-stat-card, .srca-pillar-card, .srca-form-card, .srca-record-card { background-color: #fff; }
-.srca-filter-form { background: #dbe8e5; }
+.srca-filter-form { background: #e2f1ee; }
+.srca-outline-button { border-radius: 6px; }
+.srca-action-button { border-radius: 5px; }
+.srca-header .brand-name, .srca-header .brand-copy { font-family: 'Arial Narrow', 'Roboto Condensed', Impact, Arial, sans-serif; }
+.srca-header .brand-copy small { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; }
+.srca-header .srca-nav-link:hover, .srca-header .srca-nav-link.active { color: var(--flag-yellow); }
+.donation-inquiry-fields { border-color: #c7d7d4; background: #e2f1ee; }
 
 .contact-inquiry { margin-block: 40px; padding-block: 24px; border-block: 1px solid currentColor; }
 .contact-inquiry summary { cursor: pointer; list-style: none; }
@@ -364,6 +395,216 @@
   color: inherit;
   font: inherit;
 }
+.contact-inquiry form .contact-consent { display: flex; align-items: flex-start; gap: 10px; margin: 17px 0 21px; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.6; }
+.contact-inquiry form .contact-consent input { width: 18px; min-width: 18px; min-height: 18px; height: 18px; margin: 2px 0 0; padding: 0; accent-color: var(--teal); }
+.contact-consent a { color: var(--blue); font-weight: 700; text-underline-offset: 2px; }
+.donation-inquiry-fields[hidden] { display: none; }
+.donation-inquiry-fields { min-width: 0; margin: 20px 0 24px; padding: 17px 18px 18px; border: 1px solid #cbd6cb; border-radius: 6px; background: #f1f4ed; }
+.donation-inquiry-fields legend { padding: 0 6px; color: var(--deep); font: 700 18px/1.3 'Barlow Condensed',sans-serif; }
+.donation-inquiry-fields > p { margin: 0 0 12px; color: var(--muted); font-size: 11px; line-height: 1.65; }
+.contact-inquiry .donation-inquiry-fields select { min-height: 44px; }
+.contact-inquiry .donation-inquiry-fields select:focus-visible { outline: 2px solid var(--flag-blue); outline-offset: 2px; }
 .contact-founders { margin-block: 48px; }
 .founders-figure { margin: 0; }
 .founders-photo { display: block; width: 100%; height: auto; }
+
+/* Keep SRCA account, inquiry, impact, and dashboard routes in the same navy and teal theme. */
+.srca-page h1, .srca-page h2, .srca-page h3, .srca-feature h2,
+.srca-section-heading h2, .srca-dashboard-heading h1,
+.srca-dashboard-section-heading h2, .srca-record-heading h3 {
+  font-family: 'Arial Narrow', 'Roboto Condensed', Impact, Arial, sans-serif;
+}
+.srca-page input, .srca-page select, .srca-page textarea, .srca-page button,
+.srca-page .srca-action-button { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; }
+.srca-pillar-section, .srca-support-section, .srca-filter-form, .explore-pillars,
+.srca-account-staff-note, .srca-demo-note, .contact-details-section { background-color: #e2f1ee; }
+.srca-header .srca-nav .nav-button:hover,
+.srca-header .srca-nav .nav-button:focus-visible,
+.srca-header .srca-nav .nav-button:active { color: #fff; border-color: var(--teal); background: var(--teal); }
+.srca-header .nav-button, .srca-header .srca-nav-link, .site-header .srca-nav-link { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; }
+.srca-primary-button { border-color: var(--teal); border-radius: 6px; background: var(--teal); }
+.srca-primary-button:hover { border-color: var(--blue); background: var(--blue); }
+.srca-outline-button { border-radius: 6px; }
+.srca-record-card, .srca-account-welcome, .srca-staff-access, .srca-staff-panel { border-radius: 8px; }
+.srca-page h1 em, .srca-page h2 em { color: var(--teal); }
+.donation-inquiry-fields { border-color: #c7d7d4; background: #e2f1ee; }
+.srca-accountability-page { padding-block: 58px 76px; }
+.srca-accountability-intro { max-width: 760px; margin-bottom: 36px; }
+.srca-accountability-intro h1 { margin-bottom: 16px; }
+.srca-accountability-intro > p:not(.eyebrow), .srca-accountability-documents > div > p:not(.eyebrow) { max-width: 680px; color: var(--muted); font-size: 15px; line-height: 1.75; }
+.srca-accountability-principles { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin-bottom: 30px; }
+.srca-accountability-principles article { padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.srca-accountability-principles .eyebrow { margin-bottom: 10px; }
+.srca-accountability-principles h2 { margin-bottom: 9px; font-size: 25px; }
+.srca-accountability-principles article > p:last-child { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
+.srca-accountability-documents { display: grid; grid-template-columns: 1.1fr .9fr; gap: 36px; align-items: center; margin-bottom: 22px; padding: 28px; border-radius: 8px; background: #e2f1ee; }
+.srca-accountability-documents h2 { margin-bottom: 10px; font-size: 30px; }
+.srca-accountability-documents > div > p:last-child { margin-bottom: 0; }
+.srca-accountability-documents ul { margin: 0; padding-left: 21px; color: var(--muted); font-size: 13px; line-height: 1.9; }
+.srca-accountability-note { display: grid; gap: 5px; padding: 16px 18px; border-left: 4px solid var(--yellow); border-radius: 4px; color: var(--muted); background: #fff8db; font-size: 12px; line-height: 1.7; }
+.srca-accountability-note strong { color: var(--blue); }
+.srca-accountability-contact { margin: 24px 0 0; color: var(--muted); font-size: 13px; }
+.srca-accountability-contact a { color: var(--blue); font-weight: 700; text-underline-offset: 3px; }
+.srca-projects { padding-block: 70px 76px; }
+.srca-project-filters { display: flex; flex-wrap: wrap; gap: 9px; margin: 0 0 22px; }
+.srca-project-filter { min-height: 44px; padding: 10px 16px; border: 1px solid #9eafa9; border-radius: 4px; color: var(--deep); background: #fff; font: 700 13px system-ui,Arial,sans-serif; cursor: pointer; }
+.srca-project-filter:hover, .srca-project-filter:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.srca-project-filter.is-active { border-color: var(--deep); color: #fff; background: var(--deep); }
+.srca-project-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.srca-project-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+.srca-project-card[hidden] { display: none; }
+.srca-project-card img { display: block; width: 100%; height: 190px; object-fit: cover; background: #e2f1ee; }
+.srca-project-card > div { padding: 18px 19px 20px; }
+.srca-project-card > div > span { color: var(--teal); font-size: 11px; font-weight: 700; }
+.srca-project-card h3 { margin: 7px 0; font-size: 18px; }
+.srca-project-card p { margin: 0; color: var(--muted); font-size: 12px; }
+.srca-project-note { margin: 16px 0 0; color: var(--muted); font-size: 11px; }
+@media (max-width: 650px) {
+  .srca-accountability-page { padding-block: 42px 54px; }
+  .srca-accountability-principles, .srca-accountability-documents { grid-template-columns: 1fr; gap: 12px; }
+  .srca-accountability-principles article, .srca-accountability-documents { padding: 20px 18px; }
+  .srca-projects { padding-block: 45px 52px; }
+  .srca-project-grid { grid-template-columns: 1fr; gap: 12px; }
+  .srca-project-card img { height: 205px; }
+  .srca-project-filter { flex: 1 1 calc(50% - 9px); }
+}
+
+/* Shared brand assets and typography match the teammate's preview. */
+.srca-header .brand-logo { width: 55px; height: 38px; flex: 0 0 auto; object-fit: contain; }
+body, body button, body input, body select, body textarea { font-family: Arial, Helvetica, sans-serif !important; }
+h1, h2, h3, .brand-copy, .brand-name,
+.srca-page h1, .srca-page h2, .srca-page h3, .srca-feature h2,
+.srca-section-heading h2, .srca-dashboard-heading h1,
+.srca-dashboard-section-heading h2, .srca-record-heading h3 {
+  font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif !important;
+}
+@media (max-width: 650px) { .srca-header .brand-logo { width: 44px; height: 32px; } }
+.site-header, .srca-header, header.header { background-color: #084973 !important; }
+.srca-header .brand-logo { padding: 4px 6px; border: 1px solid rgba(255,255,255,.9); border-radius: 5px; background-color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.srca-page h1 em, .srca-page h2 em, .srca-page h3 em,
+.srca-page .srca-section-heading h2 em, .srca-page .srca-account-intro h1 em {
+  color: var(--teal) !important;
+  font-family: Georgia, 'Times New Roman', serif !important;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -.035em;
+  text-transform: none;
+}
+.srca-page .eyebrow { color: var(--coral) !important; }
+.srca-page .eyebrow > span { background: var(--coral) !important; }
+.srca-pillar-section, .srca-support-section, .explore-pillars,
+.contact-details-section, .srca-accountability-documents { background: var(--cream) !important; }
+.srca-work-hero, .explore-hero, .contact-hero, .srca-accountability-intro {
+  background: linear-gradient(112deg, #fff1de 0%, #faf7ef 54%, #f1f5e9 100%);
+  border-bottom: 5px solid var(--teal);
+}
+.srca-stat-card:first-child, .srca-dashboard-metric:first-child { border-top-color: var(--coral); }
+.srca-stat-card:nth-child(2), .srca-dashboard-metric:nth-child(2) { border-top-color: var(--teal); }
+.srca-stat-card:nth-child(3), .srca-dashboard-metric:nth-child(3) { border-top-color: var(--yellow); }
+.srca-dashboard-metric:nth-child(4) { border-top-color: var(--blue); }
+.srca-primary-button, .srca-header .nav-cta {
+  border-color: var(--coral) !important;
+  color: #fff !important;
+  background: var(--coral) !important;
+}
+.srca-primary-button:hover, .srca-header .nav-cta:hover,
+.srca-header .nav-cta:focus-visible {
+  border-color: var(--blue) !important;
+  color: #fff !important;
+  background: var(--blue) !important;
+}
+.srca-project-filter.is-active { border-color: var(--coral); background: var(--coral); }
+.srca-record-actions .srca-action-button:not(.secondary) { border-color: var(--coral); background: var(--coral); }
+.srca-record-actions .srca-action-button:not(.secondary):hover { border-color: var(--blue); background: var(--blue); }
+
+/* Page-level sizing and surfaces echo the reference while retaining these
+   routes' existing content, forms, workflow actions, and responsive grids. */
+.srca-header .brand-logo { width: 72px; height: 42px; }
+.srca-work-hero, .srca-feature-section, .srca-project-detail {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: max(32px, calc((100% - 1120px) / 2));
+}
+.srca-work-hero h1 { font-size: clamp(48px, 7vw, 88px); line-height: .92; letter-spacing: .02em; }
+.srca-section-heading h2, .srca-dashboard-section-heading h2 { font-size: clamp(34px, 5vw, 54px); }
+.srca-section-heading > p { font-size: 14px; }
+.srca-pillar-card { background: #fff; }
+.srca-pillar-card p, .srca-support-item span, .srca-feature p,
+.srca-project-card p { font-size: 14px; line-height: 1.65; }
+.srca-project-card h3 { font-size: 22px; }
+.srca-project-card > div > span { color: var(--coral); }
+.srca-feature-section { padding-block: 70px; }
+.srca-feature { border-radius: 8px; }
+@media (max-width: 650px) {
+  .srca-header .brand-logo { width: 48px; height: 34px; }
+  .srca-work-hero, .srca-feature-section, .srca-project-detail { padding-inline: 20px; }
+  .srca-work-hero h1 { font-size: clamp(44px, 11vw, 64px); }
+}
+body, body * { font-family: Arial, Helvetica, sans-serif !important; }
+h1, h2, h3, .brand-copy, .brand-name, .srca-feature h2,
+.srca-record-heading h3, .srca-section-heading h2,
+.srca-dashboard-heading h1, .srca-dashboard-section-heading h2 {
+  font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif !important;
+}
+h1 em, h2 em, h3 em { font-family: Georgia, 'Times New Roman', serif !important; }
+.srca-work-hero h1, .explore-hero h1, .contact-hero h1,
+.srca-accountability-intro h1 { font-size: clamp(48px, 7vw, 88px); line-height: .92; }
+.srca-pillar-section, .explore-pillars { background: #d9eeea !important; border-block: 5px solid var(--teal); }
+.srca-support-section, .srca-accountability-documents { background: #fff4d4 !important; border-top: 5px solid var(--yellow); }
+.contact-details-section { background: #faf7ef !important; }
+.srca-pillar-card, .srca-stat-card, .srca-record-card, .srca-project-card,
+.srca-form-card, .srca-accountability-principles article { background: #fff !important; border-radius: 8px; }
+.srca-pillar-card p, .srca-support-item span, .srca-feature p,
+.srca-project-card p, .srca-accountability-principles article > p:last-child {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.srca-project-card h3 { font-size: 22px; }
+.srca-project-card > div > span { color: var(--coral); }
+.srca-project-filter.is-active { border-color: var(--coral); color: #fff; background: var(--coral); }
+.srca-projects { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
+@media (max-width: 650px) {
+  .srca-work-hero, .srca-feature-section, .srca-project-detail { padding-inline: 20px; }
+  .srca-projects { width: min(100% - 40px, 500px); }
+}
+
+/* Final toolbar treatment: flat teal, an unboxed logo, and one outlined Sign In action. */
+.site-header, .srca-header, header.header {
+  background: var(--header-teal) !important;
+  border: 0 !important;
+  border-image: none !important;
+  box-shadow: 0 3px 14px rgba(8,47,77,.14);
+}
+.site-header::before, .srca-header::before { display: none !important; }
+.site-header .brand-logo, .srca-header .brand-logo {
+  width: 72px; height: 42px; padding: 0; border: 0; border-radius: 0;
+  background: transparent !important; box-shadow: none; filter: drop-shadow(0 0 1px rgba(255,255,255,.3));
+}
+.site-header nav .nav-cta, .site-header nav .nav-button:not([href="/signin"]),
+.srca-header nav .nav-cta, .srca-header nav .nav-button:not([href="/signin"]) {
+  border: 0 !important; color: #fff !important; background: transparent !important;
+}
+.site-header nav .nav-cta:hover, .site-header nav .nav-button:not([href="/signin"]):hover,
+.srca-header nav .nav-cta:hover, .srca-header nav .nav-button:not([href="/signin"]):hover {
+  border: 0 !important; color: var(--yellow) !important; background: transparent !important;
+}
+.site-header nav a[href="/signin"], .srca-header nav a[href="/signin"] {
+  border: 1px solid rgba(255,255,255,.8) !important; border-radius: 5px; background: transparent !important;
+}
+.site-header nav a[href="/signin"]:hover, .srca-header nav a[href="/signin"]:hover {
+  color: var(--header-teal) !important; background: #fff !important;
+}
+.srca-work-hero, .srca-feature-section, .srca-project-detail,
+.explore-hero, .contact-hero, .srca-accountability-intro {
+  width: min(1120px, calc(100% - 64px)); max-width: 1120px; margin-inline: auto;
+  padding-inline: 0; background: transparent !important; border: 0 !important;
+}
+.srca-pillar-section, .explore-pillars { background: #e2f1ee !important; border: 0 !important; }
+.srca-support-section, .srca-accountability-documents { background: transparent !important; border: 0 !important; }
+.site-footer { border: 0 !important; border-image: none !important; }
+@media (max-width: 650px) {
+  .site-header .brand-logo, .srca-header .brand-logo { width: 48px; height: 34px; }
+  .srca-work-hero, .srca-feature-section, .srca-project-detail,
+  .explore-hero, .contact-hero, .srca-accountability-intro { width: min(100% - 40px, 500px); padding-inline: 0; }
+}

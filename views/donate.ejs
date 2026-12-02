@@ -4,28 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Explore donation options for Solomon Rise & Care Association.">
-  <meta name="theme-color" content="#284d37">
+  <meta name="theme-color" content="#084973">
   <title>Donate | Solomon Rise &amp; Care Association</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
+  <script src="/js/mobile-nav.js" defer></script>
 </head>
 <body class="donate-page">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="nav-wrap">
       <a class="brand" href="/" aria-label="Solomon Rise and Care Association home">
-        <span class="brand-mark" aria-hidden="true">SR&amp;C</span>
+        <img class="brand-logo" src="/images/srca-logo.svg" alt="">
         <span class="brand-copy">Solomon Rise &amp; Care<small>Association</small></span>
       </a>
-      <nav aria-label="Main navigation">
+      <button class="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation">Menu</button>
+      <nav class="mobile-menu-panel" id="site-navigation" aria-label="Main navigation">
         <a class="nav-link" href="/">Home</a>
         <a class="nav-link" href="/about">About</a>
         <a class="nav-link" href="/explore">Explore</a>
         <a class="nav-link" href="/explore-map">Impact Map</a>
         <a class="nav-link" href="/contact">Contact</a>
-        <a class="nav-button nav-cta" href="/get-involved">Get Involved <span aria-hidden="true">↗</span></a>
+        <a class="nav-button nav-cta" href="/get-involved">Get Involved</a>
+        <a class="nav-link" href="/donate" aria-current="page">Donate</a>
         <a class="nav-link" href="/our-work">Our Work</a>
         <% if (user && ['admin', 'editor', 'viewer'].includes(user.role)) { %><a class="nav-button" href="/admin">Admin Dashboard</a><a class="nav-button" href="/logout">Log Out</a><% } else if (user && user.role === 'member') { %><a class="nav-button" href="/account">My Account</a><a class="nav-button" href="/logout">Log Out</a><% } else { %><a class="nav-button" href="/signin">Sign In</a><% } %>
       </nav>
@@ -38,19 +38,63 @@
         <p class="eyebrow"><span></span> Give with care</p>
         <h1>Your generosity<br>can help <em>opportunity grow.</em></h1>
         <p class="donation-lede">Support Solomon Rise &amp; Care Association as it works alongside communities in education, basic needs, and job creation.</p>
-        <div class="donation-art" role="img" aria-label="Soft illustration of a sunrise over island hills and water">
-          <span class="donation-sun"></span><span class="donation-cloud donation-cloud-one"></span><span class="donation-cloud donation-cloud-two"></span><span class="donation-hill donation-hill-back"></span><span class="donation-hill donation-hill-front"></span><span class="donation-sea"></span>
-          <span class="donation-art-note">Together, we can help<br>communities rise.</span>
-        </div>
+        <figure class="donation-art donation-photo">
+          <img src="/images/Water%20Tank%20-%202.JPG" alt="Community members standing beside a completed water tank project" fetchpriority="high">
+          <figcaption class="donation-art-note">Community water project<br>Solomon Islands</figcaption>
+        </figure>
         <div class="giving-focus"><span class="focus-star" aria-hidden="true">✳</span><div><strong>Your gift supports community-led work.</strong><p>SR&amp;C focuses on learning, essential needs, and opportunities to earn a livelihood.</p></div></div>
       </div>
 
       <aside class="donation-panel" aria-labelledby="donation-title">
         <div class="panel-heading">
-          <h2 id="donation-title">Ask about donating</h2>
-          <p>Tell SR&amp;C how you’d like to give. The team can discuss giving arrangements and answer questions.</p>
+          <p class="eyebrow"><span></span> Give with care</p>
+          <h2 id="donation-title">Choose your gift</h2>
+          <p>Select a gift amount, how often you’d like to give, and a preferred payment method.</p>
         </div>
-        <a class="donate-submit" style="display:block;text-align:center;text-decoration:none" href="/contact?topic=donations#inquiry">Send a donation inquiry</a>
+
+        <p class="payment-readiness-note"><strong>Online payments are not connected yet.</strong> The choices below are a checkout preview only. This page does not collect card or bank details and will not charge you.</p>
+
+        <form class="gift-choice-form" aria-label="Donation options">
+          <fieldset class="frequency-options">
+            <legend>Giving frequency</legend>
+            <div class="frequency-control">
+              <label><input type="radio" name="frequency" value="one-time" checked><span>One time</span></label>
+              <label><input type="radio" name="frequency" value="monthly"><span>Monthly</span></label>
+              <label><input type="radio" name="frequency" value="yearly"><span>Yearly</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="gift-amount-options">
+            <legend>Gift amount <span>USD</span></legend>
+            <div class="amount-grid">
+              <label><input type="radio" name="giftAmount" value="25"><span>$25</span></label>
+              <label><input type="radio" name="giftAmount" value="50" checked><span>$50</span></label>
+              <label><input type="radio" name="giftAmount" value="100"><span>$100</span></label>
+              <label><input type="radio" name="giftAmount" value="250"><span>$250</span></label>
+              <label><input type="radio" name="giftAmount" value="custom"><span>Other</span></label>
+            </div>
+            <label class="custom-amount" for="custom-gift-amount">Or enter another amount</label>
+            <div class="custom-input-wrap"><b aria-hidden="true">$</b><input id="custom-gift-amount" name="customGiftAmount" type="number" min="1" step="1" inputmode="decimal" placeholder="Custom USD amount"></div>
+          </fieldset>
+
+          <fieldset class="payment-method-options">
+            <legend>Preferred payment method <span class="preview-label">Preview</span></legend>
+            <div class="payment-method-list">
+              <label><input type="radio" name="paymentMethod" value="card" checked><span><strong>Credit or debit card</strong><small>Visa, Mastercard, or other major card</small></span></label>
+              <label><input type="radio" name="paymentMethod" value="bank"><span><strong>Bank transfer</strong><small>Details would be provided by SR&amp;C</small></span></label>
+              <label><input type="radio" name="paymentMethod" value="check"><span><strong>Check or money order</strong><small>Mailing instructions would be provided</small></span></label>
+            </div>
+          </fieldset>
+
+          <button class="donate-submit" type="button" disabled>Online checkout coming soon</button>
+        </form>
+
+        <div class="donation-inquiry-option">
+          <h3>Want to discuss a gift now?</h3>
+          <p>SR&amp;C can explain current giving arrangements and answer questions.</p>
+          <p>Confirm available payment methods and any tax information with the association.</p>
+          <a href="/contact?topic=donations#inquiry">Ask about donating <span aria-hidden="true">↗</span></a>
+        </div>
       </aside>
     </section>
 
@@ -60,7 +104,17 @@
   </main>
 
   <footer class="site-footer">
-    <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><nav aria-label="Footer navigation"><a href="/about">About</a><a href="/explore">Explore</a><a href="/contact">Contact</a><a href="/get-involved">Get involved</a><a href="/signin">Sign In</a></nav><span class="copyright">© 2026 SR&amp;C Association</span></div>
+    <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><%- include('partials/footer-links') %><span class="copyright">© 2026 SR&amp;C Association</span></div>
   </footer>
+  <script>
+    const customGiftAmount = document.querySelector('#custom-gift-amount');
+    const customGiftChoice = document.querySelector('input[name="giftAmount"][value="custom"]');
+    customGiftAmount.addEventListener('input', () => {
+      if (customGiftAmount.value) customGiftChoice.checked = true;
+    });
+    document.querySelectorAll('input[name="giftAmount"]:not([value="custom"])').forEach(option => {
+      option.addEventListener('change', () => { customGiftAmount.value = ''; });
+    });
+  </script>
 </body>
 </html>

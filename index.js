@@ -46,7 +46,7 @@ app.get('/contact', (req, res) => {
   };
   const inquirySent = req.session.inquirySent === true;
   delete req.session.inquirySent;
-  const inquiryTopic = ['donations', 'partnerships'].includes(req.query.topic) ? req.query.topic : '';
+  const inquiryTopic = ['donations', 'partnerships', 'university-project', 'business-opportunity', 'community-support'].includes(req.query.topic) ? req.query.topic : '';
   res.render('contact', { contact, inquirySent, inquiryTopic });
 });
 

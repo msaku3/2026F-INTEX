@@ -51,8 +51,15 @@
           <input id="member-email" name="email" type="email" autocomplete="email" required>
           <label for="member-password">Create a password</label>
           <input id="member-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="200" aria-describedby="password-hint" required>
-          <small id="password-hint">Use at least 10 characters.</small>
-          <button class="srca-primary-button" type="submit">Create donor account</button>
+          <small id="password-hint">Password must be at least 10 characters.</small>
+          <label class="srca-privacy-consent" for="privacy-consent">
+            <input id="privacy-consent" name="privacyConsent" type="checkbox" value="accepted" required>
+            <span>I have read and agree to the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+          </label>
+          <div class="srca-form-actions">
+            <button class="srca-primary-button" type="submit">Create donor account</button>
+            <button class="srca-outline-button" type="reset">Cancel</button>
+          </div>
         </form>
       </section>
       <p class="srca-account-note">Demo accounts are stored in memory and reset when the server restarts. This prototype does not collect donations or payment details.</p>
@@ -77,6 +84,6 @@
 </main>
 
 <footer class="site-footer">
-  <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><nav aria-label="Footer navigation"><a href="/our-work">Our Work</a><a href="/signin">Sign In</a><a href="/get-involved">Get involved</a></nav><span class="copyright">© 2026 SR&amp;C Association</span></div>
+  <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><%- include('partials/footer-links') %><span class="copyright">© 2026 SR&amp;C Association</span></div>
 </footer>
 </body></html>
