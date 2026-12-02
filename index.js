@@ -2,6 +2,7 @@ const express = require('express');
 const session = require('express-session');
 const cookieParser = require('cookie-parser');
 const path = require('path');
+const inquiryOptions = require('./routes/inquiry-options');
 const srcaRoutes = require('./routes/srca');
 
 const app = express();
@@ -46,8 +47,12 @@ app.get('/contact', (req, res) => {
   };
   const inquirySent = req.session.inquirySent === true;
   delete req.session.inquirySent;
-  const inquiryTopic = ['donations', 'partnerships'].includes(req.query.topic) ? req.query.topic : '';
-  res.render('contact', { contact, inquirySent, inquiryTopic });
+  const inquiryType = req.query.topic === 'donations' ? 'donor' : '';
+  const sourcePage = inquiryOptions.sources.includes(req.query.from) ? req.query.from : '/contact';
+  res.render('contact', {
+    contact, inquirySent, inquiryType, sourcePage, inquiryOptions,
+    inquiryOpen: Boolean(inquiryType || req.query.topic === 'partnerships')
+  });
 });
 
 app.use('/', srcaRoutes);

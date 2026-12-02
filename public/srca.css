@@ -367,3 +367,9 @@
 .contact-founders { margin-block: 48px; }
 .founders-figure { margin: 0; }
 .founders-photo { display: block; width: 100%; height: auto; }
+
+.contact-inquiry form .inquiry-checkbox { display: flex; align-items: flex-start; gap: 8px; }
+.contact-inquiry form .inquiry-checkbox input { width: auto; margin: 4px 0 0; }
+.contact-inquiry form fieldset {
+  margin-top: 1.5rem;
+}
