@@ -104,6 +104,17 @@
     .founders-bio p {
       line-height: 1.7;
     }
+
+    <style>
+  #inquiry > summary .inquiry-close-label,
+  #inquiry[open] > summary .inquiry-open-label {
+    display: none;
+  }
+
+  #inquiry[open] > summary .inquiry-close-label {
+    display: inline;
+  }
+</style>
   </style>
 </head>
 
@@ -186,6 +197,54 @@
         </div>
       </section>
 
+<section class="mt-5 pt-4 border-top" aria-labelledby="inquiry-title">
+  <h2 id="inquiry-title" class="h4">Get in touch</h2>
+  <p>
+    Interested in donating or partnering with SRCA? Send us an inquiry
+    and our team can share next steps.
+  </p>
+
+  <details id="inquiry" class="mt-4">
+    <summary class="btn btn-success px-4 py-2">Send an inquiry</summary>
+
+    <form class="mt-4" action="/inquiry" method="POST">
+      <div class="mb-3">
+        <label class="form-label" for="inquiry-topic">Topic</label>
+        <select class="form-select" id="inquiry-topic" name="topic" required>
+          <option value="" selected disabled>Choose a topic</option>
+          <option value="donations">Donations</option>
+          <option value="partnerships">Partnerships</option>
+          <option value="programs">Programs</option>
+          <option value="general">General inquiry</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="inquiry-name">Name</label>
+        <input class="form-control" id="inquiry-name" name="name"
+               autocomplete="name" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="inquiry-email">Email</label>
+        <input class="form-control" id="inquiry-email" name="email"
+               type="email" autocomplete="email" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="inquiry-message">Message</label>
+        <textarea class="form-control" id="inquiry-message" name="message"
+                  rows="4" required></textarea>
+      </div>
+
+      <button class="btn btn-dark mt-3 px-4" type="submit">
+        Submit inquiry
+      </button>
+    </form>
+  </details>
+  <div class="border-top mt-4" aria-hidden="true"></div>
+</section>
+
       <section class="row g-4 g-lg-5 align-items-start" aria-labelledby="founders-title">
         <div class="col-md-7 founders-bio">
           <h2 id="founders-title" class="contact-heading mb-3">Meet the founders</h2>
@@ -218,5 +277,18 @@
       <span>© Solomon Rise and Care Association</span>
     </div>
   </footer>
+  <script>
+  const inquiryDetails = document.getElementById("inquiry");
+  const inquirySummary = inquiryDetails.querySelector("summary");
+
+  function updateInquiryLabel() {
+    inquirySummary.textContent = inquiryDetails.open
+      ? "Cancel"
+      : "Send an inquiry";
+  }
+
+  inquiryDetails.addEventListener("toggle", updateInquiryLabel);
+  updateInquiryLabel();
+</script>
 </body>
 </html>

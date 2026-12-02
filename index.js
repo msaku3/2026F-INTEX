@@ -7,6 +7,7 @@ const port = process.env.PORT || 3000;
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.urlencoded({ extended: false }));
 
 app.get('/', (req, res) => res.render('home'));
 app.get('/home', (req, res) => res.render('index'));
@@ -33,5 +34,15 @@ if (require.main === module) {
     console.log(`SR&C website is running at http://localhost:${port}`);
   });
 }
+
+app.post("/inquiry", (req, res) => {
+    const { topic, name, email, message } = req.body;
+
+    if (!topic || !name?.trim() || !email?.trim() || !message?.trim()) {
+        return res.status(400).send("Please fill out all fields.");
+    }
+
+    res.send("Form reached the server. This test did not save the inquiry.");
+});
 
 module.exports = app;

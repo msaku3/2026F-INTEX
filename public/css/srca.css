@@ -71,3 +71,12 @@ body {
     gap: 2rem;
   }
 }
+
+#inquiry > summary .inquiry-close-label,
+#inquiry[open] > summary .inquiry-open-label {
+  display: none;
+}
+
+#inquiry[open] > summary .inquiry-close-label {
+  display: inline;
+}
