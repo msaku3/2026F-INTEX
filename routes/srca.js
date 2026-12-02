@@ -1,6 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const crypto = require('crypto');
+const inquiryOptions = require('./inquiry-options');
+const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
+
+const ses = new SESClient({ region: process.env.SES_REGION || 'ap-southeast-2' });
 
 // Structured in-memory demo data keeps every page usable while the schema is finalized.
 // TODO: Replace with Knex PostgreSQL query
@@ -150,15 +154,6 @@ router.get('/logout', (req, res) => {
   });
 });
 
-const inquiryTopics = new Map([
-  ['donations', 'Donations'],
-  ['partnerships', 'Partnerships'],
-  ['university-project', 'University project'],
-  ['business-opportunity', 'Business opportunity'],
-  ['community-support', 'Community or volunteer support'],
-  ['programs', 'Programs'],
-  ['general', 'General inquiry']
-]);
 const donationInquiryOptions = {
   range: ['Under $100', '$100–$499', '$500–$999', '$1,000–$4,999', '$5,000 or more', 'Not sure yet'],
   frequency: ['One-time', 'Monthly', 'Yearly', 'Not sure yet'],
@@ -166,41 +161,105 @@ const donationInquiryOptions = {
   method: ['Card, when online giving is available', 'Check or money order', 'Bank transfer', 'Discuss options with SR&C', 'Not sure yet']
 };
 
-router.post('/inquiry', (req, res) => {
-  const { topic, name, email, message } = req.body || {};
-  const fields = [[name, 120], [email, 254], [message, 3000]];
-  const contactConsent = req.body.contactConsent === 'agreed';
-  const donationDetails = topic === 'donations' ? {
-    range: req.body.donationRange,
-    frequency: req.body.donationFrequency,
-    focus: req.body.donationFocus,
-    method: req.body.donationMethod
+router.post('/inquiry', async (req, res) => {
+  const body = req.body || {};
+  const text = key => typeof body[key] === 'string' ? body[key].trim() : '';
+  const selections = key => [...new Set([body[key]].flat().filter(Boolean))];
+  const type = text('inquiryType');
+  const name = text('name');
+  const email = text('email');
+  const phone = text('phone');
+  const organizationAndRole = text('organizationAndRole');
+  const country = text('country');
+  const state = text('state');
+  const selectedPillars = selections('pillars');
+  const support = selections('support');
+  const givingRange = type === 'funder' ? text('givingRange') : '';
+  const universityAndProgram = type === 'university' ? text('universityAndProgram') : '';
+  const message = text('message');
+  const sourcePage = text('sourcePage');
+  const isOrganization = body.representsOrganization === 'yes' || ['university', 'business'].includes(type);
+  const contactConsent = body.contactConsent === 'yes' || body.contactConsent === 'agreed';
+  const donationDetails = type === 'donor' ? {
+    range: text('donationRange'), frequency: text('donationFrequency'),
+    focus: text('donationFocus'), method: text('donationMethod')
   } : null;
-  const donationDetailsInvalid = donationDetails && Object.entries(donationDetails).some(([key, value]) =>
-    typeof value !== 'string' || !donationInquiryOptions[key].includes(value)
-  );
-  if (!inquiryTopics.has(topic) ||
-      fields.some(([value, max]) => typeof value !== 'string' || !value.trim() || value.trim().length > max) ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
-      donationDetailsInvalid || !contactConsent) {
-    return res.status(400).send('Please go back and enter valid contact details, choose a topic, and agree to be contacted. Donation inquiries also need the requested gift details.');
+  const oldTopics = {
+    donations: 'donor', partnerships: 'other', 'university-project': 'university',
+    'business-opportunity': 'business', 'community-support': 'volunteer-mentor', programs: 'other', general: 'other'
+  };
+  const validType = Object.hasOwn(inquiryOptions.types, type);
+  const resolvedType = validType ? type : oldTopics[type];
+  const validSource = inquiryOptions.sources.includes(sourcePage);
+
+  if (!resolvedType || !Object.hasOwn(inquiryOptions.types, resolvedType) || !name || name.length > 120 ||
+      email.length > 254 || !/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(email) ||
+      phone.length > 40 || (isOrganization && !organizationAndRole) ||
+      organizationAndRole.length > 200 || !Object.hasOwn(inquiryOptions.countries, country) ||
+      state.length > 100 || !selectedPillars.length ||
+      selectedPillars.some(pillar => !inquiryOptions.pillars.includes(pillar)) ||
+      !support.length || support.some(item => !inquiryOptions.support.includes(item)) ||
+      (resolvedType === 'funder' && !inquiryOptions.givingRanges.includes(givingRange)) ||
+      (resolvedType === 'university' && (!universityAndProgram || universityAndProgram.length > 200)) ||
+      (donationDetails && Object.entries(donationDetails).some(([key, value]) =>
+        typeof value !== 'string' || !donationInquiryOptions[key].includes(value))) ||
+      !message || message.length > 3000 || !contactConsent || !validSource) {
+    return res.status(400).send('Please go back and complete all required inquiry fields, including consent to be contacted.');
   }
 
   const submittedAt = new Date().toISOString();
   // TODO: Replace with Knex PostgreSQL query; preserve donationDetails and contact consent with the inquiry.
   inquiries.unshift({
     id: 'I-' + crypto.randomUUID(),
-    name: name.trim(),
-    email: email.trim(),
-    subject: inquiryTopics.get(topic),
-    pillar: donationDetails && pillars.includes(donationDetails.focus) ? donationDetails.focus : 'Unassigned',
+    name, email, phone, organizationAndRole, state, support, givingRange, universityAndProgram,
+    country: inquiryOptions.countries[country],
+    subject: inquiryOptions.types[resolvedType],
+    pillars: selectedPillars,
+    pillar: selectedPillars.join(', '),
+    newsletterOptIn: body.newsletterOptIn === 'yes',
+    contactConsent: true,
+    sourcePage,
     status: 'New',
     createdAt: submittedAt.slice(0, 10),
     lastResponseAt: null,
-    message: message.trim(),
+    message,
     donationDetails,
     contactConsentAt: submittedAt
   });
+  if (process.env.NODE_ENV !== 'production' &&
+    process.env.INQUIRY_EMAIL_PREVIEW === '1') {
+  console.info('[Inquiry acknowledgment preview]', {
+    to: email,
+    subject: 'We received your SRCA inquiry',
+    text: 'Thank you for contacting Solomon Rise & Care Association. We received your inquiry. Our team will review it and follow up by email.'
+  });
+}//Tell Contact to show the confirmation, then return the visitor there
+  const testEmail = process.env.SES_TEST_EMAIL?.trim();
+
+console.info('SES test check:', {
+  configured: Boolean(testEmail),
+  addressMatches: Boolean(testEmail && email.toLowerCase() === testEmail.toLowerCase())
+});
+
+if (testEmail && email.toLowerCase() === testEmail.toLowerCase()) {
+  try {
+    await ses.send(new SendEmailCommand({
+      Source: testEmail,
+      Destination: { ToAddresses: [testEmail] },
+      Message: {
+        Subject: { Data: 'We received your SRCA inquiry' },
+        Body: {
+          Text: {
+            Data: 'Thank you for contacting Solomon Rise & Care Association. We received your inquiry. Our team will review it and follow up by email.'
+          }
+        }
+      }
+    }));
+    console.info('SES accepted the acknowledgment.');
+  } catch (error) {
+    console.error('Inquiry saved, but SES could not send the acknowledgment:', error.name);
+  }
+}
   req.session.inquirySent = true;
   return res.redirect(303, '/contact#inquiry');
 });
@@ -209,7 +268,7 @@ router.get('/admin', requireStaff, (req, res) => {
   // Remember the last viewed public pillar in a small preference cookie for the next visit.
   const selectedPillar = req.query.pillar || req.cookies.srca_last_pillar || '';
   const status = req.query.status || '';
-  const visibleInquiries = inquiries.filter(i => (!status || i.status === status) && (!selectedPillar || i.pillar === selectedPillar));
+  const visibleInquiries = inquiries.filter(i => (!status || i.status === status) && (!selectedPillar || (i.pillars || [i.pillar]).includes(selectedPillar)));
   res.render('admin', {
     title: 'Staff Dashboard', data: metrics(), entries, inquiries: visibleInquiries, allInquiries: inquiries,
     statuses: ['New', 'Contacted', 'In conversation', 'Partner/Donor', 'Closed'], pillars: [...pillars, 'Unassigned'],
@@ -259,9 +318,15 @@ router.get('/admin/inquiries.csv', requireStaff, (req, res) => {
     return '"' + safe.replace(/"/g, '""') + '"';
   };
   const rows = [
-    ['ID', 'Name', 'Email', 'Subject', 'Pillar', 'Status', 'Created', 'Message', 'Gift Range', 'Gift Frequency', 'Donation Focus', 'Preferred Payment Method', 'Contact Consent At'],
+    ['ID', 'Name', 'Email', 'Subject', 'Pillars', 'Status', 'Created', 'Message',
+      'Phone', 'Organization and role', 'Country', 'State', 'Support', 'Giving range',
+      'University and program', 'Newsletter opt-in', 'Contact consent', 'Source page',
+      'Gift range', 'Gift frequency', 'Donation focus', 'Preferred payment method', 'Contact consent at'],
     ...inquiries.map(i => [i.id, i.name, i.email, i.subject, i.pillar, i.status, i.createdAt, i.message,
-      i.donationDetails?.range || '', i.donationDetails?.frequency || '', i.donationDetails?.focus || '', i.donationDetails?.method || '', i.contactConsentAt || ''])
+      i.phone, i.organizationAndRole, i.country, i.state, i.support?.join(', '), i.givingRange,
+      i.universityAndProgram, i.newsletterOptIn, i.contactConsent, i.sourcePage,
+      i.donationDetails?.range, i.donationDetails?.frequency, i.donationDetails?.focus,
+      i.donationDetails?.method, i.contactConsentAt])
   ];
   res.type('text/csv').attachment('srca-inquiries.csv').send(rows.map(row => row.map(q).join(',')).join('\r\n'));
 });

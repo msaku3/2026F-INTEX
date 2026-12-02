@@ -37,25 +37,22 @@
     <% if (inquirySent) { %>
       <p role="status"><strong>Thanks, your inquiry was sent.</strong></p>
     <% } %>
-  <details class="contact-inquiry-toggle" <%= inquiryTopic ? "open" : "" %>>
+  <details class="contact-inquiry-toggle" <%= inquiryOpen ? "open" : "" %>>
     <summary class="srca-primary-button">Send an inquiry</summary>
 
     <form class="mt-4" action="/inquiry" method="POST">
+      <input type="hidden" name="sourcePage" value="<%= sourcePage %>">
       <div class="mb-3">
-        <label class="form-label" for="inquiry-topic">Topic</label>
-        <select class="form-select" id="inquiry-topic" name="topic" required>
-          <option value="" <%= inquiryTopic ? "" : "selected" %> disabled>Choose a topic</option>
-          <option value="donations" <%= inquiryTopic === "donations" ? "selected" : "" %>>Donations</option>
-          <option value="partnerships" <%= inquiryTopic === "partnerships" ? "selected" : "" %>>Partnerships</option>
-          <option value="university-project" <%= inquiryTopic === "university-project" ? "selected" : "" %>>University project</option>
-          <option value="business-opportunity" <%= inquiryTopic === "business-opportunity" ? "selected" : "" %>>Business opportunity</option>
-          <option value="community-support" <%= inquiryTopic === "community-support" ? "selected" : "" %>>Community or volunteer support</option>
-          <option value="programs">Programs</option>
-          <option value="general">General inquiry</option>
+        <label for="inquiry-type">Inquiry type</label>
+        <select id="inquiry-type" name="inquiryType" required>
+          <option value="" <%= inquiryType ? '' : 'selected' %> disabled>Choose an inquiry type</option>
+          <% for (const [value, label] of Object.entries(inquiryOptions.types)) { %>
+            <option value="<%= value %>" <%= inquiryType === value ? 'selected' : '' %>><%= label %></option>
+          <% } %>
         </select>
       </div>
 
-      <fieldset class="donation-inquiry-fields" id="donation-inquiry-fields" <%= inquiryTopic === 'donations' ? '' : 'hidden disabled' %>>
+      <fieldset class="donation-inquiry-fields" id="donation-inquiry-fields" <%= inquiryType === 'donor' ? '' : 'hidden disabled' %>>
         <legend>Donation details</legend>
         <p>These details help our team understand what you have in mind. This form does not take a payment or ask for financial account details.</p>
         <div class="mb-3">
@@ -116,15 +113,74 @@
                type="email" autocomplete="email" required>
       </div>
 
+      <label for="inquiry-phone">Phone (optional)</label>
+      <input type="tel" id="inquiry-phone" name="phone" maxlength="40" autocomplete="tel">
+
+      <label class="inquiry-checkbox">
+        <input type="checkbox" name="representsOrganization" value="yes">
+        I’m contacting SRCA on behalf of an organization
+      </label>
+      <label for="inquiry-organization">Organization and role (required if representing an organization)</label>
+      <input id="inquiry-organization" name="organizationAndRole" maxlength="200">
+
+      <label for="inquiry-country">Country</label>
+      <select id="inquiry-country" name="country" autocomplete="country" required>
+        <option value="" disabled selected>Choose a country</option>
+        <% for (const [code, label] of Object.entries(inquiryOptions.countries)) { %>
+          <option value="<%= code %>"><%= label %></option>
+        <% } %>
+      </select>
+      <label for="inquiry-state">State or province (if applicable)</label>
+      <input id="inquiry-state" name="state" maxlength="100" autocomplete="address-level1">
+
+      <fieldset class="mb-3">
+        <legend>Pillars of interest (select one or more)</legend>
+        <% for (const pillar of inquiryOptions.pillars) { %>
+          <label class="inquiry-checkbox">
+            <input type="checkbox" name="pillars" value="<%= pillar %>">
+            <%= pillar %>
+          </label>
+        <% } %>
+      </fieldset>
+
+      <fieldset class="mb-3">
+        <legend>Type of support (select one or more)</legend>
+        <% for (const option of inquiryOptions.support) { %>
+          <label class="inquiry-checkbox">
+            <input type="checkbox" name="support" value="<%= option %>">
+            <%= option %>
+          </label>
+        <% } %>
+      </fieldset>
+
+      <div id="inquiry-giving-fields">
+        <label for="inquiry-giving">Giving range (donors and funders only)</label>
+        <select id="inquiry-giving" name="givingRange">
+          <option value="">Choose a range</option>
+          <% for (const range of inquiryOptions.givingRanges) { %>
+            <option><%= range %></option>
+          <% } %>
+        </select>
+      </div>
+
+      <div id="inquiry-university-fields">
+        <label for="inquiry-university">University and program (universities only)</label>
+        <input id="inquiry-university" name="universityAndProgram" maxlength="200">
+      </div>
+
       <div class="mb-3">
         <label class="form-label" for="inquiry-message">Message</label>
         <textarea class="form-control" id="inquiry-message" name="message" maxlength="3000"
                   rows="4" required></textarea>
       </div>
 
-      <label class="contact-consent" for="contact-consent">
-        <input id="contact-consent" name="contactConsent" type="checkbox" value="agreed" required>
-        <span>I have read the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and agree to be contacted about this inquiry.</span>
+      <label class="inquiry-checkbox">
+        <input type="checkbox" name="newsletterOptIn" value="yes">
+        I’d like to receive newsletter updates (optional)
+      </label>
+      <label class="inquiry-checkbox">
+        <input type="checkbox" name="contactConsent" value="yes" required>
+        I have read the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and agree to be contacted about this inquiry (required).
       </label>
 
       <button class="srca-primary-button" type="submit">
@@ -172,10 +228,10 @@
   const inquiryDetails = document.querySelector('.contact-inquiry-toggle');
   const inquirySummary = inquiryDetails.querySelector('summary');
   const inquiryForm = inquiryDetails.querySelector('form');
-  const inquiryTopicSelect = inquiryForm.querySelector('#inquiry-topic');
+  const inquiryTopicSelect = inquiryForm.querySelector('#inquiry-type');
   const donationInquiryFields = inquiryForm.querySelector('#donation-inquiry-fields');
   function updateDonationFields() {
-    const isDonationInquiry = inquiryTopicSelect.value === 'donations';
+    const isDonationInquiry = inquiryTopicSelect.value === 'donor';
     donationInquiryFields.hidden = !isDonationInquiry;
     donationInquiryFields.disabled = !isDonationInquiry;
   }
@@ -183,7 +239,6 @@
   inquirySummary.addEventListener('click', () => {
     if (!inquiryDetails.open) return;
     inquiryForm.reset();
-    inquiryForm.querySelectorAll('input, textarea').forEach(field => { field.value = ''; });
     inquiryTopicSelect.selectedIndex = 0;
     updateDonationFields();
   });
@@ -193,5 +248,28 @@
   inquiryDetails.addEventListener('toggle', updateInquiryLabel);
   updateDonationFields();
   updateInquiryLabel();
+
+  const inquiryType = document.getElementById('inquiry-type');
+  const organizationCheckbox = inquiryDetails.querySelector('[name="representsOrganization"]');
+  const organizationField = document.getElementById('inquiry-organization');
+  const givingField = document.getElementById('inquiry-giving');
+  const universityField = document.getElementById('inquiry-university');
+
+  function updateInquiryFields() {
+    const type = inquiryType.value;
+    organizationField.required = organizationCheckbox.checked || ['university', 'business'].includes(type);
+    const showGiving = type === 'funder';
+    const showUniversity = type === 'university';
+    document.getElementById('inquiry-giving-fields').hidden = !showGiving;
+    document.getElementById('inquiry-university-fields').hidden = !showUniversity;
+    givingField.disabled = !showGiving;
+    givingField.required = showGiving;
+    universityField.disabled = !showUniversity;
+    universityField.required = showUniversity;
+  }
+
+  inquiryType.addEventListener('change', updateInquiryFields);
+  organizationCheckbox.addEventListener('change', updateInquiryFields);
+  updateInquiryFields();
 </script>
 </body></html>

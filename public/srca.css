@@ -608,3 +608,8 @@ h1 em, h2 em, h3 em { font-family: Georgia, 'Times New Roman', serif !important;
   .srca-work-hero, .srca-feature-section, .srca-project-detail,
   .explore-hero, .contact-hero, .srca-accountability-intro { width: min(100% - 40px, 500px); padding-inline: 0; }
 }
+.contact-inquiry form .inquiry-checkbox { display: flex; align-items: flex-start; gap: 8px; }
+.contact-inquiry form .inquiry-checkbox input { width: auto; margin: 4px 0 0; }
+.contact-inquiry form fieldset {
+  margin-top: 1.5rem;
+}
