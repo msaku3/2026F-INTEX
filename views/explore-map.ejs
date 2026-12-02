@@ -6,12 +6,8 @@
   <meta name="theme-color" content="#284d37">
   <meta name="description" content="Explore local businesses and community projects connected with Solomon Rise and Care Association.">
   <title>Explore | Solomon Rise &amp; Care Association</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <style>
-    :root { --forest:#284d37; --leaf:#557c46; --water:#4f7f8a; --sky:#dbe8e5; --sand:#e8e0ce; --paper:#f8f7f2; --white:#fff; --ink:#272e29; --muted:#657068; --line:#d7d9cf; --head:'Barlow Condensed','Arial Narrow',sans-serif; --body:'Lato',Arial,sans-serif; --max:1120px; }
+    :root { --forest:#284d37; --leaf:#42683a; --water:#386a73; --sky:#dbe8e5; --sand:#e8e0ce; --paper:#f8f7f2; --white:#fff; --ink:#272e29; --muted:#657068; --line:#d7d9cf; --head:'Arial Narrow',Impact,sans-serif; --body:Arial,Helvetica,sans-serif; --max:1120px; }
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; }
     body { margin:0; color:var(--ink); background:var(--paper); font-family:var(--body); }
@@ -80,15 +76,16 @@
     .filters { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 14px; }
     .filter { padding:7px 10px; border:1px solid var(--line); border-radius:20px; color:var(--forest); background:white; font:700 10px var(--body); cursor:pointer; }
     .filter[aria-pressed="true"] { border-color:var(--forest); color:#fff; background:var(--forest); }
-    .listings { display:grid; gap:8px; max-height:415px; overflow:auto; }
-    .listing { padding:12px; border:1px solid #e3e5de; background:#fbfbf7; cursor:pointer; }
+    .listings { display:grid; gap:8px; max-height:415px; overflow:auto; margin:0; padding:0; list-style:none; }
+    .listing { width:100%; padding:12px; border:1px solid #e3e5de; background:#fbfbf7; color:inherit; font:inherit; text-align:left; cursor:pointer; }
     .listing:hover,.listing:focus-visible { border-color:var(--leaf); }
     .listing-tag { display:block; margin-bottom:4px; color:var(--leaf); font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
-    .listing h3 { margin:0 0 4px; color:var(--forest); font:700 19px/1 var(--head); text-transform:uppercase; }
-    .listing p { margin:0; color:var(--muted); font-size:10px; line-height:1.45; }
+    .listing-heading { margin:0 0 4px; }
+    .listing-title { display:block; color:var(--forest); font:700 19px/1 var(--head); text-transform:uppercase; }
+    .listing-description { display:block; margin:0; color:var(--muted); font-size:10px; line-height:1.45; }
     .map-wrap { position:relative; min-height:490px; overflow:hidden; border:1px solid rgba(40,77,55,.16); background:#e7e8df; }
-    #map { width:100%; height:490px; }
-    .map-fallback { display:none; position:absolute; inset:0; background:linear-gradient(135deg,#e8ece4,#d9e6e3); }
+    #map { display:none; width:100%; height:490px; }
+    .map-fallback { position:absolute; inset:0; background:linear-gradient(135deg,#e8ece4,#d9e6e3); }
     .map-fallback svg { width:100%; height:100%; }
     .map-demo-note { position:absolute; z-index:500; top:12px; left:12px; max-width:260px; padding:9px 12px; border:1px solid rgba(40,77,55,.18); background:rgba(255,255,255,.94); color:var(--forest); font-size:10px; line-height:1.45; }
     .map-error { display:none; position:absolute; inset:auto 12px 12px; z-index:500; padding:10px; background:#fff; color:var(--soil,#57493a); font-size:10px; }
@@ -120,8 +117,8 @@
     .footer-row { display:flex; align-items:center; justify-content:space-between; gap:20px; }
     .footer-row p { margin:0; font-size:10px; line-height:1.65; }
     .footer-row a { color:white; font-size:11px; }
-    .footer-bottom { display:flex; justify-content:space-between; gap:15px; margin-top:17px; padding-top:12px; border-top:1px solid rgba(255,255,255,.2); color:rgba(255,255,255,.57); font-size:9px; }
-    :focus-visible { outline:3px solid #d9c078; outline-offset:3px; }
+    .footer-bottom { display:flex; justify-content:space-between; gap:15px; margin-top:17px; padding-top:12px; border-top:1px solid rgba(255,255,255,.2); color:rgba(255,255,255,.84); font-size:10px; }
+    :focus-visible { outline:3px solid #173f2b; outline-offset:3px; box-shadow:0 0 0 6px #fff; }
 
     @media (max-width:900px) {
       .feature-grid { grid-template-columns:repeat(2,1fr); }
@@ -179,10 +176,10 @@
       <div class="wrap">
         <div class="section-top"><h2 id="featured-title">Featured businesses &amp; projects</h2><p>These examples use the photos provided for the draft. Confirm the details and public photo permissions before publishing listings.</p></div>
         <div class="feature-grid">
-          <article class="feature"><img src="/assets/business-classes.jpg" alt="Community members attending a small business class"><div class="feature-content"><span class="feature-type">Business learning</span><h3>Small business classes</h3><p>Community learning and local enterprise.</p></div></article>
-          <article class="feature"><img src="/assets/project-team.jpg" alt="A local team working on a construction project"><div class="feature-content"><span class="feature-type">Community project</span><h3>Building together</h3><p>Project work that supports safer homes.</p></div></article>
-          <article class="feature"><img src="/assets/office-team.jpg" alt="Community members gathered for a meeting"><div class="feature-content"><span class="feature-type">Community</span><h3>Learning together</h3><p>People sharing knowledge and support.</p></div></article>
-          <article class="feature"><img src="/assets/shoreline.jpg" alt="Homes and a wooden pier beside the water"><div class="feature-content"><span class="feature-type">Local places</span><h3>Island communities</h3><p>Explore places where community life happens.</p></div></article>
+          <article class="feature"><img src="/assets/business-classes.webp" alt="Community members attending a small business class" width="1600" height="1200" loading="lazy" decoding="async"><div class="feature-content"><span class="feature-type">Business learning</span><h3>Small business classes</h3><p>Community learning and local enterprise.</p></div></article>
+          <article class="feature"><img src="/assets/project-team.webp" alt="A local team working on a construction project" width="1600" height="1200" loading="lazy" decoding="async"><div class="feature-content"><span class="feature-type">Community project</span><h3>Building together</h3><p>Project work that supports safer homes.</p></div></article>
+          <article class="feature"><img src="/assets/office-team.webp" alt="Community members gathered for a meeting" width="1600" height="1200" loading="lazy" decoding="async"><div class="feature-content"><span class="feature-type">Community</span><h3>Learning together</h3><p>People sharing knowledge and support.</p></div></article>
+          <article class="feature"><img src="/assets/shoreline.webp" alt="Homes and a wooden pier beside the water" width="1600" height="1200" loading="lazy" decoding="async"><div class="feature-content"><span class="feature-type">Local places</span><h3>Island communities</h3><p>Explore places where community life happens.</p></div></article>
         </div>
       </div>
     </section>
@@ -199,13 +196,14 @@
               <button class="filter" type="button" data-filter="business" aria-pressed="false">Businesses</button>
               <button class="filter" type="button" data-filter="project" aria-pressed="false">Projects</button>
             </div>
-            <div class="listings" id="listing-results" aria-live="polite"></div>
+            <ul class="listings" id="listing-results" aria-live="polite" aria-relevant="additions removals"></ul>
             <div class="listing-cta"><div><strong>Know a local listing?</strong><span>Suggest a business or project for the team to review.</span></div><a class="button" href="#suggest">Suggest a listing</a></div>
           </aside>
           <div class="map-wrap">
             <div class="map-demo-note" id="map-note">Sample pins are for layout only. Real locations must come from approved listing records.</div>
-            <div id="map" role="application" aria-label="Interactive map of the Solomon Islands"></div>
-            <div class="map-fallback" id="map-fallback" aria-label="Illustrative map preview with sample pins">
+            <p id="map-status" class="map-demo-note" role="status" aria-live="polite" style="top:auto;bottom:12px">Illustrative map preview shown. Interactive map loads when you scroll here.</p>
+            <div id="map" role="region" aria-label="Interactive map of sample locations" aria-describedby="map-note"></div>
+            <div class="map-fallback" id="map-fallback" aria-hidden="true">
               <svg viewBox="0 0 900 520" role="img" aria-labelledby="fallback-title fallback-description">
                 <title id="fallback-title">Illustrative Solomon Islands map preview</title>
                 <desc id="fallback-description">A simplified chain of islands with three clearly marked sample positions.</desc>
@@ -258,7 +256,6 @@
 
   <footer><div class="wrap"><div class="footer-row"><p><strong>Solomon Rise and Care Association</strong><br>Unit F, Ace Compound, Kukum Highway<br>Honiara, Solomon Islands</p><p><a href="mailto:solomonriseandcare@gmail.com">solomonriseandcare@gmail.com</a><br>+677 715 0132 &nbsp;·&nbsp; +677 756 6868</p></div><div class="footer-bottom"><span>Rising Together, Caring Forever</span><span>© Solomon Rise and Care Association</span></div></div></footer>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script>
     const sampleListings = [
       { id: 1, title: 'Small business classes', type: 'business', area: 'Sample area', detail: 'Sample business listing for layout only.', lat: -9.42, lng: 159.96 },
@@ -281,14 +278,16 @@
     function showListings() {
       const rows = filteredListings();
       listHost.innerHTML = rows.length ? rows.map(item => `
-        <article class="listing" tabindex="0" data-id="${item.id}">
+        <li>
+          <h3 class="listing-heading"><button class="listing" type="button" data-id="${item.id}" aria-label="Show ${item.title}, a sample ${item.type} listing in ${item.area}, on the map">
           <span class="listing-tag">${item.type === 'business' ? 'Business' : 'Project'} · sample</span>
-          <h3>${item.title}</h3><p>${item.area} · Demo location only</p>
-        </article>`).join('') : '<p class="form-help">No sample listings match that search.</p>';
-      document.querySelectorAll('.listing').forEach(row => {
-        const openMarker = () => markerById.get(Number(row.dataset.id))?.openPopup();
-        row.addEventListener('click', openMarker);
-        row.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMarker(); } });
+          <span class="listing-title">${item.title}</span></button></h3><p class="listing-description">${item.area} · Demo location only</p>
+        </li>`).join('') : '<li class="form-help">No sample listings match that search.</li>';
+      listHost.querySelectorAll('.listing').forEach(button => {
+        button.addEventListener('click', async () => {
+          await loadMap();
+          markerById.get(Number(button.dataset.id))?.openPopup();
+        });
       });
       if (map) {
         const visible = new Set(rows.map(item => item.id));
@@ -305,22 +304,61 @@
       showListings();
     }));
 
-    if (window.location.protocol === 'file:' || !window.L) {
-      document.querySelector('#map-fallback').style.display = 'block';
-      document.querySelector('#map-error').style.display = 'block';
-      document.querySelector('#map-error').textContent = window.L ? 'Local preview: sample map only. Approved locations will appear on the live map.' : 'The live map library did not load. The sample map preview is shown instead.';
-      document.querySelector('#map').style.display = 'none';
-    } else {
-      map = L.map('map', { scrollWheelZoom: false }).setView([-9.1, 159.2], 6);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
-      }).addTo(map);
-      sampleListings.forEach(item => {
-        const marker = L.marker([item.lat, item.lng]).bindPopup(`<strong>Sample pin</strong><br>${item.type === 'business' ? 'Business' : 'Project'} listing preview<br><small>Approximate demo location only</small>`);
-        markerById.set(item.id, marker);
-        marker.addTo(map);
+    let mapLoadPromise;
+    function loadMap() {
+      if (map) return Promise.resolve();
+      if (mapLoadPromise) return mapLoadPromise;
+      if (window.location.protocol === 'file:') {
+        document.querySelector('#map-status').textContent = 'Interactive map is available when this page is served by the website. The sample map preview is shown.';
+        return Promise.resolve();
+      }
+      document.querySelector('#map-status').textContent = 'Loading interactive map…';
+      mapLoadPromise = new Promise((resolve, reject) => {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+        css.crossOrigin = '';
+        document.head.append(css);
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        script.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+        script.crossOrigin = '';
+        script.onload = resolve;
+        script.onerror = reject;
+        document.body.append(script);
+      }).then(() => {
+        const mapElement = document.querySelector('#map');
+        mapElement.style.display = 'block';
+        document.querySelector('#map-fallback').style.display = 'none';
+        document.querySelector('#map-status').textContent = 'Interactive map loaded. Sample locations are illustrative only.';
+        map = L.map('map', { scrollWheelZoom: false }).setView([-9.1, 159.2], 6);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+        }).addTo(map);
+        sampleListings.forEach(item => {
+          const marker = L.marker([item.lat, item.lng]).bindPopup(`<strong>Sample pin</strong><br>${item.type === 'business' ? 'Business' : 'Project'} listing preview<br><small>Approximate demo location only</small>`);
+          markerById.set(item.id, marker);
+          marker.addTo(map);
+        });
+        showListings();
+      }).catch(() => {
+        document.querySelector('#map-error').style.display = 'block';
+        document.querySelector('#map-status').textContent = 'The interactive map could not load. Use the sample listing buttons to browse the examples.';
       });
+      return mapLoadPromise;
+    }
+    if ('IntersectionObserver' in window) {
+      const mapObserver = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          mapObserver.disconnect();
+          loadMap();
+        }
+      }, { rootMargin: '250px' });
+      mapObserver.observe(document.querySelector('.map-wrap'));
+    } else {
+      loadMap();
     }
     showListings();
 

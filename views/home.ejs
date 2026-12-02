@@ -6,15 +6,12 @@
   <meta name="theme-color" content="#284d37">
   <meta name="description" content="Solomon Rise and Care Association supports families in the Solomon Islands through education, safe homes, clean water, and humanitarian care.">
   <title>Solomon Rise &amp; Care Association</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --forest: #284d37;
-      --leaf: #557c46;
+      --leaf: #42683a;
       --leaf-light: #78945d;
-      --water: #4f7f8a;
+      --water: #386a73;
       --sky: #dbe8e5;
       --sand: #e8e0ce;
       --paper: #f8f7f2;
@@ -23,8 +20,8 @@
       --ink: #272e29;
       --muted: #657068;
       --line: #d7d9cf;
-      --head: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-      --body: 'Lato', Arial, sans-serif;
+      --head: 'Arial Narrow', 'Roboto Condensed', Impact, sans-serif;
+      --body: Arial, Helvetica, sans-serif;
       --max: 1120px;
     }
     * { box-sizing: border-box; }
@@ -67,11 +64,10 @@
     }
     .menu { display: none; padding: 9px 12px; color: white; border: 1px solid rgba(255,255,255,.7); background: transparent; }
 
-    .hero { position: relative; min-height: 710px; min-height: 91vh; display: grid; place-items: center; overflow: hidden; color: white; text-align: center; background: var(--forest) url('/assets/shoreline.jpg') center 47% / cover no-repeat; }
-    .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(21,39,29,.34), rgba(21,39,29,.38) 44%, rgba(21,39,29,.59)); }
-    .hero-poster, .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .hero { position: relative; min-height: 710px; min-height: 91vh; display: grid; place-items: center; overflow: hidden; color: white; text-align: center; background: var(--forest); }
+    .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(21,39,29,.44), rgba(21,39,29,.48) 44%, rgba(21,39,29,.72)); }
+    .hero-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .hero-poster { object-position: center 47%; }
-    .hero-video { top: 50%; left: 50%; width: max(100vw, 177.78vh); height: max(56.25vw, 100vh); transform: translate(-50%, -50%); border: 0; opacity: .63; pointer-events: none; }
     .hero::after { z-index: 1; }
     .hero-content { position: relative; z-index: 2; width: min(850px, calc(100% - 40px)); padding-top: 70px; }
     .hero-kicker { margin: 0 0 11px; font-size: 12px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; }
@@ -80,9 +76,8 @@
     .hero-text { max-width: 570px; margin: 0 auto 24px; color: rgba(255,255,255,.92); font-size: 14px; line-height: 1.7; }
     .pill { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 0 21px; border-radius: 999px; background: var(--paper); color: var(--forest); font-size: 11px; font-weight: 700; text-decoration: none; letter-spacing: .06em; text-transform: uppercase; transition: background .2s, transform .2s; }
     .pill:hover { background: var(--sand); transform: translateY(-1px); }
-    .hero-bottom { position: absolute; z-index: 2; right: 0; bottom: 18px; left: 0; display: flex; justify-content: space-between; gap: 16px; color: rgba(255,255,255,.82); font-size: 10px; }
+    .hero-bottom { position: absolute; z-index: 2; right: 0; bottom: 18px; left: 0; display: flex; justify-content: space-between; gap: 16px; color: #fff; font-size: 11px; text-shadow: 0 1px 3px #17261c; }
     .hero-bottom a { color: inherit; }
-    .video-toggle { position: absolute; z-index: 3; right: 22px; bottom: 53px; border: 1px solid rgba(255,255,255,.65); padding: 8px 11px; color: white; background: rgba(25,47,34,.45); font-size: 10px; cursor: pointer; }
 
     .mission { padding: 86px 0; background: var(--paper); }
     .mission-grid { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 64px; }
@@ -90,7 +85,7 @@
     h2 { margin: 0 0 18px; color: var(--forest); font: 700 clamp(36px, 4.4vw, 55px)/.98 var(--head); letter-spacing: .015em; text-transform: uppercase; }
     .mission p:not(.label) { color: var(--muted); font-size: 14px; line-height: 1.8; }
     .photo { width: 100%; height: 350px; object-fit: cover; object-position: center; }
-    .photo-caption { margin: 8px 0 0; color: #7a817a; font-size: 10px; }
+    .photo-caption { margin: 8px 0 0; color: #596159; font-size: 10px; }
 
     .impact { padding: 74px 0 80px; color: white; background: var(--forest); }
     .impact h2 { max-width: 600px; color: white; }
@@ -100,7 +95,7 @@
     .impact-item + .impact-item { padding-left: 18px; border-left: 1px solid rgba(255,255,255,.27); }
     .impact-item strong { display: block; margin-bottom: 6px; font: 700 22px var(--head); letter-spacing: .04em; text-transform: uppercase; }
     .impact-item span { color: rgba(255,255,255,.74); font-size: 11px; line-height: 1.5; }
-    .impact-foot { margin: 17px 0 0; color: rgba(255,255,255,.67); font-size: 10px; }
+    .impact-foot { margin: 17px 0 0; color: rgba(255,255,255,.88); font-size: 10px; }
 
     .business { padding: 88px 0; background: var(--sky); }
     .business-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 55px; align-items: center; }
@@ -126,14 +121,14 @@
 
     .contact { padding: 73px 0; text-align: center; background: var(--water); color: white; }
     .contact h2 { color: white; }
-    .contact p { max-width: 560px; margin: 0 auto 21px; color: rgba(255,255,255,.86); font-size: 13px; line-height: 1.7; }
+    .contact p { max-width: 560px; margin: 0 auto 21px; color: #fff; font-size: 13px; line-height: 1.7; }
     .contact .pill { background: white; }
     footer { padding: 28px 0; color: rgba(255,255,255,.82); background: #26382d; }
     .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
     .footer-row p { margin: 0; font-size: 10px; line-height: 1.65; }
     .footer-row a { color: white; font-size: 11px; }
-    .footer-bottom { display: flex; justify-content: space-between; gap: 15px; margin-top: 19px; padding-top: 13px; border-top: 1px solid rgba(255,255,255,.2); color: rgba(255,255,255,.57); font-size: 9px; }
-    :focus-visible { outline: 3px solid #d9c078; outline-offset: 3px; }
+    .footer-bottom { display: flex; justify-content: space-between; gap: 15px; margin-top: 19px; padding-top: 13px; border-top: 1px solid rgba(255,255,255,.2); color: rgba(255,255,255,.82); font-size: 10px; }
+    :focus-visible { outline: 3px solid #173f2b; outline-offset: 3px; box-shadow: 0 0 0 6px #fff; }
 
     @media (max-width: 780px) {
       .wrap { width: calc(100% - 64px); }
@@ -154,13 +149,11 @@
       .links .login, .links .login.staff-dashboard, .links .login.my-account { margin: 0; }
       .links .logout { min-height: 42px; }
       .hero { min-height: 690px; min-height: 96svh; }
-      .hero-video { width: 177.78vh; height: 100vh; }
       h1 { font-size: clamp(60px, 18vw, 92px); }
       .hero-kicker { font-size: 10px; letter-spacing: .17em; }
       .hero-tagline { font-size: 17px; }
       .hero-text { font-size: 13px; }
       .hero-bottom { bottom: 13px; align-items: flex-start; flex-direction: column; font-size: 9px; }
-      .video-toggle { right: 16px; bottom: 63px; }
       .mission, .business, .work { padding: 62px 0; }
       .mission-grid, .business-grid, .about-row { grid-template-columns: 1fr; }
       .mission-grid .photo { order: 2; height: 245px; }
@@ -189,7 +182,7 @@
       </a>
       <button class="menu" type="button" aria-expanded="false" aria-controls="site-links">Menu</button>
       <nav class="links <%= user ? 'authenticated' : '' %>" id="site-links" aria-label="Main navigation">
-        <a href="/">Home</a><a href="/about">About</a><a href="/explore">Explore</a><a href="/explore-map">Impact Map</a><a href="/contact">Contact</a><a class="nav-cta" href="/get-involved">Get Involved <span aria-hidden="true">↗</span></a><a href="/our-work">Our Work</a>
+        <a href="/" aria-current="page">Home</a><a href="/about">About</a><a href="/explore">Explore</a><a href="/explore-map">Impact Map</a><a href="/contact">Contact</a><a class="nav-cta" href="/get-involved">Get Involved <span aria-hidden="true">↗</span></a><a href="/our-work">Our Work</a>
         <% if (user && ['admin', 'editor', 'viewer'].includes(user.role)) { %><a class="login staff-dashboard" href="/admin">Admin Dashboard</a><a class="logout" href="/logout">Log Out</a><% } else if (user && user.role === 'member') { %><a class="login my-account" href="/account">My Account</a><a class="logout" href="/logout">Log Out</a><% } else { %><a class="login" href="/signin">Sign In</a><% } %>
       </nav>
     </div>
@@ -197,8 +190,7 @@
 
   <main id="main">
     <section class="hero" id="home" aria-labelledby="hero-title">
-      <img class="hero-poster" src="/assets/shoreline.jpg" alt="Village homes along the water in the Solomon Islands">
-      <iframe class="hero-video" id="hero-video" src="https://www.youtube-nocookie.com/embed/Oa0FL1pBg7o?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=Oa0FL1pBg7o&amp;controls=0&amp;modestbranding=1&amp;playsinline=1&amp;enablejsapi=1&amp;rel=0" title="The Solomon Islands — Visit Solomons video" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" aria-hidden="true"></iframe>
+      <img class="hero-poster" src="/assets/shoreline.webp" alt="Village homes along the water in the Solomon Islands" width="1600" height="1200" fetchpriority="high" decoding="async">
       <div class="hero-content">
         <p class="hero-kicker">Solomon Rise and Care Association</p>
         <h1 id="hero-title">Rising<br>Together</h1>
@@ -206,8 +198,7 @@
         <p class="hero-text">Supporting families in the Solomon Islands through education, safer homes, clean water, and humanitarian care.</p>
         <a class="pill" href="#work">Learn about our work</a>
       </div>
-      <button class="video-toggle" type="button" id="video-toggle" aria-label="Pause background video">Pause video</button>
-      <div class="wrap hero-bottom"><span>Honiara · Solomon Islands</span><a href="https://www.youtube.com/watch?v=Oa0FL1pBg7o" target="_blank" rel="noreferrer">Video: Visit Solomons ↗</a></div>
+      <div class="wrap hero-bottom"><span>Honiara · Solomon Islands</span><a href="https://www.youtube.com/watch?v=Oa0FL1pBg7o" target="_blank" rel="noopener noreferrer">Watch the Visit Solomons video (opens YouTube)</a></div>
     </section>
 
     <section class="mission" aria-labelledby="mission-title">
@@ -218,7 +209,7 @@
           <p>Solomon Rise and Care works to uplift families and communities with support grounded in dignity, faith, compassion, and self-reliance.</p>
           <p>From education support to safer homes and clean water, the work responds to practical needs—one family at a time.</p>
         </div>
-        <div><img class="photo" src="/assets/project-team.jpg" alt="Local project team working together on a home improvement project"><p class="photo-caption">Community project photograph provided by Solomon Rise and Care.</p></div>
+        <div><img class="photo" src="/assets/project-team.webp" alt="Local project team working together on a home improvement project" width="1600" height="1200" loading="lazy" decoding="async"><p class="photo-caption">Community project photograph provided by Solomon Rise and Care.</p></div>
       </div>
     </section>
 
@@ -239,7 +230,7 @@
 
     <section class="business" id="businesses" aria-labelledby="business-title">
       <div class="wrap business-grid">
-        <img class="photo" src="/assets/business-classes.jpg" alt="Community members gathered for a small business class">
+        <img class="photo" src="/assets/business-classes.webp" alt="Community members gathered for a small business class" width="1600" height="1200" loading="lazy" decoding="async">
         <div class="business-copy">
           <p class="label">Our businesses</p>
           <h2 id="business-title">Local skills. Local opportunity.</h2>
@@ -253,9 +244,9 @@
       <div class="wrap">
         <div class="work-heading"><p class="label">Where care takes shape</p><h2 id="work-title">A closer look at the work.</h2><p>These images show community, learning, and service. Approved stories and details can connect each image to a specific program or local business.</p></div>
         <div class="work-grid">
-          <article class="work-card"><img src="/assets/shoreline.jpg" alt="Homes and a wooden pier beside the water"><div><h3>Community</h3><p>Support shaped around the needs of families and communities.</p></div></article>
-          <article class="work-card"><img src="/assets/project-team.jpg" alt="People working together on a construction project"><div><h3>Partnership</h3><p>Local people, volunteers, and partners working together.</p></div></article>
-          <article class="work-card"><img src="/assets/office-team.jpg" alt="Community members gathered in a meeting"><div><h3>Learning</h3><p>Building skills, connection, and opportunity.</p></div></article>
+          <article class="work-card"><img src="/assets/shoreline.webp" alt="Homes and a wooden pier beside the water" width="1600" height="1200" loading="lazy" decoding="async"><div><h3>Community</h3><p>Support shaped around the needs of families and communities.</p></div></article>
+          <article class="work-card"><img src="/assets/project-team.webp" alt="People working together on a construction project" width="1600" height="1200" loading="lazy" decoding="async"><div><h3>Partnership</h3><p>Local people, volunteers, and partners working together.</p></div></article>
+          <article class="work-card"><img src="/assets/office-team.webp" alt="Community members gathered in a meeting" width="1600" height="1200" loading="lazy" decoding="async"><div><h3>Learning</h3><p>Building skills, connection, and opportunity.</p></div></article>
         </div>
       </div>
     </section>
@@ -263,12 +254,12 @@
     <section class="about" id="about" aria-labelledby="about-title">
       <div class="wrap about-row">
         <div><p class="label">About the association</p><h2 id="about-title">Rooted in service and partnership.</h2><p>Corey and Janis Lindley founded Solomon Rise and Care with support from Solomon Islander citizens after serving in the islands. The association works with local leaders, volunteers, donors, and partners to understand needs and extend support with humility.</p></div>
-        <img class="about-photo" src="/assets/office-team.jpg" alt="The Solomon Rise and Care community team together">
+        <img class="about-photo" src="/assets/office-team.webp" alt="The Solomon Rise and Care community team together" width="1600" height="1200" loading="lazy" decoding="async">
       </div>
     </section>
 
     <section class="contact" id="contact" aria-labelledby="contact-title">
-      <div class="wrap"><p class="label" style="color:#e1e3c9">Get involved</p><h2 id="contact-title">Let’s care for families together.</h2><p>Contact Solomon Rise and Care Association to learn more about its programs, partnerships, and ways to support families in the Solomon Islands.</p><a class="pill" href="mailto:solomonriseandcare@gmail.com">Contact the association</a></div>
+      <div class="wrap"><p class="label" style="color:#fff">Get involved</p><h2 id="contact-title">Let’s care for families together.</h2><p>Contact Solomon Rise and Care Association to learn more about its programs, partnerships, and ways to support families in the Solomon Islands.</p><a class="pill" href="mailto:solomonriseandcare@gmail.com">Contact the association</a></div>
     </section>
   </main>
 
@@ -290,29 +281,6 @@
       menu.setAttribute('aria-expanded', 'false');
       links.classList.remove('open');
     }));
-    const video = document.querySelector('#hero-video');
-    const toggle = document.querySelector('#video-toggle');
-    const videoUrl = 'https://www.youtube.com/watch?v=Oa0FL1pBg7o';
-    if (window.location.protocol === 'file:') {
-      // Local file previews have no website referrer, so YouTube can return Error 153.
-      // Keep the supplied shoreline photo visible and offer the original video separately.
-      video.remove();
-      toggle.textContent = 'Watch video on YouTube ↗';
-      toggle.setAttribute('aria-label', 'Open the Solomon Islands video on YouTube');
-      toggle.addEventListener('click', () => window.open(videoUrl, '_blank', 'noopener'));
-    } else {
-      // Supplying the current site origin lets YouTube identify the embedding website.
-      const playerUrl = new URL(video.src);
-      playerUrl.searchParams.set('origin', window.location.origin);
-      video.src = playerUrl.toString();
-      let paused = false;
-      toggle.addEventListener('click', () => {
-        paused = !paused;
-        video.contentWindow.postMessage(JSON.stringify({event:'command', func:paused?'pauseVideo':'playVideo', args:[]}), '*');
-        toggle.textContent = paused ? 'Play video' : 'Pause video';
-        toggle.setAttribute('aria-label', paused ? 'Play background video' : 'Pause background video');
-      });
-    }
   </script>
 </body>
 </html>
