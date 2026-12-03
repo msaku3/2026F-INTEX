@@ -1,0 +1,77 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main id="main">
+  <% if (previewMode) { %>
+    <aside class="srca-business-demo-banner" role="alert"><strong>Illustrative preview only.</strong> Every business name, description, date, employee count, revenue figure, and progress score below is fictional. This preview is disabled in production and must not be published as SR&amp;C information.</aside>
+  <% } %>
+  <section class="srca-page srca-business-hero">
+    <div>
+      <p class="eyebrow"><span></span> Local skills · local livelihoods</p>
+      <h1>Businesses built<br><em>with community.</em></h1>
+      <p class="srca-work-lede">SR&amp;C’s job-creation model starts small businesses and hires community members, helping people build work experience and skills.</p>
+      <p class="srca-muted">Profiles use approved field updates. Details that SR&amp;C has not verified for public use are left unpublished.</p>
+    </div>
+    <figure class="srca-hero-art srca-photo-art">
+      <img src="/images/Small%20business%20classes.JPG" alt="Community members taking part in small business training" fetchpriority="high" decoding="async">
+      <figcaption class="srca-hero-caption">Local skills can create local opportunity.</figcaption>
+    </figure>
+  </section>
+
+  <section class="srca-page srca-business-list" aria-labelledby="business-list-title">
+    <div class="srca-section-heading">
+      <div><p class="eyebrow"><span></span> Community enterprise</p><h2 id="business-list-title">Meet the businesses.</h2></div>
+      <p>Each profile shares what is confirmed about the business, its team, and its progress.</p>
+    </div>
+
+    <% if (!dataAvailable) { %>
+      <div class="srca-business-empty" role="status"><h3>Business profiles are temporarily unavailable.</h3><p>The database could not be reached. Please check back later.</p></div>
+    <% } else if (!businesses.length) { %>
+      <div class="srca-business-empty"><h3>No verified business profiles are published yet.</h3><p>Profiles will appear after SR&amp;C business records and approved field updates are available.</p></div>
+    <% } else { %>
+      <div class="srca-business-grid">
+        <% businesses.forEach(business => { %>
+          <article class="srca-business-card">
+            <% if (business.photos.length) { %>
+              <img class="srca-business-photo" src="<%= business.photos[0] %>" alt="Approved photo of <%= business.name %>" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+            <% } else { %>
+              <div class="srca-business-photo-placeholder" aria-hidden="true"><span>SR&amp;C</span></div>
+            <% } %>
+            <div class="srca-business-card-body">
+              <p class="eyebrow"><span></span> <%= business.pillar %><% if (business.location) { %> · <%= business.location %><% } %></p>
+              <h3><%= business.name %></h3>
+              <dl class="srca-business-facts">
+                <div><dt>What it does</dt><dd><%= business.purpose || 'A verified business description has not been published yet.' %></dd></div>
+                <div><dt>People employed</dt><dd><% if (business.employees !== null) { %><%= Number(business.employees).toLocaleString() %><% if (business.employeesAsOf) { %> <span>· reported <time datetime="<%= business.employeesAsOf %>"><%= business.employeesAsOf %></time></span><% } %><% } else { %>No approved employee update yet<% } %></dd></div>
+                <div><dt>Business start date</dt><dd><% if (business.startDate) { %><time datetime="<%= business.startDate %>"><%= business.startDate %></time><% } else { %>Not recorded<% } %></dd></div>
+              </dl>
+              <section class="srca-business-progress" aria-label="Progress toward self-sufficiency">
+                <h4>Progress toward self-sufficiency</h4>
+                <% if (business.selfSufficiencyPercent !== null && business.selfSufficiencyPercent !== undefined) { const progress = Math.max(0, Math.min(100, Number(business.selfSufficiencyPercent))); %>
+                  <div class="srca-business-progress-track" role="progressbar" aria-label="Illustrative self-sufficiency progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= progress %>"><span style="width: <%= progress %>%"></span></div>
+                  <p><strong><%= progress %>%</strong> <%= previewMode ? 'illustrative progress marker' : 'reported progress' %><% if (business.revenueAsOf) { %> · updated <time datetime="<%= business.revenueAsOf %>"><%= business.revenueAsOf %></time><% } %></p>
+                <% } %>
+                <% if (business.monthlyRevenue !== null) { %>
+                  <p><strong>Latest approved monthly revenue:</strong> SBD <%= Number(business.monthlyRevenue).toLocaleString() %><% if (business.revenueAsOf) { %>, reported <time datetime="<%= business.revenueAsOf %>"><%= business.revenueAsOf %></time><% } %>.</p>
+                  <% if (business.selfSufficiencyPercent === null || business.selfSufficiencyPercent === undefined) { %><p class="srca-business-caveat">Revenue is one indicator. Operating-cost and self-sufficiency assessments have not been provided, so this figure alone does not show whether the business supports itself.</p><% } %>
+                <% } else { %>
+                  <p>A verified progress update is not available yet.</p>
+                <% } %>
+              </section>
+              <% if (business.latestStory) { %>
+                <div class="srca-business-story"><h4>Latest approved update</h4><p><%= business.latestStory %></p></div>
+              <% } %>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="srca-page srca-business-contact">
+    <div><p class="eyebrow"><span></span> Build opportunity together</p><h2>Interested in supporting local enterprise?</h2><p>Businesses, universities, and donors can contact SR&amp;C to discuss ways to support job creation.</p></div>
+    <a class="nav-button" href="/contact?topic=business-opportunity">Contact SR&amp;C</a>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><%- include('partials/footer-links') %><span class="copyright">© 2026 SR&amp;C Association</span></div>
+</footer>

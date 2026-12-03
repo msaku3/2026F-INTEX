@@ -247,7 +247,7 @@
       </a>
       <button class="menu" type="button" aria-expanded="false" aria-controls="site-links">Menu</button>
       <nav class="links <%= user ? 'authenticated' : '' %>" id="site-links" aria-label="Main navigation">
-        <a href="/">Home</a><a href="/about">About</a><a href="/explore">Explore</a><a href="/explore-map">Impact Map</a><a href="/contact">Contact</a><a class="nav-cta" href="/get-involved">Get Involved</a><a href="/donate">Donate</a><a href="/our-work">Our Work</a>
+        <a href="/">Home</a><a href="/about">About</a><a href="/explore">Explore</a><a href="/businesses">Our Businesses</a><a href="/explore-map">Impact Map</a><a href="/contact">Contact</a><a class="nav-cta" href="/get-involved">Get Involved</a><a href="/donate">Donate</a><a href="/our-work">Our Work</a>
         <% if (user && ['admin', 'editor', 'viewer'].includes(user.role)) { %><a class="login staff-dashboard" href="/admin">Admin Dashboard</a><a class="logout" href="/logout">Log Out</a><% } else if (user && user.role === 'member') { %><a class="login my-account" href="/account">My Account</a><a class="logout" href="/logout">Log Out</a><% } else { %><a class="login" href="/signin">Sign In</a><% } %>
       </nav>
     </div>
@@ -312,8 +312,8 @@
         <div class="business-copy">
           <p class="label">Our businesses</p>
           <h2 id="business-title">Local skills. Local opportunity.</h2>
-          <p>Explore the small business learning and community opportunities connected with Solomon Rise and Care. This section can grow to feature approved business profiles, the people behind them, and the work they do.</p>
-          <a class="pill" href="#contact">Explore local</a>
+          <p>Meet the SR&amp;C businesses creating local work, building practical skills, and supporting their communities.</p>
+          <a class="pill" href="/businesses">Meet the businesses</a>
         </div>
       </div>
     </section>

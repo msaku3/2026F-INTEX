@@ -891,3 +891,58 @@ h1 em, h2 em, h3 em { font-family: Georgia, 'Times New Roman', serif !important;
   .srca-entry-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .srca-entry-filters a { justify-content: space-between; }
 }
+
+.srca-business-hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding-block: 60px 52px; }
+.srca-business-hero h1 { max-width: 620px; margin-bottom: 18px; }
+.srca-business-list { padding-block: 30px 76px; border-top: 1px solid var(--line); }
+.srca-business-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.srca-business-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+.srca-business-photo, .srca-business-photo-placeholder { display: grid; width: 100%; height: 230px; place-items: center; object-fit: cover; background: #e8f0e7; }
+.srca-business-photo-placeholder span { color: #54745d; font-size: 18px; font-weight: 800; letter-spacing: .12em; }
+.srca-business-card-body { padding: 21px 23px 24px; }
+.srca-business-card-body > .eyebrow { color: var(--coral); font-size: 10px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.srca-business-card h3 { margin: 0 0 17px; font-size: 25px; }
+.srca-business-facts { display: grid; gap: 0; margin: 0; }
+.srca-business-facts > div { display: grid; grid-template-columns: 145px 1fr; gap: 12px; padding: 11px 0; border-top: 1px solid #e8eeeb; }
+.srca-business-facts dt { color: #315c54; font-size: 11px; font-weight: 750; }
+.srca-business-facts dd { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.srca-business-facts dd span { color: #657a80; font-size: 10px; }
+.srca-business-progress, .srca-business-story { margin-top: 15px; padding: 15px; border-radius: 7px; background: #f1f6f1; }
+.srca-business-progress h4, .srca-business-story h4 { margin: 0 0 7px; color: #204f4e; font-size: 12px; }
+.srca-business-progress p, .srca-business-story p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
+.srca-business-progress .srca-business-caveat { margin-top: 7px; font-size: 10px; }
+.srca-business-empty { padding: 24px; border: 1px solid var(--line); border-left: 4px solid var(--flag-yellow); border-radius: 7px; background: #fff; }
+.srca-business-empty h3 { margin: 0 0 7px; font-size: 18px; }
+.srca-business-empty p { margin: 0; color: var(--muted); font-size: 12px; }
+.srca-business-contact { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding-block: 32px 70px; border-top: 1px solid var(--line); }
+.srca-business-contact h2 { margin: 0 0 8px; }
+.srca-business-contact p:not(.eyebrow) { max-width: 650px; margin: 0; color: var(--muted); font-size: 12px; }
+.srca-business-demo-banner { width: min(1380px, calc(100% - 64px)); margin: 14px auto 0; padding: 13px 16px; border: 1px solid #c63b32; border-left: 5px solid #c63b32; border-radius: 6px; color: #71211c; background: #fff0ed; font-size: 12px; line-height: 1.55; }
+.srca-business-progress-track { height: 10px; margin: 11px 0 7px; overflow: hidden; border-radius: 99px; background: #dce8e2; }
+.srca-business-progress-track span { display: block; height: 100%; border-radius: inherit; background: #078d8c; }
+@media (min-width: 1101px) {
+  .srca-header .nav-wrap { width: min(1380px, calc(100% - 64px)); max-width: 1380px; justify-content: flex-start; gap: 20px; }
+  .srca-header .brand { flex: 0 0 auto; margin-left: 0; }
+  .srca-header .srca-nav { width: auto; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; gap: clamp(5px, .65vw, 11px); }
+  .srca-header .srca-nav-link { font-size: clamp(10px, .66vw, 12px); }
+  .srca-header .srca-nav .nav-button { flex: 0 0 auto; padding-inline: 13px; white-space: nowrap; }
+}
+@media (min-width: 651px) and (max-width: 1100px) {
+  .srca-header .nav-wrap { position: relative; width: min(100% - 40px, 900px); flex-wrap: nowrap; gap: 12px; padding-block: 12px; }
+  .srca-header .mobile-menu-toggle { display: inline-flex; }
+  .srca-header nav.mobile-menu-panel { display: none; position: absolute; z-index: 1000; top: calc(100% + 2px); right: 0; left: 0; width: 100%; max-height: calc(100dvh - 100px); overflow-y: auto; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 3px; padding: 8px; border: 1px solid rgba(255,255,255,.24); background: var(--deep); box-shadow: 0 12px 24px rgba(10,31,23,.2); }
+  .srca-header nav.mobile-menu-panel.open { display: flex; }
+  .srca-header nav.mobile-menu-panel a[href] { display: flex; width: 100%; min-height: 44px; height: auto; justify-content: flex-start; padding: 10px 13px; border-radius: 5px; font-size: 14px; text-align: left; }
+}
+@media (max-width: 850px) {
+  .srca-business-hero { gap: 32px; }
+  .srca-business-grid { gap: 14px; }
+}
+@media (max-width: 650px) {
+  .srca-business-hero { grid-template-columns: 1fr; gap: 26px; padding-block: 43px 35px; }
+  .srca-business-grid { grid-template-columns: 1fr; }
+  .srca-business-card-body { padding: 17px; }
+  .srca-business-facts > div { grid-template-columns: 1fr; gap: 4px; }
+  .srca-business-contact { align-items: flex-start; flex-direction: column; padding-block: 28px 48px; }
+  .srca-business-demo-banner { width: calc(100% - 40px); }
+}

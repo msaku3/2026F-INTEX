@@ -147,6 +147,116 @@ router.get('/privacy', (req, res) => res.render('privacy', { title: 'Privacy Pol
 router.get('/accountability', (req, res) => res.render('accountability', { title: 'Accountability' }));
 router.get('/login', (req, res) => res.redirect('/signin#staff-sign-in'));
 
+async function loadBusinessProfiles() {
+  const projects = await db('project as project')
+    .leftJoin('pillar as pillar', 'pillar.pillar_id', 'project.pillar_id')
+    .whereRaw('LOWER(TRIM(project.project_type)) = ?', ['business'])
+    .select('project.project_id', 'project.project_name', 'project.location_name', 'project.start_date', 'pillar.pillar_name')
+    .orderBy('project.project_name');
+  if (!projects.length) return [];
+
+  const projectIds = projects.map(project => project.project_id);
+  const entries = await db('field_entry')
+    .whereIn('project_id', projectIds)
+    .where('review_status', 'approved')
+    .select('entry_id', 'project_id', 'entry_type', 'entry_date', 'employees', 'monthly_revenue', 'note', 'photo_consent')
+    .orderBy('entry_date', 'desc')
+    .orderBy('entry_id', 'desc');
+
+  const photoEntryIds = entries.filter(entry => entry.photo_consent).map(entry => entry.entry_id);
+  let photosByEntry = new Map();
+  if (photoEntryIds.length) {
+    try {
+      const photos = await db('photo').whereIn('entry_id', photoEntryIds).select('entry_id', 's3_key');
+      const signedPhotos = await Promise.all(photos.map(async photo => {
+        try { return { entryId: photo.entry_id, url: await fieldPhotos.signedReadUrl(photo.s3_key) }; }
+        catch (error) {
+          console.warn('Could not create a consented business photo preview:', error.code || error.name);
+          return { entryId: photo.entry_id, url: null };
+        }
+      }));
+      photosByEntry = signedPhotos.reduce((result, photo) => {
+        if (!photo.url) return result;
+        const key = String(photo.entryId);
+        result.set(key, [...(result.get(key) || []), photo.url]);
+        return result;
+      }, new Map());
+    } catch (error) {
+      console.warn('Business profiles loaded without photos:', error.code || error.name);
+    }
+  }
+
+  const updatesByProject = new Map();
+  for (const entry of entries) {
+    const key = String(entry.project_id);
+    const updates = updatesByProject.get(key) || [];
+    updates.push({
+      ...entry,
+      entryType: String(entry.entry_type || '').toLowerCase(),
+      date: entry.entry_date instanceof Date ? entry.entry_date.toISOString().slice(0, 10) : String(entry.entry_date).slice(0, 10),
+      photos: photosByEntry.get(String(entry.entry_id)) || []
+    });
+    updatesByProject.set(key, updates);
+  }
+
+  return projects.map(project => {
+    const updates = updatesByProject.get(String(project.project_id)) || [];
+    const metricUpdates = updates.filter(update => ['business metrics', 'business update'].includes(update.entryType));
+    const employeeUpdate = metricUpdates.find(update => update.employees !== null && update.employees !== undefined);
+    const revenueUpdate = metricUpdates.find(update => update.monthly_revenue !== null && update.monthly_revenue !== undefined);
+    const storyUpdate = updates.find(update => update.entryType === 'story' && update.note);
+    const photoUpdate = updates.find(update => update.photos.length);
+    const started = project.start_date
+      ? (project.start_date instanceof Date ? project.start_date.toISOString().slice(0, 10) : String(project.start_date).slice(0, 10))
+      : null;
+    return {
+      id: project.project_id,
+      name: project.project_name,
+      location: project.location_name || null,
+      pillar: project.pillar_name || 'Job Creation',
+      startDate: started,
+      purpose: null,
+      employees: employeeUpdate ? employeeUpdate.employees : null,
+      employeesAsOf: employeeUpdate ? employeeUpdate.date : null,
+      monthlyRevenue: revenueUpdate ? revenueUpdate.monthly_revenue : null,
+      revenueAsOf: revenueUpdate ? revenueUpdate.date : null,
+      selfSufficiencyPercent: null,
+      latestStory: storyUpdate ? storyUpdate.note : null,
+      photos: photoUpdate ? photoUpdate.photos : []
+    };
+  });
+}
+
+const businessProfilePreview = [
+  {
+    id: 'preview-market-garden', name: 'Example Market Garden', location: 'Honiara', pillar: 'Job Creation',
+    startDate: '2024-06-01', purpose: 'A fictional produce business connecting local growers with nearby customers.',
+    employees: 5, employeesAsOf: '2026-11-30', monthlyRevenue: 11800, revenueAsOf: '2026-11-30',
+    selfSufficiencyPercent: 68, latestStory: null, photos: []
+  },
+  {
+    id: 'preview-craft-workshop', name: 'Example Craft Workshop', location: 'Gizo', pillar: 'Job Creation',
+    startDate: '2025-02-15', purpose: 'A fictional workshop making and selling locally produced crafts.',
+    employees: 3, employeesAsOf: '2026-11-30', monthlyRevenue: 7600, revenueAsOf: '2026-11-30',
+    selfSufficiencyPercent: 42, latestStory: null, photos: []
+  }
+];
+
+router.get('/businesses', async (req, res) => {
+  const previewMode = process.env.NODE_ENV !== 'production' &&
+    process.env.BUSINESS_PROFILE_PREVIEW === '1' && req.query.preview === '1';
+  if (previewMode) {
+    return res.render('businesses', { title: 'Our Businesses', businesses: businessProfilePreview, dataAvailable: true, previewMode: true });
+  }
+  try {
+    const businesses = await loadBusinessProfiles();
+    res.render('businesses', { title: 'Our Businesses', businesses, dataAvailable: true, previewMode: false });
+  } catch (error) {
+    console.error('Could not load public business profiles:', error.code || error.name);
+    res.status(503).render('businesses', { title: 'Our Businesses', businesses: [], dataAvailable: false, previewMode: false });
+  }
+});
+
 // Public map data is limited to reviewed field entries. It deliberately omits
 // staff names, beneficiary details, and unapproved locations.
 router.get('/api/public/impact-map', async (req, res) => {
