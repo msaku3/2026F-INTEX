@@ -40,9 +40,9 @@
     .links .nav-cta { display:inline-flex; width:142px; height:49px; min-height:49px; align-items:center; justify-content:center; box-sizing:border-box; padding:12px 17px; border:1px solid rgba(255,255,255,.58); border-radius:5px; }
     .links .nav-cta { border:0; background:transparent; color:#fff; padding-inline:8px; }
     .links .nav-cta span { padding-left:9px; font-size:15px; }
-    .links .login.staff-dashboard { width:154px; }
+    .links .login.staff-dashboard { width:154px; white-space:nowrap; }
     .links .login.my-account { width:100px; }
-    .links .logout { display:inline-flex; width:80px; height:49px; min-height:49px; align-items:center; justify-content:center; box-sizing:border-box; padding:12px 10px; border:1px solid rgba(255,255,255,.58); border-radius:5px; }
+    .links .logout { display:inline-flex; width:84px; height:49px; min-height:49px; align-items:center; justify-content:center; box-sizing:border-box; padding:12px 10px; border:1px solid rgba(255,255,255,.58); border-radius:5px; white-space:nowrap; }
     .links .login:hover, .links .nav-cta:hover, .links .logout:hover,
     .links .login:focus-visible, .links .nav-cta:focus-visible, .links .logout:focus-visible,
     .links .login:active, .links .nav-cta:active, .links .logout:active {
@@ -121,15 +121,15 @@
     .form-status { min-height:17px; margin:10px 0 0; color:var(--forest); font-size:10px; }
     .review-note { margin:15px 0 0; padding-top:12px; border-top:1px solid var(--line); color:var(--muted); font-size:9px; line-height:1.55; }
 
-    footer { padding:25px 0; color:rgba(255,255,255,.82); background:#063856; }
+    footer { padding:25px 0; color:#edf4f3; background:#063856; }
     .footer-row { display:flex; align-items:center; justify-content:space-between; gap:20px; }
     .footer-row p { margin:0; font-size:10px; line-height:1.65; }
     .footer-row a { color:white; font-size:11px; }
     .footer-navigation { margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,.2); }
     .footer-navigation nav { display:flex; flex-wrap:wrap; justify-content:center; gap:9px 14px; font-size:10px; }
-    .footer-navigation nav a { color:rgba(255,255,255,.82); text-decoration:none; }
+    .footer-navigation nav a { color:#e1ebe9; text-decoration:none; }
     .footer-navigation nav a:hover { color:var(--yellow); }
-    .footer-bottom { display:flex; justify-content:space-between; gap:15px; margin-top:17px; padding-top:12px; border-top:1px solid rgba(255,255,255,.2); color:rgba(255,255,255,.57); font-size:9px; }
+    .footer-bottom { display:flex; justify-content:space-between; gap:15px; margin-top:17px; padding-top:12px; border-top:1px solid rgba(255,255,255,.2); color:#dbe7e5; font-size:9px; }
     :focus-visible { outline:3px solid #ffc20a; outline-offset:3px; }
 
     @media (max-width:900px) {
@@ -177,6 +177,27 @@
       .links.open { display:flex; }
       .links a[href], .links .login, .links .nav-cta, .links .logout { width:100%; min-height:44px; height:auto; justify-content:flex-start; padding:10px 14px; font-size:14px; }
       .links .login.staff-dashboard, .links .login.my-account { width:100%; }
+    }
+    @media (min-width:1101px) {
+      .header .brand { margin-left:18px; }
+      .links.authenticated { flex-wrap:nowrap; gap:4px; }
+      .links.authenticated a[href="/"] { width:44px; }
+      .links.authenticated a[href="/about"] { width:48px; }
+      .links.authenticated a[href="/explore"] { width:62px; }
+      .links.authenticated a[href="/explore-map"] { width:82px; }
+      .links.authenticated a[href="/contact"] { width:60px; }
+      .links.authenticated a[href="/get-involved"] { width:112px; }
+      .links.authenticated a[href="/donate"] { width:50px; }
+      .links.authenticated a[href="/our-work"] { width:70px; }
+      .links.authenticated a[href="/admin"] { width:154px; font-size:11px; white-space:nowrap; }
+      .links.authenticated a[href="/account"] { width:96px; }
+      .links.authenticated a[href="/logout"] { width:84px; white-space:nowrap; }
+    }
+    @media (min-width:651px) {
+      .page-intro { padding:48px 0 32px; }
+      .featured { padding-bottom:48px; }
+      .map-section { padding:48px 0 56px; }
+      .form-section { padding:52px 0 58px; }
     }
   </style>
 </head>
