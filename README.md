@@ -21,6 +21,19 @@ The Donate page collects donation preferences and directs visitors to contact SR
 - Admin-only CSV export of inquiries.
 - Inquiry filtering by status and pillar.
 
+## Field app
+
+The field app is an installable, mobile-first progressive web app served at `/field/` (the files are in `public/field/`). Open it once while online on the device to cache the app shell for later offline use.
+
+- Pilot staff can record project visits, people served, business metrics, and stories. Entries can include a date, GPS coordinates, a note, and up to five photos with consent.
+- Entries are saved in the browser on the phone, using IndexedDB when available, so staff can create, edit, and delete their local records without a connection.
+- When the phone reconnects, queued entries are sent to `POST /api/field-entries`. The API stores accepted field-entry data in PostgreSQL with a pending review status. Repeated uploads with the same client entry ID are ignored or updated instead of creating duplicate rows.
+- The app includes a daily agenda, daily notes, saved-record list, and a pilot admin view for activity and staff questions. These app-side items are stored on the device.
+
+Pilot field-app sign-ins are `PILOT01` / `2468` for staff and `ADMIN01` / `8642` for the pilot admin. These credentials are hard-coded in the app for demonstration and are not secure authentication.
+
+For local testing, start the Express server and open [http://localhost:3000/field/](http://localhost:3000/field/). For offline use, load the page on the device while connected first; queued entries sync when a connection returns.
+
 ## Run locally
 
 Requirements: Node.js and npm. From the project folder, run:
@@ -55,11 +68,11 @@ Go to `/signin` to sign in. Successful staff sign-in opens `/admin`. These accou
 
 ## Data and current limitations
 
-This version stores inquiries, field entries, businesses, and newly registered donor accounts in server memory. Changes are available while the server is running and are lost when it restarts. The staff accounts and sample records are also defined in the application code.
+Inquiry submissions, businesses, newly registered donor accounts, and the sample entries shown in the website admin dashboard are stored in server memory. They are lost when the server restarts. The field app separately saves records on the device and sends them to PostgreSQL when online.
 
-The app connects to PostgreSQL through Knex (`db.js`). `/health/db` checks the connection, and the field app sync endpoint (`POST /api/field-entries`, in `fieldEntries.js`) saves field entries to the `field_entry` table as pending review. The other routes still use in-memory records. The admin workflow demonstrates reviewing field entries and inquiries, but it does not provide CRUD management for projects.
+The app connects to PostgreSQL through Knex (`db.js`). `/health/db` checks the connection, and the field app sync endpoint (`POST /api/field-entries`, in `fieldEntries.js`) saves field entries to the `field_entry` table as pending review. The website admin dashboard still reads its sample field entries from in-memory data; it does not yet display or review the rows synced by the field app. Inquiry and donor-account routes also still use in-memory records. The admin workflow does not provide CRUD management for projects.
 
-This version also does not include online payment processing, a university application and scoring workflow, or photo upload to storage (field app photos are not saved yet). Treat sample dashboard totals and map/project information as demonstration data.
+Field photos are saved on the device, but the sync route does not yet store them in S3 or another server-side storage service. The field app's demo sign-in is not connected to staff accounts; synced records are attributed to the staff ID configured by `FIELD_STAFF_ID`. This version also does not include online payment processing or a university application and scoring workflow. Treat sample dashboard totals and map/project information as demonstration data.
 
 ## Technology
 
