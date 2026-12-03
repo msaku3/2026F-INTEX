@@ -93,7 +93,15 @@
               <div><dt>Reported result</dt><dd><%= entry.resultSummary || (entry.metricValue + ' ' + entry.metricLabel) %></dd></div>
               <div><dt>Consent verified</dt><dd class="<%= entry.consent ? 'srca-consent-ok' : 'srca-consent-missing' %>"><%= entry.consent ? 'Yes' : 'No — check before approval' %></dd></div>
               <div><dt>Submitted by</dt><dd><%= entry.submittedBy %></dd></div>
+              <% if (entry.photos && entry.photos.length) { %><div><dt>Photo consent</dt><dd class="<%= entry.photoConsent ? 'srca-consent-ok' : 'srca-consent-missing' %>"><%= entry.photoConsent ? 'Confirmed' : 'Not recorded' %></dd></div><% } %>
             </dl>
+            <% if (entry.photos && entry.photos.length) { %>
+              <div class="srca-entry-photos" aria-label="Field entry photos">
+                <% entry.photos.forEach((photo, index) => { %>
+                  <% if (photo.url) { %><a href="<%= photo.url %>" target="_blank" rel="noopener noreferrer"><img src="<%= photo.url %>" alt="Field entry photo <%= index + 1 %>" loading="lazy"></a><% } else { %><span class="srca-photo-unavailable">Photo preview unavailable</span><% } %>
+                <% }) %>
+              </div>
+            <% } %>
             <% if (user.role === 'viewer') { %>
               <p class="srca-readonly-note">Viewer access is read-only.</p>
             <% } else { %>
@@ -149,6 +157,8 @@
       <div><p class="eyebrow"><span></span> Partner follow-up</p><h2 id="crm-title">Inquiries</h2></div>
       <% if (user.role === 'admin') { %><a class="srca-outline-button" href="/admin/inquiries.csv" title="Download inquiry records to open in Excel or another spreadsheet app">Download inquiries (CSV)</a><% } %>
     </div>
+    <p class="srca-entry-source-note">Donor and visitor messages from the Contact page are shared across the staff dashboard.</p>
+    <% if (inquiryDataNotice) { %><p class="srca-entry-source-note warning" role="status"><%= inquiryDataNotice %></p><% } %>
     <form class="srca-filter-form" method="get" action="/admin#crm-title" aria-label="Filter inquiries">
       <div><label for="status">Filter by status</label><select id="status" name="status"><option value="">All statuses</option><% statuses.forEach(s => { %><option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div>
       <div><label for="pillar">Filter by pillar</label><select id="pillar" name="pillar"><option value="">All pillars</option><% pillars.forEach(p => { %><option value="<%= p %>" <%= selectedPillar === p ? 'selected' : '' %>><%= p %></option><% }) %></select></div>
@@ -177,7 +187,7 @@
                     </li>
                   <% }) %>
                 </ol>
-                <p class="srca-conversation-note">Sent replies are kept in the current app session and can be lost when the app restarts. Incoming email replies are not imported automatically yet.</p>
+                <p class="srca-conversation-note">Sent replies are saved with this inquiry. Incoming email replies are not imported automatically yet.</p>
               </details>
             <% } %>
             <% if (inquiry.donationDetails) { %>
@@ -241,8 +251,10 @@
           </article>
         <% }) %>
       </div>
-    <% } else { %>
+    <% } else if (!inquiryDataNotice) { %>
       <p class="srca-empty-state">No inquiries match these filters.</p>
+    <% } else { %>
+      <p class="srca-empty-state">Inquiries can’t be shown until the database connection is ready.</p>
     <% } %>
     <p class="srca-section-note">Drafts are suggestions, not sent automatically. Review the message and confirm before sending; SES must be configured for email delivery.</p>
   </section>

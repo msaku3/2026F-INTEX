@@ -17,6 +17,7 @@
 const express = require('express');
 const multer = require('multer');
 const db = require('./db');
+const fieldPhotos = require('./fieldPhotos');
 
 const router = express.Router();
 
@@ -56,6 +57,13 @@ router.post(
     } catch (err) {
       return res.status(400).json({ error: 'Entry data is missing or not valid JSON.' });
     }
+    const photos = req.files?.photos || [];
+    if (!fieldPhotos.validatePhotoFiles(photos)) {
+      return res.status(400).json({ error: 'Photos must be JPEG, PNG, WebP, HEIC, or HEIF images.' });
+    }
+    if (photos.length && entry.photoConsent !== true) {
+      return res.status(400).json({ error: 'Confirm photo consent before sending photos.' });
+    }
 
     // 2. Validate before touching the database
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -69,7 +77,8 @@ router.post(
       employees: toNumber(entry.employees),
       hours: toNumber(entry.hours),
       monthly_revenue: toNumber(entry.revenue),
-      note: (entry.note || '').slice(0, 1000) || null
+      note: (entry.note || '').slice(0, 1000) || null,
+      photo_consent: entry.photoConsent === true
     };
 
     const numbers = [row.people_served, row.employees, row.hours, row.monthly_revenue];
@@ -88,6 +97,9 @@ router.post(
     if (numbers.some(n => n !== null && (Number.isNaN(n) || n < 0))) {
       return res.status(400).json({ error: 'Numbers must be 0 or more.' });
     }
+    if (photos.length && !fieldPhotos.isConfigured()) {
+      return res.status(503).json({ error: 'Photo storage is not ready. Your update is still queued on this phone.' });
+    }
 
     try {
       // 3. Have we seen this phone entry before?
@@ -100,7 +112,7 @@ router.post(
         const [saved] = await db('field_entry')
           .insert({ ...row, review_status: 'pending' })
           .returning('entry_id');
-        // TODO: upload req.files.photos to S3 and add PHOTO rows
+        await fieldPhotos.storeEntryPhotos(saved.entry_id, row.client_entry_id, photos, db);
         return res.status(201).json({ status: 'received', entryId: saved.entry_id });
       }
 
@@ -109,6 +121,7 @@ router.post(
         await db('field_entry')
           .where({ entry_id: existing.entry_id })
           .update(row);
+        await fieldPhotos.storeEntryPhotos(existing.entry_id, row.client_entry_id, photos, db);
         return res.status(200).json({ status: 'updated', entryId: existing.entry_id });
       }
 

@@ -25,6 +25,6 @@
 
 ## Not connected yet
 
-Field entries and questions synchronize to the SR&C server when the phone is online. Questions are shared in the website admin inbox; staff answers return to the field app on its next sync. Field photos remain on the phone. The pilot sign-in is still browser-only and should not be treated as production staff authentication.
+Field entries and questions synchronize to the SR&C server when the phone is online. Questions are shared in the website admin inbox; staff answers return to the field app on its next sync. Photos upload to private S3 when configured and are available to admins as temporary previews. The pilot sign-in is still browser-only and should not be treated as production staff authentication.
 
 The PINs are demonstration credentials in front-end code and are not secure.

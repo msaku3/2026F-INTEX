@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const inquiryOptions = require('./inquiry-options');
 const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
 const db = require('../db');
+const fieldPhotos = require('../fieldPhotos');
 
 const ses = new SESClient({ region: process.env.SES_REGION || 'ap-southeast-2' });
 
@@ -20,12 +21,6 @@ const businesses = [
   { name: 'SoloSideQuests', status: 'active' }, { name: 'Gizo Coconut Crafts', status: 'active' },
   { name: 'Malaita Market Garden', status: 'active' }, { name: 'Honiara Weaving Circle', status: 'inactive' }
 ];
-const inquiries = [
-  { id: 'I-201', name: 'Pacific Learning Fund', email: 'hello@example.org', subject: 'Education partnership', pillar: 'Education', status: 'New', createdAt: '2026-11-18', lastResponseAt: null, message: 'We would like to learn about supporting rural learning centres.' },
-  { id: 'I-202', name: 'Island Hotels Group', email: 'partner@example.org', subject: 'Tourism collaboration', pillar: 'Job Creation', status: 'In conversation', createdAt: '2026-11-27', lastResponseAt: '2026-11-28', message: 'Could we discuss local guide referrals for our guests?' },
-  { id: 'I-203', name: 'Water for Communities', email: 'team@example.org', subject: 'Clean water project', pillar: 'Basic Human Needs', status: 'Contacted', createdAt: '2026-11-14', lastResponseAt: '2026-11-14', message: 'We are interested in the Gizo water project.' }
-];
-
 const demoUsers = {
   'admin@srca.org': { password: 'admin123', role: 'admin', name: 'SR&C Administrator' },
   'editor@srca.org': { password: 'editor123', role: 'editor', name: 'Field Editor' },
@@ -71,7 +66,78 @@ function businessDaysBetween(startValue, end = new Date()) {
   }
   return count;
 }
-function metrics(fieldEntries = entries) {
+function parseJsonValue(value, fallback) {
+  if (value == null) return fallback;
+  if (typeof value !== 'string') return value;
+  try { return JSON.parse(value); } catch (error) { return fallback; }
+}
+function dateOnly(value) {
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value).slice(0, 10) : date.toISOString().slice(0, 10);
+}
+function mapDatabaseInquiry(row, selectedPillars = []) {
+  const details = parseJsonValue(row.details, {});
+  return {
+    id: `db-${row.inquiry_id}`,
+    databaseInquiry: true,
+    databaseId: row.inquiry_id,
+    contactId: row.contact_id,
+    name: row.name,
+    email: row.email,
+    phone: row.phone || '',
+    organizationAndRole: details.organizationAndRole || row.organization || '',
+    country: details.country || '',
+    state: details.state || '',
+    support: Array.isArray(details.support) ? details.support : [],
+    givingRange: details.givingRange || '',
+    universityAndProgram: details.universityAndProgram || '',
+    subject: inquiryOptions.types[row.inquiry_type] || row.inquiry_type,
+    inquiryType: row.inquiry_type,
+    pillars: selectedPillars,
+    pillar: selectedPillars.join(', ') || 'General',
+    status: row.status || 'New',
+    createdAt: dateOnly(row.submitted_at),
+    lastResponseAt: dateOnly(row.last_response_at || row.first_response_at),
+    message: row.message,
+    newsletterOptIn: Boolean(details.newsletterOptIn),
+    contactConsent: Boolean(details.contactConsent),
+    sourcePage: row.source_page || '',
+    donationDetails: details.donationDetails || null,
+    contactConsentAt: details.contactConsentAt || null,
+    replies: parseJsonValue(row.replies, []),
+    draft: row.reply_draft || ''
+  };
+}
+async function loadDatabaseInquiries(inquiryId = null) {
+  const query = db('inquiry as inquiry')
+    .join('contact as contact', 'contact.contact_id', 'inquiry.contact_id')
+    .select('inquiry.inquiry_id', 'inquiry.contact_id', 'inquiry.inquiry_type', 'inquiry.message',
+      'inquiry.source_page', 'inquiry.submitted_at', 'inquiry.first_response_at', 'inquiry.last_response_at',
+      'inquiry.status', 'inquiry.details', 'inquiry.replies', 'inquiry.reply_draft',
+      'contact.name', 'contact.email', 'contact.phone', 'contact.organization')
+    .orderBy('inquiry.submitted_at', 'desc');
+  if (inquiryId !== null) query.where('inquiry.inquiry_id', inquiryId);
+  const rows = await query;
+  if (!rows.length) return [];
+  const pillarRows = await db('inquiry_pillar as link')
+    .join('pillar as pillar', 'pillar.pillar_id', 'link.pillar_id')
+    .select('link.inquiry_id', 'pillar.pillar_name')
+    .whereIn('link.inquiry_id', rows.map(row => row.inquiry_id));
+  const pillarNames = new Map();
+  for (const row of pillarRows) {
+    const names = pillarNames.get(String(row.inquiry_id)) || [];
+    names.push(row.pillar_name);
+    pillarNames.set(String(row.inquiry_id), names);
+  }
+  return rows.map(row => mapDatabaseInquiry(row, pillarNames.get(String(row.inquiry_id)) || []));
+}
+function parseDatabaseInquiryId(id) {
+  if (!String(id).startsWith('db-')) return null;
+  const value = Number(String(id).slice(3));
+  return Number.isSafeInteger(value) && value > 0 ? value : null;
+}
+function metrics(fieldEntries = entries, inquiries = []) {
   const approved = fieldEntries.filter(entry => entry.status === 'approved');
   return {
     peopleServed: approved.reduce((sum, e) => sum + Number(e.peopleServed ?? (e.type === 'People served' ? e.metricValue : 0) ?? 0), 0),
@@ -208,25 +274,60 @@ router.post('/inquiry', async (req, res) => {
     return res.status(400).send('Please go back and complete all required inquiry fields, including consent to be contacted.');
   }
 
-  const submittedAt = new Date().toISOString();
-  // TODO: Replace with Knex PostgreSQL query; preserve donationDetails and contact consent with the inquiry.
-  inquiries.unshift({
-    id: 'I-' + crypto.randomUUID(),
-    name, email, phone, organizationAndRole, state, support, givingRange, universityAndProgram,
+  const submittedAt = new Date();
+  const emailAddress = email.toLowerCase();
+  const details = {
+    organizationAndRole,
     country: inquiryOptions.countries[country],
-    subject: inquiryOptions.types[resolvedType],
-    pillars: selectedPillars,
-    pillar: selectedPillars.join(', '),
+    countryCode: country,
+    state,
+    support,
+    givingRange,
+    universityAndProgram,
     newsletterOptIn: body.newsletterOptIn === 'yes',
-    contactConsent: true,
-    sourcePage,
-    status: 'New',
-    createdAt: submittedAt.slice(0, 10),
-    lastResponseAt: null,
-    message,
-    donationDetails,
-    contactConsentAt: submittedAt
-  });
+    contactConsent,
+    contactConsentAt: submittedAt.toISOString(),
+    representsOrganization: isOrganization,
+    donationDetails
+  };
+  try {
+    await db.transaction(async trx => {
+      let contact = await trx('contact').whereRaw('LOWER(email) = ?', [emailAddress]).first();
+      if (contact) {
+        await trx('contact').where({ contact_id: contact.contact_id }).update({
+          name, phone: phone || null, organization: organizationAndRole || null
+        });
+      } else {
+        [contact] = await trx('contact')
+          .insert({
+          name, email: emailAddress, phone: phone || null,
+          organization: organizationAndRole || null,
+          contact_type: resolvedType, status: 'active'
+          })
+          .returning(['contact_id']);
+      }
+
+      const [inquiry] = await trx('inquiry')
+        .insert({
+          contact_id: contact.contact_id,
+          inquiry_type: resolvedType,
+          message,
+          source_page: sourcePage,
+          submitted_at: submittedAt,
+          status: 'New',
+          details: JSON.stringify(details),
+          replies: JSON.stringify([])
+        })
+        .returning(['inquiry_id']);
+
+      const pillarRows = await trx('pillar').select('pillar_id', 'pillar_name').whereIn('pillar_name', selectedPillars);
+      if (pillarRows.length !== selectedPillars.length) throw new Error('One or more selected pillars are missing from the database.');
+      await trx('inquiry_pillar').insert(pillarRows.map(pillar => ({ inquiry_id: inquiry.inquiry_id, pillar_id: pillar.pillar_id })));
+    });
+  } catch (error) {
+    console.error('Could not save website inquiry:', error.code || error.message || error.name);
+    return res.status(503).send('Your inquiry could not be saved right now. Please try again in a few minutes.');
+  }
   if (process.env.NODE_ENV !== 'production' &&
     process.env.INQUIRY_EMAIL_PREVIEW === '1') {
   console.info('[Inquiry acknowledgment preview]', {
@@ -299,7 +400,7 @@ async function loadDatabaseFieldEntries() {
     .select(
       'entry.entry_id', 'entry.client_entry_id', 'entry.project_id', 'entry.entry_type',
       'entry.recorded_by', 'entry.entry_date', 'entry.people_served', 'entry.employees', 'entry.hours',
-      'entry.monthly_revenue', 'entry.note', 'entry.review_status',
+      'entry.monthly_revenue', 'entry.note', 'entry.review_status', 'entry.photo_consent',
       'project.project_name', 'project.latitude', 'project.longitude',
       'pillar.pillar_name', 'staff.name as staff_name'
     )
@@ -307,12 +408,27 @@ async function loadDatabaseFieldEntries() {
     .orderBy('entry.entry_id', 'desc');
 
   let consentEntryIds = new Set();
+  let entryPhotos = new Map();
   if (rows.length) {
     try {
       const consents = await db('person_consent').distinct('entry_id').whereIn('entry_id', rows.map(row => row.entry_id));
       consentEntryIds = new Set(consents.map(row => String(row.entry_id)));
     } catch (error) {
       console.warn('Field-entry consent details are unavailable:', error.code || error.name);
+    }
+    try {
+      const photos = await db('photo').whereIn('entry_id', rows.map(row => row.entry_id)).select('photo_id', 'entry_id', 's3_key');
+      const withUrls = await Promise.all(photos.map(async photo => {
+        try { return { ...photo, url: await fieldPhotos.signedReadUrl(photo.s3_key) }; }
+        catch (error) { return { ...photo, url: null }; }
+      }));
+      for (const photo of withUrls) {
+        const list = entryPhotos.get(String(photo.entry_id)) || [];
+        list.push(photo);
+        entryPhotos.set(String(photo.entry_id), list);
+      }
+    } catch (error) {
+      console.warn('Field-entry photo records are unavailable:', error.code || error.name);
     }
   }
 
@@ -331,6 +447,7 @@ async function loadDatabaseFieldEntries() {
       resultSummary: metrics.join(' · ') || 'No numeric result recorded',
       peopleServed: row.people_served, employees: row.employees, hours: row.hours,
       monthlyRevenue: row.monthly_revenue, note: row.note || '',
+      photoConsent: Boolean(row.photo_consent), photos: entryPhotos.get(String(row.entry_id)) || [],
       metricLabel: 'Reported result', metricValue: metrics.length ? '' : '—',
       consent: consentEntryIds.has(String(row.entry_id)),
       submittedBy: row.staff_name || `Staff ${row.recorded_by}`, status: row.review_status
@@ -366,6 +483,8 @@ router.get('/admin', requireStaff, async (req, res) => {
   let entryDataNotice = '';
   let staffQuestions = [];
   let questionDataNotice = '';
+  let allInquiries = [];
+  let inquiryDataNotice = '';
   try {
     const [databaseEntries, databaseProjects] = await Promise.all([
       loadDatabaseFieldEntries(),
@@ -390,13 +509,19 @@ router.get('/admin', requireStaff, async (req, res) => {
     console.error('Could not load staff questions for the dashboard:', error.code || error.name);
     questionDataNotice = 'The shared question inbox is unavailable. Apply db/migrations/001_create_staff_question.sql to enable it.';
   }
-  const visibleInquiries = inquiries.filter(i => (!status || i.status === status) && (!selectedPillar || (i.pillars || [i.pillar]).includes(selectedPillar)));
+  try {
+    allInquiries = await loadDatabaseInquiries();
+  } catch (error) {
+    console.error('Could not load website inquiries for the staff dashboard:', error.code || error.name);
+    inquiryDataNotice = 'The donor inquiry inbox is unavailable. Apply db/migrations/002_persist_website_inquiries.sql and confirm database permissions.';
+  }
+  const visibleInquiries = allInquiries.filter(i => (!status || i.status === status) && (!selectedPillar || i.pillars.includes(selectedPillar)));
   const visibleEntries = entryStatus === 'all' ? allEntries : allEntries.filter(entry => entry.status === entryStatus);
   res.render('admin', {
-    title: 'Staff Dashboard', data: metrics(allEntries), entries: visibleEntries, allEntries,
+    title: 'Staff Dashboard', data: metrics(allEntries, allInquiries), entries: visibleEntries, allEntries,
     fieldProjects, entryDataSource, entryDataNotice,
     staffQuestions, questionDataNotice,
-    inquiries: visibleInquiries, allInquiries: inquiries,
+    inquiries: visibleInquiries, allInquiries, inquiryDataNotice,
     statuses: adminStatuses, pillars: [...pillars, 'Unassigned'], entryStatuses,
     status, selectedPillar, entryStatus, businessDaysBetween, draftFor: req.query.draft || null,
     notice: req.query.notice || null, emailReplyConfigured: Boolean(process.env.SES_FROM_EMAIL)
@@ -504,22 +629,47 @@ router.post('/admin/entries/:id/edit', requireEditor, async (req, res) => {
     : 'Field entry updated.';
   return redirectAdmin(req, res, notice, `entry-${entry.id}`, { entryStatus: wasReviewed ? 'pending' : undefined });
 });
-router.post('/admin/inquiries/:id/status', requireEditor, (req, res) => {
-  const inquiry = inquiries.find(item => item.id === req.params.id);
-  if (!inquiry) return res.status(404).send('Inquiry not found');
+router.post('/admin/inquiries/:id/status', requireEditor, async (req, res) => {
+  const inquiryId = parseDatabaseInquiryId(req.params.id);
+  if (!inquiryId) return res.status(404).send('Inquiry not found');
   const status = String(req.body.status || '');
   if (!adminStatuses.includes(status)) return res.status(400).send('Invalid status');
-  inquiry.status = status;
-  return redirectAdmin(req, res, 'Inquiry status updated.', `inquiry-${inquiry.id}`, { clearInquiryStatus: true });
+  try {
+    const updated = await db('inquiry').where({ inquiry_id: inquiryId }).update({ status });
+    if (!updated) return res.status(404).send('Inquiry not found');
+    return redirectAdmin(req, res, 'Inquiry status updated.', `inquiry-${req.params.id}`, { clearInquiryStatus: true });
+  } catch (error) {
+    console.error('Could not update inquiry status:', error.code || error.name);
+    return redirectAdmin(req, res, 'The inquiry status could not be saved.', `inquiry-${req.params.id}`);
+  }
 });
-router.post('/admin/inquiries/:id/draft-reply', requireEditor, (req, res) => {
-  const inquiry = inquiries.find(item => item.id === req.params.id);
+router.post('/admin/inquiries/:id/draft-reply', requireEditor, async (req, res) => {
+  const inquiryId = parseDatabaseInquiryId(req.params.id);
+  if (!inquiryId) return res.status(404).send('Inquiry not found');
+  let inquiry;
+  try { inquiry = (await loadDatabaseInquiries(inquiryId))[0]; }
+  catch (error) {
+    console.error('Could not load inquiry for a reply draft:', error.code || error.name);
+    return redirectAdmin(req, res, 'The inquiry could not be loaded.', 'crm-title');
+  }
   if (!inquiry) return res.status(404).send('Inquiry not found');
-  inquiry.draft = `Hello ${inquiry.name},\n\nThank you for contacting Solomon Rise & Care Association about ${inquiry.pillar}. We appreciate your interest and would be glad to continue the conversation. A member of our team will follow up with more details.\n\nKind regards,\nSR&C`;
+  const draft = `Hello ${inquiry.name},\n\nThank you for contacting Solomon Rise & Care Association about ${inquiry.pillar}. We appreciate your interest and would be glad to continue the conversation. A member of our team will follow up with more details.\n\nKind regards,\nSR&C`;
+  try { await db('inquiry').where({ inquiry_id: inquiryId }).update({ reply_draft: draft }); }
+  catch (error) {
+    console.error('Could not save inquiry reply draft:', error.code || error.name);
+    return redirectAdmin(req, res, 'The draft could not be saved.', `inquiry-${req.params.id}`);
+  }
   return redirectAdmin(req, res, 'Draft ready. Review it before sending.', `inquiry-${inquiry.id}`, { draftId: inquiry.id });
 });
 router.post('/admin/inquiries/:id/send-reply', requireEditor, async (req, res) => {
-  const inquiry = inquiries.find(item => item.id === req.params.id);
+  const inquiryId = parseDatabaseInquiryId(req.params.id);
+  if (!inquiryId) return res.status(404).send('Inquiry not found');
+  let inquiry;
+  try { inquiry = (await loadDatabaseInquiries(inquiryId))[0]; }
+  catch (error) {
+    console.error('Could not load inquiry for reply:', error.code || error.name);
+    return redirectAdmin(req, res, 'The inquiry could not be loaded.', 'crm-title');
+  }
   const reply = String(req.body.reply || '').trim();
   if (!inquiry || !reply) return res.status(400).send('A reply is required');
   const fromEmail = process.env.SES_FROM_EMAIL?.trim();
@@ -540,15 +690,31 @@ router.post('/admin/inquiries/:id/send-reply', requireEditor, async (req, res) =
     console.error('SES could not send the inquiry reply:', error.name);
     return redirectAdmin(req, res, 'The email could not be sent. Your draft is still here; check the SES setup and try again.', `inquiry-${inquiry.id}`, { draftId: inquiry.id });
   }
-  inquiry.replies ||= [];
-  inquiry.replies.push({ direction: 'outgoing', body: reply, sentAt: new Date().toISOString(), sentBy: req.session.user.name, to: inquiry.email });
-  inquiry.lastResponseAt = new Date().toISOString().slice(0, 10);
-  inquiry.status = 'Contacted';
-  delete inquiry.draft;
+  const sentAt = new Date();
+  const replyRecord = { direction: 'outgoing', body: reply, sentAt: sentAt.toISOString(), sentBy: req.session.user.name, to: inquiry.email };
+  try {
+    const persisted = await db('inquiry').where({ inquiry_id: inquiryId }).update({
+      replies: db.raw("COALESCE(replies, '[]'::jsonb) || ?::jsonb", [JSON.stringify([replyRecord])]),
+      first_response_at: db.raw('COALESCE(first_response_at, ?)', [sentAt]),
+      last_response_at: sentAt,
+      status: 'Contacted',
+      reply_draft: null
+    });
+    if (!persisted) throw new Error('Inquiry disappeared after the email was sent.');
+  } catch (error) {
+    console.error('Email was sent, but inquiry reply history could not be saved:', error.code || error.name);
+    return redirectAdmin(req, res, 'The email was sent, but its history could not be saved. Refresh before taking further action.', `inquiry-${inquiry.id}`);
+  }
   return redirectAdmin(req, res, `Email submitted to SES for ${inquiry.email}. This confirms submission, not final delivery.`, `inquiry-${inquiry.id}`, { clearInquiryStatus: true });
 });
-router.get('/admin/inquiries.csv', requireStaff, (req, res) => {
+router.get('/admin/inquiries.csv', requireStaff, async (req, res) => {
   if (req.session.user.role !== 'admin') return res.status(403).send('Admin role required');
+  let inquiries;
+  try { inquiries = await loadDatabaseInquiries(); }
+  catch (error) {
+    console.error('Could not export website inquiries:', error.code || error.name);
+    return res.status(503).send('The inquiry database is unavailable.');
+  }
   const q = value => {
     const text = String(value ?? '');
     const safe = /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(text) ? "'" + text : text;
