@@ -230,7 +230,7 @@ router.post('/inquiry', async (req, res) => {
     process.env.INQUIRY_EMAIL_PREVIEW === '1') {
   console.info('[Inquiry acknowledgment preview]', {
     to: email,
-    subject: 'We received your SRCA inquiry',
+    subject: 'We received your SR&C inquiry',
     text: 'Thank you for contacting Solomon Rise & Care Association. We received your inquiry. Our team will review it and follow up by email.'
   });
 }//Tell Contact to show the confirmation, then return the visitor there
@@ -249,7 +249,7 @@ if (fromEmail && testEmail &&
       Source: fromEmail,
       Destination: { ToAddresses: [testEmail] },
       Message: {
-        Subject: { Data: 'We received your SRCA inquiry' },
+        Subject: { Data: 'We received your SR&C inquiry' },
         Body: {
           Text: {
             Data: 'Thank you for contacting Solomon Rise & Care Association. We received your inquiry. Our team will review it and follow up by email.'
@@ -260,6 +260,27 @@ if (fromEmail && testEmail &&
     console.info('SES accepted the acknowledgment.');
   } catch (error) {
     console.error('Inquiry saved, but SES could not send the acknowledgment:', error.name);
+  }
+}
+  const staffEmail = process.env.SES_STAFF_EMAIL?.trim();
+
+if (fromEmail && staffEmail) {
+  try {
+    await ses.send(new SendEmailCommand({
+      Source: fromEmail,
+      Destination: { ToAddresses: [staffEmail] },
+      Message: {
+        Subject: { Data: 'New SR&C inquiry to review' },
+        Body: {
+          Text: {
+            Data: 'A new inquiry was received. Sign in to the SRCA staff dashboard to review it.'
+          }
+        }
+      }
+    }));
+    console.info('SES accepted the staff notification.');
+  } catch (error) {
+    console.error('Inquiry saved, but SES could not notify staff:', error.name);
   }
 }
   req.session.inquirySent = true;
