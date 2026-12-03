@@ -8,7 +8,7 @@
       <h1>Welcome, <%= user.name %>.</h1>
       <p>Your supporter profile is ready. You can explore SR&amp;C’s work or update your giving plans when donation tools become available.</p>
       <div class="srca-account-actions"><a class="srca-primary-button" href="/our-work">Explore our work</a><a class="srca-outline-button" href="/logout">Sign out</a></div>
-      <p class="srca-account-note">This prototype stores accounts in memory. Your account will be cleared when the demo server restarts. Donations and payment details are not collected here.</p>
+      <p class="srca-account-note">Donations and payment details are not collected here.</p>
     </section>
   <% } else if (user) { %>
     <section class="srca-account-welcome">
@@ -62,7 +62,7 @@
           </div>
         </form>
       </section>
-      <p class="srca-account-note">Demo accounts are stored in memory and reset when the server restarts. This prototype does not collect donations or payment details.</p>
+      <p class="srca-account-note">This site does not collect donations or payment details.</p>
     </div>
     <details class="srca-staff-access" <%= staffError ? 'open' : '' %>>
       <summary><span><strong>SR&amp;C staff sign in</strong><small>Employee access · verification required</small></span><span class="srca-staff-toggle" aria-hidden="true">+</span></summary>
