@@ -853,6 +853,17 @@ h1 em, h2 em, h3 em { font-family: Georgia, 'Times New Roman', serif !important;
 .srca-entry-editor form { margin-top: 14px; }
 .srca-entry-source-note { margin: -4px 0 14px; color: #536b70; font-size: 11px; }
 .srca-entry-source-note.warning { padding: 10px 12px; border-left: 3px solid #e4a800; border-radius: 5px; background: #fff8e2; }
+.srca-question-text { margin: 0 0 14px; color: var(--ink); white-space: pre-wrap; line-height: 1.6; }
+.srca-question-answer { padding: 14px; border-left: 3px solid #078d8c; border-radius: 5px; background: #eff8f6; }
+.srca-question-answer p { margin: 7px 0; white-space: pre-wrap; line-height: 1.6; }
+.srca-question-answer small { color: #536b70; }
+.srca-question-reply { display: grid; gap: 10px; margin-top: 15px; }
+.srca-question-reply textarea { width: 100%; min-height: 96px; padding: 11px 12px; border: 1px solid #cbd8d4; border-radius: 5px; font: inherit; resize: vertical; }
+.srca-question-reply textarea:focus { outline: 2px solid #078d8c; outline-offset: 1px; }
+.srca-entry-photos { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 4px; }
+.srca-entry-photos a { display: block; width: min(100%, 190px); overflow: hidden; border: 1px solid #d4dfda; border-radius: 6px; }
+.srca-entry-photos img { display: block; width: 100%; height: 135px; object-fit: cover; }
+.srca-photo-unavailable { padding: 10px; color: #536b70; font-size: 12px; }
 .srca-edit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-bottom: 12px; }
 .srca-edit-grid > div { min-width: 0; }
 .srca-edit-grid label { display: block; margin-bottom: 5px; color: #294d5a; font-size: 11px; font-weight: 700; }

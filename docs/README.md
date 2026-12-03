@@ -16,7 +16,7 @@
 ## What works in this pilot
 
 - Installable PWA app shell, cached for offline reopening after first online launch.
-- Offline field entries, notes, checklist progress, questions, and answers.
+- Offline field entries, notes, checklist progress, and questions; questions synchronize to the website admin when online.
 - Staff can add, rename, or remove up to 12 daily agenda tasks. Checklist edits and completion progress save on that phone, including offline.
 - Live camera capture and photo selection on phones and computers with a camera and a compatible browser, with local photo previews and remove controls.
 - Photos are resized before saving to reduce phone storage use.
@@ -25,6 +25,6 @@
 
 ## Not connected yet
 
-There is no SR&C server/API in this pilot. The ONLINE badge shows internet availability, not server connectivity. Field updates, questions, and photos stay on the current phone; the admin demo can read them only on that same phone. Automatic uploads, shared admin access, and answers across different phones require a server endpoint. Do not use this demo for real beneficiary information.
+Field entries and questions synchronize to the SR&C server when the phone is online. Questions are shared in the website admin inbox; staff answers return to the field app on its next sync. Photos upload to private S3 when configured and are available to admins as temporary previews. The pilot sign-in is still browser-only and should not be treated as production staff authentication.
 
 The PINs are demonstration credentials in front-end code and are not secure.

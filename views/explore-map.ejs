@@ -68,6 +68,7 @@
     .section-top h2 { margin:0; font-size:34px; }
     .section-top p { max-width:390px; margin:0; color:var(--muted); font-size:11px; line-height:1.6; }
     .feature-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+    .feature-empty { grid-column:1/-1; padding:16px; color:var(--muted); background:#fff; font-size:12px; }
     .feature { background:#fff; }
     .feature img { display:block; width:100%; height:152px; object-fit:cover; }
     .feature-content { padding:13px 14px 15px; }
@@ -91,6 +92,7 @@
     .listing-tag { display:block; margin-bottom:4px; color:var(--leaf); font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
     .listing h3 { margin:0 0 4px; color:var(--forest); font:700 19px/1 var(--head); text-transform:uppercase; }
     .listing p { margin:0; color:var(--muted); font-size:10px; line-height:1.45; }
+    .listing-photo { display:block; width:100%; max-height:130px; margin-top:9px; object-fit:cover; }
     .map-wrap { position:relative; min-height:490px; overflow:hidden; border:1px solid rgba(40,77,55,.16); background:#e7e8df; }
     #map { width:100%; height:490px; }
     .map-fallback { display:none; position:absolute; inset:0; background:linear-gradient(135deg,#e8ece4,#d9e6e3); }
@@ -213,43 +215,38 @@
 
   <main id="main">
     <section class="page-intro">
-      <div class="wrap"><p class="eyebrow">Explore the Solomon Islands</p><h1>Local businesses<br><em>&amp; projects</em></h1><p class="intro-copy">Discover community businesses, learning opportunities, and projects connected with Solomon Rise and Care. Browse the map or suggest a listing for review.</p></div>
+      <div class="wrap"><p class="eyebrow">Explore the Solomon Islands</p><h1>Local businesses<br><em>&amp; projects</em></h1><p class="intro-copy">Browse community projects and businesses with updates approved by Solomon Rise and Care staff.</p></div>
     </section>
 
     <section class="featured" aria-labelledby="featured-title">
       <div class="wrap">
-        <div class="section-top"><h2 id="featured-title">Featured businesses &amp; projects</h2><p>These examples use the photos provided for the draft. Confirm the details and public photo permissions before publishing listings.</p></div>
-        <div class="feature-grid">
-          <article class="feature"><img src="/assets/business-classes.jpg" alt="Community members attending a small business class"><div class="feature-content"><span class="feature-type">Business learning</span><h3>Small business classes</h3><p>Community learning and local enterprise.</p></div></article>
-          <article class="feature"><img src="/assets/project-team.jpg" alt="A local team working on a construction project"><div class="feature-content"><span class="feature-type">Community project</span><h3>Building together</h3><p>Project work that supports safer homes.</p></div></article>
-          <article class="feature"><img src="/assets/office-team.jpg" alt="Community members gathered for a meeting"><div class="feature-content"><span class="feature-type">Community</span><h3>Learning together</h3><p>People sharing knowledge and support.</p></div></article>
-          <article class="feature"><img src="/assets/shoreline.jpg" alt="Homes and a wooden pier beside the water"><div class="feature-content"><span class="feature-type">Local places</span><h3>Island communities</h3><p>Explore places where community life happens.</p></div></article>
-        </div>
+        <div class="section-top"><h2 id="featured-title">Featured approved listings</h2><p>Photos and details appear here only from field updates staff have approved for sharing.</p></div>
+        <div class="feature-grid" id="featured-listings"><p class="feature-empty">Approved listings will appear here when available.</p></div>
       </div>
     </section>
 
     <section class="map-section" id="where" aria-labelledby="map-title">
       <div class="wrap">
-        <div class="map-heading"><div><p class="eyebrow">Find a listing</p><h2 id="map-title">Where are they?</h2></div><p>Choose a marker to view a listing. Search by name or filter by business and project type.</p></div>
+        <div class="map-heading"><div><p class="eyebrow">Find a listing</p><h2 id="map-title">Where are they?</h2></div><p>Choose a marker to view an approved listing. Search by name or focus, or filter by business and project type.</p></div>
         <div class="explore-grid">
           <aside class="listing-panel" aria-label="Search and listing results">
             <label class="eyebrow" for="listing-search">Search listings</label>
-            <input class="search" id="listing-search" type="search" placeholder="Business, project, or area">
+            <input class="search" id="listing-search" type="search" placeholder="Business, project, or focus">
             <div class="filters" role="group" aria-label="Filter listings">
               <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
               <button class="filter" type="button" data-filter="business" aria-pressed="false">Businesses</button>
               <button class="filter" type="button" data-filter="project" aria-pressed="false">Projects</button>
             </div>
             <div class="listings" id="listing-results" aria-live="polite"></div>
-            <div class="listing-cta"><div><strong>Know a local listing?</strong><span>Suggest a business or project for the team to review.</span></div><a class="button" href="#suggest">Suggest a listing</a></div>
+            <div class="listing-cta"><div><strong>Know a local listing?</strong><span>Contact SR&amp;C and the team can review it for a future update.</span></div><a class="button" href="/contact?topic=partnerships&amp;from=/explore-map">Contact SR&amp;C</a></div>
           </aside>
           <div class="map-wrap">
-            <div class="map-demo-note" id="map-note">Sample pins are for layout only. Real locations must come from approved listing records.</div>
+            <div class="map-demo-note" id="map-note">Locations shown here come from staff-approved field updates.</div>
             <div id="map" role="application" aria-label="Interactive map of the Solomon Islands"></div>
-            <div class="map-fallback" id="map-fallback" aria-label="Illustrative map preview with sample pins">
+            <div class="map-fallback" id="map-fallback" aria-label="Map unavailable; approved locations remain available in the list">
               <svg viewBox="0 0 900 520" role="img" aria-labelledby="fallback-title fallback-description">
-                <title id="fallback-title">Illustrative Solomon Islands map preview</title>
-                <desc id="fallback-description">A simplified chain of islands with three clearly marked sample positions.</desc>
+                <title id="fallback-title">Solomon Islands map</title>
+                <desc id="fallback-description">The interactive map is unavailable. Approved records remain available in the adjacent list.</desc>
                 <rect width="900" height="520" fill="#dce9e4"/>
                 <path d="M0 110c135 30 188-15 302 11s149 74 270 52 206-65 328-13" fill="none" stroke="#c4d9d1" stroke-width="2"/>
                 <path d="M-20 420c130-52 205-25 305-11s174-41 292-13 205 27 360-10" fill="none" stroke="#c4d9d1" stroke-width="2"/>
@@ -261,39 +258,17 @@
                   <path d="M655 205c20-17 44-18 61-6s27 10 45 4 38 5 39 21-18 23-39 19-31 7-54 4-75-20-52-42Z"/>
                   <path d="M751 324c17-12 33-11 45-2s26 9 38 4 27 6 23 17-21 15-39 10-26 5-42 0-43-17-25-29Z"/>
                 </g>
-                <g fill="#084973" stroke="#fff" stroke-width="4">
-                  <circle cx="370" cy="213" r="12"/><circle cx="554" cy="290" r="12"/><circle cx="725" cy="220" r="12"/>
-                </g>
-                <g font-family="Arial,sans-serif" font-size="12" fill="#084973" font-weight="700">
-                  <text x="386" y="208">SAMPLE 1</text><text x="570" y="286">SAMPLE 2</text><text x="741" y="216">SAMPLE 3</text>
-                </g>
-                <text x="450" y="486" text-anchor="middle" fill="#547066" font-family="Arial,sans-serif" font-size="13">Illustrative layout only · sample pins are not confirmed locations</text>
+                <text x="450" y="486" text-anchor="middle" fill="#547066" font-family="Arial,sans-serif" font-size="13">Approved records appear in the list when available</text>
               </svg>
             </div>
-            <div class="map-error" id="map-error">The live map could not load. The sample map preview is shown instead.</div>
+            <div class="map-error" id="map-error" role="status" aria-live="polite"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="form-section" id="suggest" aria-labelledby="form-title">
-      <div class="wrap form-grid">
-        <div class="form-copy"><p class="eyebrow">Open listings</p><h2 id="form-title">Suggest a business or project.</h2><p>Know a local business or community project that should be included? Send a suggestion for the SRCA team to review.</p></div>
-        <form class="form-card" id="listing-form">
-          <h3>Suggest a listing</h3><p class="form-help">This page is a visual draft. The form does not save or send information yet.</p>
-          <div class="form-fields">
-            <div class="field"><label for="entry-type">Listing type</label><select id="entry-type" required><option value="">Choose one</option><option>Business</option><option>Project</option></select></div>
-            <div class="field"><label for="entry-name">Business or project name</label><input id="entry-name" name="name" required maxlength="100" placeholder="Name"></div>
-            <div class="field"><label for="entry-province">Province or area</label><input id="entry-province" name="area" required maxlength="100" placeholder="Where is it?"></div>
-            <div class="field"><label for="entry-contact">Contact email</label><input id="entry-contact" name="email" type="email" placeholder="Optional"></div>
-            <div class="field full"><label for="entry-description">Short description</label><textarea id="entry-description" name="description" maxlength="500" placeholder="What should people know?"></textarea></div>
-          </div>
-          <label class="consent"><input type="checkbox" required><span>I have permission to share this information and any photos with Solomon Rise and Care.</span></label>
-          <button class="button" type="submit">Submit for review</button>
-          <p class="form-status" id="form-status" aria-live="polite"></p>
-          <p class="review-note">Suggested listings should be reviewed by SRCA staff before they appear publicly. Do not include private information about people receiving assistance.</p>
-        </form>
-      </div>
+    <section class="form-section" id="suggest" aria-label="Contact about map listings">
+      <div class="wrap"><div class="listing-cta"><div><strong>Have a project or business to share?</strong><span>Send SR&amp;C a message. Staff will review information before it appears on the map.</span></div><a class="button" href="/contact?topic=partnerships&amp;from=/explore-map">Send an inquiry</a></div></div>
     </section>
   </main>
 
@@ -301,38 +276,87 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script>
-    const sampleListings = [
-      { id: 1, title: 'Small business classes', type: 'business', area: 'Sample area', detail: 'Sample business listing for layout only.', lat: -9.42, lng: 159.96 },
-      { id: 2, title: 'Community project', type: 'project', area: 'Sample area', detail: 'Sample project listing for layout only.', lat: -8.65, lng: 160.3 },
-      { id: 3, title: 'Community project', type: 'project', area: 'Sample area', detail: 'Sample project listing for layout only.', lat: -8.15, lng: 156.85 }
-    ];
+    let listings = [];
     let activeFilter = 'all';
     let map = null;
     const markerById = new Map();
     const listHost = document.querySelector('#listing-results');
 
+    function textElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      element.textContent = text;
+      return element;
+    }
+    function makePhoto(url, title) {
+      const photo = document.createElement('img');
+      photo.className = 'listing-photo';
+      photo.src = url;
+      photo.alt = `Approved photo for ${title}`;
+      photo.loading = 'lazy';
+      photo.decoding = 'async';
+      return photo;
+    }
+    function popupContent(item) {
+      const content = document.createElement('div');
+      content.append(textElement('strong', '', item.title));
+      content.append(textElement('p', '', `${item.type === 'business' ? 'Business' : 'Project'} · ${item.pillar} · ${item.date}`));
+      content.append(textElement('p', '', item.detail));
+      (item.photos || []).forEach(url => content.append(makePhoto(url, item.title)));
+      return content;
+    }
+    function showFeaturedListings() {
+      const host = document.querySelector('#featured-listings');
+      const withPhotos = listings.filter(item => item.photos && item.photos.length).slice(0, 4);
+      host.replaceChildren();
+      if (!withPhotos.length) {
+        host.append(textElement('p', 'feature-empty', 'No approved listings with shareable photos are available yet.'));
+        return;
+      }
+      withPhotos.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'feature';
+        const photo = makePhoto(item.photos[0], item.title);
+        card.append(photo);
+        const copy = document.createElement('div');
+        copy.className = 'feature-content';
+        copy.append(textElement('span', 'feature-type', `${item.type === 'business' ? 'Business' : 'Project'} · ${item.pillar}`));
+        copy.append(textElement('h3', '', item.title));
+        copy.append(textElement('p', '', item.detail));
+        card.append(copy);
+        host.append(card);
+      });
+    }
     function filteredListings() {
       const query = document.querySelector('#listing-search').value.trim().toLowerCase();
-      return sampleListings.filter(item => {
+      return listings.filter(item => {
         const matchesType = activeFilter === 'all' || item.type === activeFilter;
-        const matchesText = `${item.title} ${item.area} ${item.type}`.toLowerCase().includes(query);
+        const matchesText = `${item.title} ${item.pillar} ${item.type} ${item.detail}`.toLowerCase().includes(query);
         return matchesType && matchesText;
       });
     }
     function showListings() {
       const rows = filteredListings();
-      listHost.innerHTML = rows.length ? rows.map(item => `
-        <article class="listing" tabindex="0" data-id="${item.id}">
-          <span class="listing-tag">${item.type === 'business' ? 'Business' : 'Project'} · sample</span>
-          <h3>${item.title}</h3><p>${item.area} · Demo location only</p>
-        </article>`).join('') : '<p class="form-help">No sample listings match that search.</p>';
-      document.querySelectorAll('.listing').forEach(row => {
-        const openMarker = () => markerById.get(Number(row.dataset.id))?.openPopup();
+      listHost.replaceChildren();
+      if (!rows.length) {
+        listHost.append(textElement('p', 'form-help', listings.length ? 'No approved records match that search.' : 'No approved, mapped field records are available yet.'));
+      }
+      rows.forEach(item => {
+        const row = document.createElement('article');
+        row.className = 'listing';
+        row.tabIndex = 0;
+        row.dataset.id = item.id;
+        row.append(textElement('span', 'listing-tag', `${item.type === 'business' ? 'Business' : 'Project'} · ${item.pillar} · ${item.date}`));
+        row.append(textElement('h3', '', item.title));
+        row.append(textElement('p', '', item.detail));
+        (item.photos || []).forEach(url => row.append(makePhoto(url, item.title)));
+        const openMarker = () => markerById.get(item.id)?.openPopup();
         row.addEventListener('click', openMarker);
         row.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMarker(); } });
+        listHost.append(row);
       });
       if (map) {
-        const visible = new Set(rows.map(item => item.id));
+        const visible = new Set(rows.map(item => String(item.id)));
         markerById.forEach((marker, id) => {
           if (visible.has(id) && !map.hasLayer(marker)) marker.addTo(map);
           if (!visible.has(id) && map.hasLayer(marker)) map.removeLayer(marker);
@@ -349,7 +373,7 @@
     if (window.location.protocol === 'file:' || !window.L) {
       document.querySelector('#map-fallback').style.display = 'block';
       document.querySelector('#map-error').style.display = 'block';
-      document.querySelector('#map-error').textContent = window.L ? 'Local preview: sample map only. Approved locations will appear on the live map.' : 'The live map library did not load. The sample map preview is shown instead.';
+      document.querySelector('#map-error').textContent = 'Interactive map is unavailable. Use the approved record list.';
       document.querySelector('#map').style.display = 'none';
     } else {
       map = L.map('map', { scrollWheelZoom: false }).setView([-9.1, 159.2], 6);
@@ -357,18 +381,34 @@
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
       }).addTo(map);
-      sampleListings.forEach(item => {
-        const marker = L.marker([item.lat, item.lng]).bindPopup(`<strong>Sample pin</strong><br>${item.type === 'business' ? 'Business' : 'Project'} listing preview<br><small>Approximate demo location only</small>`);
-        markerById.set(item.id, marker);
-        marker.addTo(map);
-      });
     }
-    showListings();
-
-    document.querySelector('#listing-form').addEventListener('submit', event => {
-      event.preventDefault();
-      document.querySelector('#form-status').textContent = 'Preview only: this form is not connected to a database yet.';
-    });
+    fetch('/api/public/impact-map', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+      .then(response => {
+        if (!response.ok) throw new Error('Map records unavailable');
+        return response.json();
+      })
+      .then(payload => {
+        listings = Array.isArray(payload.listings) ? payload.listings : [];
+        showFeaturedListings();
+        listings.forEach(item => {
+          if (!map) return;
+          const marker = L.marker([item.lat, item.lng]).bindPopup(popupContent(item));
+          markerById.set(String(item.id), marker);
+          marker.addTo(map);
+        });
+        if (map && listings.length) {
+          const bounds = L.latLngBounds(listings.map(item => [item.lat, item.lng]));
+          map.fitBounds(bounds.pad(0.2), { maxZoom: 8 });
+        }
+        showListings();
+      })
+      .catch(() => {
+        showFeaturedListings();
+        showListings();
+        document.querySelector('#map-error').style.display = 'block';
+        document.querySelector('#map-error').textContent = 'Approved map records are temporarily unavailable. No sample records are shown.';
+        listHost.replaceChildren(textElement('p', 'form-help', 'Approved records could not be loaded. Please try again later.'));
+      });
 
     const menu = document.querySelector('.menu');
     const links = document.querySelector('#site-links');

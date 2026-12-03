@@ -1,4 +1,4 @@
-const CACHE_NAME = 'srca-field-app-v16';
+const CACHE_NAME = 'srca-field-app-v17';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './src-logo.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
@@ -10,7 +10,7 @@ self.addEventListener('activate', event => {
 });
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
-  // Never cache API calls; always ask the server
+  //Don't cache API calls, always go to the server
   if (new URL(event.request.url).pathname.startsWith('/api/')) return;
   event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
     if (response.ok && new URL(event.request.url).origin === self.location.origin) {
