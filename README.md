@@ -57,15 +57,16 @@ Go to `/signin` to sign in. Successful staff sign-in opens `/admin`. These accou
 
 This version stores inquiries, field entries, businesses, and newly registered donor accounts in server memory. Changes are available while the server is running and are lost when it restarts. The staff accounts and sample records are also defined in the application code.
 
-PostgreSQL and Knex are listed as project dependencies, but the current routes still use in-memory records; the app is not yet saving these records to PostgreSQL. The admin workflow demonstrates reviewing field entries and inquiries, but it does not provide CRUD management for projects.
+The app connects to PostgreSQL through Knex (`db.js`). `/health/db` checks the connection, and the field app sync endpoint (`POST /api/field-entries`, in `fieldEntries.js`) saves field entries to the `field_entry` table as pending review. The other routes still use in-memory records. The admin workflow demonstrates reviewing field entries and inquiries, but it does not provide CRUD management for projects.
 
-This version also does not include online payment processing, a university application and scoring workflow, or offline field-entry syncing. Treat sample dashboard totals and map/project information as demonstration data.
+This version also does not include online payment processing, a university application and scoring workflow, or photo upload to storage (field app photos are not saved yet). Treat sample dashboard totals and map/project information as demonstration data.
 
 ## Technology
 
 - Node.js and Express for the server and routes.
 - EJS for server-rendered pages.
-- PostgreSQL and Knex packages for planned database integration.
+- PostgreSQL (AWS RDS) through Knex.
+- Offline field app (PWA) in `public/field/`. Bump `CACHE_NAME` in `public/field/sw.js` whenever the field app changes so phones get the new version.
 - AWS SDK for Simple Email Service (SES) for a limited test acknowledgment workflow.
 
 ## Optional settings
@@ -79,6 +80,10 @@ This version also does not include online payment processing, a university appli
 | `SRCA_CONTACT_EMAIL` | Public contact email address. |
 | `SES_REGION` | AWS SES region. Defaults to `ap-southeast-2`. |
 | `SES_TEST_EMAIL` | Test address for the optional SES acknowledgment. The current code only sends when the inquiry email matches this address. |
+| `DB_SECRET` | On AWS: the Secrets Manager JSON (`srca/db-credentials`) with `username`, `password`, `host`, `port`, `dbname`. |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Local database, used when `DB_SECRET` isn't set. Defaults: `localhost`, `5432`, `postgres`, none, `srca`. |
+| `DB_SSL` | `true` or `false` to override the SSL guess (SSL is on for any non-local host). |
+| `FIELD_STAFF_ID` | Staff ID credited for field app entries until field staff sign in. Defaults to `3`. |
 | `INQUIRY_EMAIL_PREVIEW` | Set to `1` in non-production to print an acknowledgment preview in the server output. |
 
 The app does not load a `.env` file automatically. Set environment variables in your terminal or hosting environment. SES also requires valid AWS credentials and email verification in AWS. Never add AWS credentials or other secrets to source control.
