@@ -3,6 +3,7 @@ const router = express.Router();
 const crypto = require('crypto');
 const inquiryOptions = require('./inquiry-options');
 const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
+const db = require('../db');
 
 const ses = new SESClient({ region: process.env.SES_REGION || 'ap-southeast-2' });
 
@@ -70,12 +71,12 @@ function businessDaysBetween(startValue, end = new Date()) {
   }
   return count;
 }
-function metrics() {
-  const approved = entries.filter(entry => entry.status === 'approved');
+function metrics(fieldEntries = entries) {
+  const approved = fieldEntries.filter(entry => entry.status === 'approved');
   return {
-    peopleServed: approved.filter(e => e.type === 'People served').reduce((sum, e) => sum + Number(e.metricValue || 0), 0),
+    peopleServed: approved.reduce((sum, e) => sum + Number(e.peopleServed ?? (e.type === 'People served' ? e.metricValue : 0) ?? 0), 0),
     activeBusinesses: businesses.filter(b => b.status === 'active').length,
-    pendingEntries: entries.filter(e => e.status === 'pending').length,
+    pendingEntries: fieldEntries.filter(e => e.status === 'pending').length,
     overdueInquiries: inquiries.filter(i => !i.lastResponseAt && businessDaysBetween(i.createdAt) > 5).length,
     approvedEntries: approved
   };
@@ -287,51 +288,231 @@ if (fromEmail && staffEmail) {
   return res.redirect(303, '/contact#inquiry');
 });
 
-router.get('/admin', requireStaff, (req, res) => {
-  // Remember the last viewed public pillar in a small preference cookie for the next visit.
+const adminStatuses = ['New', 'Contacted', 'In conversation', 'Partner/Donor', 'Closed'];
+const entryStatuses = ['pending', 'approved', 'rejected', 'all'];
+
+async function loadDatabaseFieldEntries() {
+  const rows = await db('field_entry as entry')
+    .join('project as project', 'project.project_id', 'entry.project_id')
+    .leftJoin('pillar as pillar', 'pillar.pillar_id', 'project.pillar_id')
+    .leftJoin('staff_user as staff', 'staff.staff_id', 'entry.recorded_by')
+    .select(
+      'entry.entry_id', 'entry.client_entry_id', 'entry.project_id', 'entry.entry_type',
+      'entry.recorded_by', 'entry.entry_date', 'entry.people_served', 'entry.employees', 'entry.hours',
+      'entry.monthly_revenue', 'entry.note', 'entry.review_status',
+      'project.project_name', 'project.latitude', 'project.longitude',
+      'pillar.pillar_name', 'staff.name as staff_name'
+    )
+    .orderBy('entry.entry_date', 'desc')
+    .orderBy('entry.entry_id', 'desc');
+
+  let consentEntryIds = new Set();
+  if (rows.length) {
+    try {
+      const consents = await db('person_consent').distinct('entry_id').whereIn('entry_id', rows.map(row => row.entry_id));
+      consentEntryIds = new Set(consents.map(row => String(row.entry_id)));
+    } catch (error) {
+      console.warn('Field-entry consent details are unavailable:', error.code || error.name);
+    }
+  }
+
+  return rows.map(row => {
+    const metrics = [];
+    if (row.people_served !== null) metrics.push(`${row.people_served} people served`);
+    if (row.employees !== null) metrics.push(`${row.employees} employees`);
+    if (row.hours !== null) metrics.push(`${row.hours} hours`);
+    if (row.monthly_revenue !== null) metrics.push(`SBD ${row.monthly_revenue} monthly revenue`);
+    const date = row.entry_date instanceof Date ? row.entry_date.toISOString().slice(0, 10) : String(row.entry_date).slice(0, 10);
+    return {
+      id: `db-${row.entry_id}`, databaseEntry: true, databaseId: row.entry_id,
+      clientEntryId: row.client_entry_id, projectId: row.project_id,
+      project: row.project_name, pillar: row.pillar_name || 'Unassigned',
+      type: row.entry_type, date, gps: row.latitude == null || row.longitude == null ? 'Not recorded' : `${row.latitude}, ${row.longitude}`,
+      resultSummary: metrics.join(' · ') || 'No numeric result recorded',
+      peopleServed: row.people_served, employees: row.employees, hours: row.hours,
+      monthlyRevenue: row.monthly_revenue, note: row.note || '',
+      metricLabel: 'Reported result', metricValue: metrics.length ? '' : '—',
+      consent: consentEntryIds.has(String(row.entry_id)),
+      submittedBy: row.staff_name || `Staff ${row.recorded_by}`, status: row.review_status
+    };
+  });
+}
+
+function redirectAdmin(req, res, notice, anchor, options = {}) {
+  const query = new URLSearchParams();
+  query.set('notice', notice);
+  const returnStatus = String(req.body?.returnStatus || '');
+  const returnPillar = String(req.body?.returnPillar || '');
+  const returnEntryStatus = String(req.body?.returnEntryStatus || 'pending');
+  if (!options.clearInquiryStatus && adminStatuses.includes(returnStatus) && returnStatus) query.set('status', returnStatus);
+  if (pillars.includes(returnPillar)) query.set('pillar', returnPillar);
+  const nextEntryStatus = options.entryStatus || returnEntryStatus;
+  if (entryStatuses.includes(nextEntryStatus) && nextEntryStatus !== 'pending') query.set('entryStatus', nextEntryStatus);
+  if (options.draftId) query.set('draft', options.draftId);
+  const scrollY = String(req.body?.returnScrollY || '');
+  const hasScrollPosition = /^\d{1,7}$/.test(scrollY);
+  if (hasScrollPosition) query.set('scrollY', scrollY);
+  const fragment = hasScrollPosition ? '' : `#${encodeURIComponent(anchor)}`;
+  res.redirect(303, `/admin?${query.toString()}${fragment}`);
+}
+
+router.get('/admin', requireStaff, async (req, res) => {
   const selectedPillar = req.query.pillar || req.cookies.srca_last_pillar || '';
-  const status = req.query.status || '';
+  const status = adminStatuses.includes(req.query.status) ? req.query.status : '';
+  const entryStatus = entryStatuses.includes(req.query.entryStatus) ? req.query.entryStatus : 'pending';
+  let allEntries = entries.map(entry => ({ ...entry, databaseEntry: false, resultSummary: `${entry.metricValue} ${entry.metricLabel}` }));
+  let fieldProjects = [];
+  let entryDataSource = 'sample';
+  let entryDataNotice = '';
+  try {
+    const [databaseEntries, databaseProjects] = await Promise.all([
+      loadDatabaseFieldEntries(),
+      db('project as project').leftJoin('pillar as pillar', 'pillar.pillar_id', 'project.pillar_id')
+        .select('project.project_id', 'project.project_name', 'pillar.pillar_name').orderBy('project.project_name')
+    ]);
+    allEntries = databaseEntries;
+    fieldProjects = databaseProjects;
+    entryDataSource = 'database';
+  } catch (error) {
+    console.error('Could not load field entries for the staff dashboard:', error.code || error.name);
+    entryDataNotice = 'The field-entry database could not be reached, so sample entries are shown.';
+  }
   const visibleInquiries = inquiries.filter(i => (!status || i.status === status) && (!selectedPillar || (i.pillars || [i.pillar]).includes(selectedPillar)));
+  const visibleEntries = entryStatus === 'all' ? allEntries : allEntries.filter(entry => entry.status === entryStatus);
   res.render('admin', {
-    title: 'Staff Dashboard', data: metrics(), entries, inquiries: visibleInquiries, allInquiries: inquiries,
-    statuses: ['New', 'Contacted', 'In conversation', 'Partner/Donor', 'Closed'], pillars: [...pillars, 'Unassigned'],
-    status, selectedPillar, businessDaysBetween, draftFor: req.query.draft || null, notice: req.query.notice || null
+    title: 'Staff Dashboard', data: metrics(allEntries), entries: visibleEntries, allEntries,
+    fieldProjects, entryDataSource, entryDataNotice,
+    inquiries: visibleInquiries, allInquiries: inquiries,
+    statuses: adminStatuses, pillars: [...pillars, 'Unassigned'], entryStatuses,
+    status, selectedPillar, entryStatus, businessDaysBetween, draftFor: req.query.draft || null,
+    notice: req.query.notice || null, emailReplyConfigured: Boolean(process.env.SES_FROM_EMAIL)
   });
 });
-router.post('/admin/entries/:id/:action', requireEditor, (req, res) => {
+router.post('/admin/entries/:id/:action', requireEditor, async (req, res, next) => {
+  // This general route is registered first, so let the more specific edit route below handle it.
+  if (req.params.action === 'edit') return next();
   if (!['approve', 'reject'].includes(req.params.action)) return res.status(404).send('Action not found');
+  if (req.params.id.startsWith('db-')) {
+    const databaseId = Number(req.params.id.slice(3));
+    if (!Number.isInteger(databaseId) || databaseId < 1) return res.status(400).send('Invalid field entry ID');
+    const entry = await db('field_entry').where({ entry_id: databaseId }).first();
+    if (!entry) return res.status(404).send('Field entry not found');
+    if (req.params.action === 'approve' && entry.entry_type === 'story') {
+      const consent = await db('person_consent').where({ entry_id: databaseId }).first().catch(() => null);
+      if (!consent) return redirectAdmin(req, res, 'This story has no recorded consent. Add consent details before approving it.', `entry-${req.params.id}`, { entryStatus: 'pending' });
+    }
+    const nextStatus = req.params.action === 'approve' ? 'approved' : 'rejected';
+    await db('field_entry').where({ entry_id: databaseId }).update({ review_status: nextStatus });
+    return redirectAdmin(req, res, `Entry ${nextStatus}. The pending review list is still open.`, 'entries-title', { entryStatus: 'pending' });
+  }
   const entry = entries.find(item => item.id === req.params.id);
   if (!entry) return res.status(404).send('Field entry not found');
-  // TODO: Replace with Knex PostgreSQL query
+  if (req.params.action === 'approve' && !entry.consent) {
+    return redirectAdmin(req, res, 'Consent is not verified. Review the consent details before approving this entry.', `entry-${entry.id}`, { entryStatus: 'pending' });
+  }
   entry.status = req.params.action === 'approve' ? 'approved' : 'rejected';
-  res.redirect('/admin?notice=Entry%20' + entry.status);
+  return redirectAdmin(req, res, `Entry ${entry.status}. The pending review list is still open.`, 'entries-title', { entryStatus: 'pending' });
+});
+router.post('/admin/entries/:id/edit', requireEditor, async (req, res) => {
+  if (req.params.id.startsWith('db-')) {
+    const databaseId = Number(req.params.id.slice(3));
+    const projectId = Number(req.body.projectId);
+    const type = String(req.body.type || '').trim();
+    const date = String(req.body.date || '').trim();
+    const note = String(req.body.note || '').trim();
+    const metricFields = ['peopleServed', 'employees', 'hours', 'monthlyRevenue'];
+    const numericValues = Object.fromEntries(metricFields.map(field => {
+      const value = String(req.body[field] ?? '').trim();
+      return [field, value === '' ? null : Number(value)];
+    }));
+    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(`${date}T00:00:00Z`));
+    if (!Number.isInteger(databaseId) || databaseId < 1 || !Number.isInteger(projectId) || projectId < 1 ||
+        !['visit', 'people served', 'business metrics', 'story'].includes(type) || !validDate || note.length > 1000 ||
+        Object.values(numericValues).some(value => value !== null && (!Number.isFinite(value) || value < 0))) {
+      return redirectAdmin(req, res, 'Check the entry fields; no changes were saved.', `entry-${req.params.id}`);
+    }
+    const [entry, project] = await Promise.all([
+      db('field_entry').where({ entry_id: databaseId }).first(),
+      db('project').where({ project_id: projectId }).first()
+    ]);
+    if (!entry || !project) return res.status(404).send('Field entry or project not found');
+    await db('field_entry').where({ entry_id: databaseId }).update({
+      project_id: projectId, entry_type: type, entry_date: date,
+      people_served: numericValues.peopleServed, employees: numericValues.employees,
+      hours: numericValues.hours, monthly_revenue: numericValues.monthlyRevenue,
+      note: note || null, review_status: 'pending'
+    });
+    const notice = entry.review_status === 'pending'
+      ? 'Field entry changes saved.'
+      : 'Changes saved. The reviewed entry returned to the pending queue.';
+    return redirectAdmin(req, res, notice, `entry-${req.params.id}`, { entryStatus: 'pending' });
+  }
+  const entry = entries.find(item => item.id === req.params.id);
+  if (!entry) return res.status(404).send('Field entry not found');
+  const project = String(req.body.project || '').trim();
+  const pillar = String(req.body.pillar || '').trim();
+  const type = String(req.body.type || '').trim();
+  const date = String(req.body.date || '').trim();
+  const gps = String(req.body.gps || '').trim();
+  const metricLabel = String(req.body.metricLabel || '').trim();
+  const metricValue = Number(req.body.metricValue);
+  const submittedBy = String(req.body.submittedBy || '').trim();
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(`${date}T00:00:00Z`));
+  if (!project || project.length > 160 || !pillars.includes(pillar) || !type || type.length > 80 ||
+      !validDate || gps.length > 100 || !metricLabel || metricLabel.length > 80 ||
+      !Number.isFinite(metricValue) || metricValue < 0 || !submittedBy || submittedBy.length > 100) {
+    return redirectAdmin(req, res, 'Check the entry fields; no changes were saved.', `entry-${entry.id}`);
+  }
+  const wasReviewed = entry.status !== 'pending';
+  Object.assign(entry, { project, pillar, type, date, gps, metricLabel, metricValue, submittedBy });
+  if (wasReviewed) entry.status = 'pending';
+  const notice = wasReviewed
+    ? 'Changes saved. The entry returned to review because an approved or rejected entry was edited.'
+    : 'Field entry updated.';
+  return redirectAdmin(req, res, notice, `entry-${entry.id}`, { entryStatus: wasReviewed ? 'pending' : undefined });
 });
 router.post('/admin/inquiries/:id/status', requireEditor, (req, res) => {
   const inquiry = inquiries.find(item => item.id === req.params.id);
   if (!inquiry) return res.status(404).send('Inquiry not found');
   const status = String(req.body.status || '');
-  if (!['New', 'Contacted', 'In conversation', 'Partner/Donor', 'Closed'].includes(status)) return res.status(400).send('Invalid status');
-  // TODO: Replace with Knex PostgreSQL query
+  if (!adminStatuses.includes(status)) return res.status(400).send('Invalid status');
   inquiry.status = status;
-  res.redirect('/admin?notice=Inquiry%20updated');
+  return redirectAdmin(req, res, 'Inquiry status updated.', `inquiry-${inquiry.id}`, { clearInquiryStatus: true });
 });
 router.post('/admin/inquiries/:id/draft-reply', requireEditor, (req, res) => {
   const inquiry = inquiries.find(item => item.id === req.params.id);
   if (!inquiry) return res.status(404).send('Inquiry not found');
-  // This deterministic local draft demonstrates the review step without sending data to an AI service.
-  // Staff must edit and explicitly submit the draft; generated text is never sent automatically.
-  inquiry.draft = `Hello ${inquiry.name},\n\nThank you for contacting Solomon Rise & Care Association about ${inquiry.pillar}. We appreciate your interest and would be glad to continue the conversation. A member of our team will follow up with more details.\n\nKind regards,\nSRCA`; // TODO: Replace with a human-reviewed AI draft workflow
-  res.redirect(`/admin?draft=${encodeURIComponent(inquiry.id)}`);
+  inquiry.draft = `Hello ${inquiry.name},\n\nThank you for contacting Solomon Rise & Care Association about ${inquiry.pillar}. We appreciate your interest and would be glad to continue the conversation. A member of our team will follow up with more details.\n\nKind regards,\nSR&C`;
+  return redirectAdmin(req, res, 'Draft ready. Review it before sending.', `inquiry-${inquiry.id}`, { draftId: inquiry.id });
 });
-router.post('/admin/inquiries/:id/send-reply', requireEditor, (req, res) => {
+router.post('/admin/inquiries/:id/send-reply', requireEditor, async (req, res) => {
   const inquiry = inquiries.find(item => item.id === req.params.id);
   const reply = String(req.body.reply || '').trim();
   if (!inquiry || !reply) return res.status(400).send('A reply is required');
-  // TODO: Replace with Knex PostgreSQL query and a reviewed email delivery integration
+  const fromEmail = process.env.SES_FROM_EMAIL?.trim();
+  if (!fromEmail) {
+    return redirectAdmin(req, res, 'Email is not configured, so nothing was sent. Your draft is still here.', `inquiry-${inquiry.id}`, { draftId: inquiry.id });
+  }
+  try {
+    await ses.send(new SendEmailCommand({
+      Source: fromEmail,
+      Destination: { ToAddresses: [inquiry.email] },
+      ReplyToAddresses: [process.env.SES_STAFF_EMAIL?.trim() || fromEmail],
+      Message: {
+        Subject: { Data: `Re: ${inquiry.subject}`.slice(0, 250) },
+        Body: { Text: { Data: reply } }
+      }
+    }));
+  } catch (error) {
+    console.error('SES could not send the inquiry reply:', error.name);
+    return redirectAdmin(req, res, 'The email could not be sent. Your draft is still here; check the SES setup and try again.', `inquiry-${inquiry.id}`, { draftId: inquiry.id });
+  }
+  inquiry.replies ||= [];
+  inquiry.replies.push({ direction: 'outgoing', body: reply, sentAt: new Date().toISOString(), sentBy: req.session.user.name, to: inquiry.email });
   inquiry.lastResponseAt = new Date().toISOString().slice(0, 10);
   inquiry.status = 'Contacted';
   delete inquiry.draft;
-  res.redirect('/admin?notice=Reply%20recorded');
+  return redirectAdmin(req, res, `Email submitted to SES for ${inquiry.email}. This confirms submission, not final delivery.`, `inquiry-${inquiry.id}`, { clearInquiryStatus: true });
 });
 router.get('/admin/inquiries.csv', requireStaff, (req, res) => {
   if (req.session.user.role !== 'admin') return res.status(403).send('Admin role required');

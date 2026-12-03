@@ -14,49 +14,96 @@
   <section class="srca-dashboard-section" aria-labelledby="metrics-title">
     <div class="srca-dashboard-section-heading"><div><p class="eyebrow"><span></span> At a glance</p><h2 id="metrics-title">Current service metrics</h2></div></div>
     <div class="srca-dashboard-metrics">
-      <article class="srca-dashboard-metric"><span>Total approved people served</span><strong><%= data.peopleServed.toLocaleString() %></strong></article>
-      <article class="srca-dashboard-metric"><span>Active community businesses</span><strong><%= data.activeBusinesses %></strong></article>
-      <article class="srca-dashboard-metric"><span>Pending field entries</span><strong><%= data.pendingEntries %></strong></article>
-      <article class="srca-dashboard-metric"><span>Unanswered for over 5 business days</span><strong><%= data.overdueInquiries %></strong></article>
+      <a class="srca-dashboard-metric metric-served" href="/admin?entryStatus=approved#entries-title" aria-label="View approved field entries contributing to people served">
+        <span>Total approved people served</span><strong><%= data.peopleServed.toLocaleString() %></strong>
+      </a>
+      <a class="srca-dashboard-metric metric-businesses" href="/our-work" aria-label="View public information about SR&C's work">
+        <span>Active community businesses</span><strong><%= data.activeBusinesses %></strong>
+      </a>
+      <a class="srca-dashboard-metric metric-pending" href="/admin?entryStatus=pending#entries-title" aria-label="Review pending field entries">
+        <span>Pending field entries</span><strong><%= data.pendingEntries %></strong>
+      </a>
+      <a class="srca-dashboard-metric metric-overdue" href="/admin#crm-title" aria-label="Go to inquiry follow-up">
+        <span>Unanswered for over 5 business days</span><strong><%= data.overdueInquiries %></strong>
+      </a>
     </div>
   </section>
 
   <section class="srca-dashboard-section" aria-labelledby="entries-title">
     <div class="srca-dashboard-section-heading">
       <div><p class="eyebrow"><span></span> Review queue</p><h2 id="entries-title">Field entries</h2></div>
-      <span class="srca-count"><%= data.pendingEntries %> pending</span>
+      <span class="srca-count"><%= data.pendingEntries %> need review</span>
     </div>
-    <% const pendingEntries = entries.filter(e => e.status === 'pending'); %>
-    <% if (pendingEntries.length) { %>
+    <p class="srca-entry-source-note">Pending entries are submissions from the field app waiting for an admin or editor to approve or reject them. Approved entries contribute to public impact totals.</p>
+    <% if (entryDataNotice) { %><p class="srca-entry-source-note warning" role="status"><%= entryDataNotice %></p><% } else if (entryDataSource === 'database') { %><p class="srca-entry-source-note">Showing field entries from the project database.</p><% } %>
+    <nav class="srca-entry-filters" aria-label="Filter field entries">
+      <% const entryFilterLabels = { pending: 'Needs review', approved: 'Approved', rejected: 'Rejected', all: 'All entries' }; %>
+      <% entryStatuses.forEach(filter => { const count = filter === 'all' ? allEntries.length : allEntries.filter(entry => entry.status === filter).length; %>
+        <a class="<%= entryStatus === filter ? 'active' : '' %>" href="/admin?entryStatus=<%= filter %>#entries-title" <%= entryStatus === filter ? 'aria-current="page"' : '' %>><%= entryFilterLabels[filter] %><span><%= count %></span></a>
+      <% }) %>
+    </nav>
+    <% if (entries.length) { %>
       <div class="srca-record-grid">
-        <% pendingEntries.forEach(entry => { %>
-          <article class="srca-record-card">
+        <% entries.forEach(entry => { %>
+          <article class="srca-record-card" id="entry-<%= entry.id %>">
             <div class="srca-record-heading">
               <div><span class="srca-topic-tag"><%= entry.pillar %></span><h3><%= entry.project %></h3></div>
-              <span class="srca-status pending">Needs review</span>
+              <span class="srca-status <%= entry.status %>"><%= entry.status === 'pending' ? 'Needs review' : entry.status === 'approved' ? 'Approved' : 'Rejected' %></span>
             </div>
             <dl class="srca-detail-grid">
               <div><dt>Entry type</dt><dd><%= entry.type %></dd></div>
               <div><dt>Date submitted</dt><dd><time datetime="<%= entry.date %>"><%= entry.date %></time></dd></div>
               <div><dt>Location</dt><dd><%= entry.gps %></dd></div>
-              <div><dt>Reported result</dt><dd><%= entry.metricValue %> <%= entry.metricLabel %></dd></div>
+              <div><dt>Reported result</dt><dd><%= entry.resultSummary || (entry.metricValue + ' ' + entry.metricLabel) %></dd></div>
               <div><dt>Consent verified</dt><dd class="<%= entry.consent ? 'srca-consent-ok' : 'srca-consent-missing' %>"><%= entry.consent ? 'Yes' : 'No — check before approval' %></dd></div>
               <div><dt>Submitted by</dt><dd><%= entry.submittedBy %></dd></div>
             </dl>
             <% if (user.role === 'viewer') { %>
               <p class="srca-readonly-note">Viewer access is read-only.</p>
-              <div class="srca-record-actions"><button class="srca-action-button" disabled>Approve</button><button class="srca-action-button danger" disabled>Reject</button></div>
             <% } else { %>
-              <div class="srca-record-actions">
-                <form action="/admin/entries/<%= entry.id %>/approve" method="post"><button class="srca-action-button" type="submit">Approve entry</button></form>
-                <form action="/admin/entries/<%= entry.id %>/reject" method="post"><button class="srca-action-button danger" type="submit">Reject entry</button></form>
-              </div>
+              <% if (entry.status === 'pending') { %>
+                <div class="srca-record-actions">
+                  <form action="/admin/entries/<%= entry.id %>/approve" method="post"><input type="hidden" name="returnEntryStatus" value="<%= entryStatus %>"><button class="srca-action-button" type="submit">Approve entry</button></form>
+                  <form action="/admin/entries/<%= entry.id %>/reject" method="post"><input type="hidden" name="returnEntryStatus" value="<%= entryStatus %>"><button class="srca-action-button danger" type="submit">Reject entry</button></form>
+                </div>
+              <% } %>
+              <details class="srca-entry-editor">
+                <summary>Edit entry details</summary>
+                <form action="/admin/entries/<%= entry.id %>/edit" method="post">
+                  <input type="hidden" name="returnEntryStatus" value="<%= entryStatus %>">
+                  <% if (entry.databaseEntry) { %>
+                    <div class="srca-edit-grid">
+                      <div><label for="project-<%= entry.id %>">Project</label><select id="project-<%= entry.id %>" name="projectId" required><% fieldProjects.forEach(project => { %><option value="<%= project.project_id %>" <%= Number(entry.projectId) === Number(project.project_id) ? 'selected' : '' %>><%= project.project_name %> · <%= project.pillar_name || 'Unassigned' %></option><% }) %></select></div>
+                      <div><label for="type-<%= entry.id %>">Entry type</label><select id="type-<%= entry.id %>" name="type" required><% ['visit', 'people served', 'business metrics', 'story'].forEach(type => { %><option value="<%= type %>" <%= entry.type === type ? 'selected' : '' %>><%= type %></option><% }) %></select></div>
+                      <div><label for="date-<%= entry.id %>">Date</label><input id="date-<%= entry.id %>" name="date" type="date" value="<%= entry.date %>" required></div>
+                      <div><label for="people-<%= entry.id %>">People served</label><input id="people-<%= entry.id %>" name="peopleServed" type="number" min="0" step="1" value="<%= entry.peopleServed ?? '' %>"></div>
+                      <div><label for="employees-<%= entry.id %>">Employees</label><input id="employees-<%= entry.id %>" name="employees" type="number" min="0" step="1" value="<%= entry.employees ?? '' %>"></div>
+                      <div><label for="hours-<%= entry.id %>">Hours</label><input id="hours-<%= entry.id %>" name="hours" type="number" min="0" step="any" value="<%= entry.hours ?? '' %>"></div>
+                      <div><label for="revenue-<%= entry.id %>">Monthly revenue (SBD)</label><input id="revenue-<%= entry.id %>" name="monthlyRevenue" type="number" min="0" step="any" value="<%= entry.monthlyRevenue ?? '' %>"></div>
+                      <div class="wide"><label for="note-<%= entry.id %>">Note</label><textarea id="note-<%= entry.id %>" name="note" maxlength="1000"><%= entry.note %></textarea></div>
+                    </div>
+                  <% } else { %>
+                    <div class="srca-edit-grid">
+                      <div><label for="project-<%= entry.id %>">Project</label><input id="project-<%= entry.id %>" name="project" value="<%= entry.project %>" maxlength="160" required></div>
+                      <div><label for="pillar-<%= entry.id %>">Pillar</label><select id="pillar-<%= entry.id %>" name="pillar" required><% pillars.filter(p => p !== 'Unassigned').forEach(p => { %><option value="<%= p %>" <%= entry.pillar === p ? 'selected' : '' %>><%= p %></option><% }) %></select></div>
+                      <div><label for="type-<%= entry.id %>">Entry type</label><input id="type-<%= entry.id %>" name="type" value="<%= entry.type %>" maxlength="80" required></div>
+                      <div><label for="date-<%= entry.id %>">Date</label><input id="date-<%= entry.id %>" name="date" type="date" value="<%= entry.date %>" required></div>
+                      <div><label for="gps-<%= entry.id %>">Location</label><input id="gps-<%= entry.id %>" name="gps" value="<%= entry.gps %>" maxlength="100" required></div>
+                      <div><label for="metric-label-<%= entry.id %>">Result label</label><input id="metric-label-<%= entry.id %>" name="metricLabel" value="<%= entry.metricLabel %>" maxlength="80" required></div>
+                      <div><label for="metric-value-<%= entry.id %>">Result amount</label><input id="metric-value-<%= entry.id %>" name="metricValue" type="number" min="0" step="any" value="<%= entry.metricValue %>" required></div>
+                      <div><label for="submitter-<%= entry.id %>">Submitted by</label><input id="submitter-<%= entry.id %>" name="submittedBy" value="<%= entry.submittedBy %>" maxlength="100" required></div>
+                    </div>
+                  <% } %>
+                  <p class="srca-edit-hint">Consent status stays attached to the original record. Editing an approved or rejected entry sends it back for review.</p>
+                  <button class="srca-action-button" type="submit">Save entry changes</button>
+                </form>
+              </details>
             <% } %>
           </article>
         <% }) %>
       </div>
     <% } else { %>
-      <p class="srca-empty-state">All field entries have been reviewed.</p>
+      <p class="srca-empty-state">There are no <%= entryFilterLabels[entryStatus].toLowerCase() %> field entries.</p>
     <% } %>
     <p class="srca-section-note">Approving an entry updates the public impact totals. Check consent and supporting details before approval.</p>
   </section>
@@ -64,9 +111,9 @@
   <section class="srca-dashboard-section" aria-labelledby="crm-title">
     <div class="srca-dashboard-section-heading">
       <div><p class="eyebrow"><span></span> Partner follow-up</p><h2 id="crm-title">Inquiries</h2></div>
-      <% if (user.role === 'admin') { %><a class="srca-outline-button" href="/admin/inquiries.csv">Export CRM to CSV</a><% } %>
+      <% if (user.role === 'admin') { %><a class="srca-outline-button" href="/admin/inquiries.csv" title="Download inquiry records to open in Excel or another spreadsheet app">Download inquiries (CSV)</a><% } %>
     </div>
-    <form class="srca-filter-form" method="get" action="/admin" aria-label="Filter inquiries">
+    <form class="srca-filter-form" method="get" action="/admin#crm-title" aria-label="Filter inquiries">
       <div><label for="status">Filter by status</label><select id="status" name="status"><option value="">All statuses</option><% statuses.forEach(s => { %><option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div>
       <div><label for="pillar">Filter by pillar</label><select id="pillar" name="pillar"><option value="">All pillars</option><% pillars.forEach(p => { %><option value="<%= p %>" <%= selectedPillar === p ? 'selected' : '' %>><%= p %></option><% }) %></select></div>
       <button class="srca-action-button" type="submit">Apply filters</button>
@@ -75,13 +122,28 @@
     <% if (inquiries.length) { %>
       <div class="srca-record-grid">
         <% inquiries.forEach(inquiry => { const overdue = !inquiry.lastResponseAt && businessDaysBetween(inquiry.createdAt) > 5; %>
-          <article class="srca-record-card <%= overdue ? 'overdue' : '' %>">
+          <article class="srca-record-card srca-inquiry-card status-<%= inquiry.status.toLowerCase().replace(/[^a-z0-9]+/g, '-') %> <%= overdue ? 'overdue' : '' %>" id="inquiry-<%= inquiry.id %>">
             <div class="srca-record-heading">
               <div><span class="srca-topic-tag"><%= inquiry.pillar %></span><h3><%= inquiry.name %></h3></div>
               <span class="srca-status"><%= inquiry.status %></span>
             </div>
             <p class="srca-inquiry-subject"><%= inquiry.subject %></p>
             <p class="srca-inquiry-message"><%= inquiry.message %></p>
+            <% if (inquiry.replies && inquiry.replies.length) { %>
+              <details class="srca-conversation" open>
+                <summary>Reply history <span><%= inquiry.replies.length %></span></summary>
+                <ol>
+                  <% inquiry.replies.forEach(reply => { %>
+                    <li class="<%= reply.direction === 'incoming' ? 'incoming' : 'outgoing' %>">
+                      <div><strong><%= reply.direction === 'incoming' ? 'Received reply' : 'Sent reply' %></strong><time datetime="<%= reply.sentAt || reply.receivedAt %>"><%= new Date(reply.sentAt || reply.receivedAt).toLocaleString() %></time></div>
+                      <p><%= reply.body %></p>
+                      <% if (reply.direction === 'outgoing') { %><small>To <%= reply.to %> · sent by <%= reply.sentBy %></small><% } %>
+                    </li>
+                  <% }) %>
+                </ol>
+                <p class="srca-conversation-note">Sent replies are kept in the current app session and can be lost when the app restarts. Incoming email replies are not imported automatically yet.</p>
+              </details>
+            <% } %>
             <% if (inquiry.donationDetails) { %>
               <dl class="srca-detail-grid inquiry-donation-details">
                 <div><dt>Estimated gift</dt><dd><%= inquiry.donationDetails.range %> USD</dd></div>
@@ -113,17 +175,30 @@
             <% } else { %>
               <div class="srca-inquiry-actions">
                 <form class="srca-status-form" action="/admin/inquiries/<%= inquiry.id %>/status" method="post">
+                  <input type="hidden" name="returnStatus" value="<%= status %>">
+                  <input type="hidden" name="returnPillar" value="<%= selectedPillar %>">
                   <label for="s-<%= inquiry.id %>">Update status</label>
                   <select id="s-<%= inquiry.id %>" name="status"><% statuses.forEach(s => { %><option value="<%= s %>" <%= inquiry.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select>
                   <button class="srca-action-button secondary" type="submit">Save status</button>
                 </form>
-                <form action="/admin/inquiries/<%= inquiry.id %>/draft-reply" method="post"><button class="srca-action-button secondary" type="submit">Draft a reply</button></form>
+                <form action="/admin/inquiries/<%= inquiry.id %>/draft-reply" method="post">
+                  <input type="hidden" name="returnStatus" value="<%= status %>">
+                  <input type="hidden" name="returnPillar" value="<%= selectedPillar %>">
+                  <button class="srca-action-button secondary" type="submit"><%= inquiry.draft ? 'Refresh reply draft' : 'Create reply draft' %></button>
+                </form>
               </div>
               <% if (draftFor === inquiry.id && inquiry.draft) { %>
-                <form class="srca-reply-form" action="/admin/inquiries/<%= inquiry.id %>/send-reply" method="post">
-                  <label for="reply-<%= inquiry.id %>">Review and edit the draft before recording your reply</label>
+                <form class="srca-reply-form" action="/admin/inquiries/<%= inquiry.id %>/send-reply" method="post" data-confirm-send data-recipient="<%= inquiry.email %>">
+                  <input type="hidden" name="returnStatus" value="<%= status %>">
+                  <input type="hidden" name="returnPillar" value="<%= selectedPillar %>">
+                  <label for="reply-<%= inquiry.id %>">Reply to <%= inquiry.email %></label>
                   <textarea id="reply-<%= inquiry.id %>" name="reply" required><%= inquiry.draft %></textarea>
-                  <button class="srca-action-button" type="submit">Record reviewed reply</button>
+                  <% if (emailReplyConfigured) { %>
+                    <button class="srca-action-button" type="submit">Send reply email</button>
+                  <% } else { %>
+                    <p class="srca-email-not-configured">Email sending is not configured in this environment. Your draft will not be sent.</p>
+                    <button class="srca-action-button" type="button" disabled>Email sending unavailable</button>
+                  <% } %>
                 </form>
               <% } %>
             <% } %>
@@ -133,10 +208,68 @@
     <% } else { %>
       <p class="srca-empty-state">No inquiries match these filters.</p>
     <% } %>
-    <p class="srca-section-note">Drafts stay in this demo app. Review and edit them before recording a reply; nothing is sent automatically.</p>
+    <p class="srca-section-note">Drafts are suggestions, not sent automatically. Review the message and confirm before sending; SES must be configured for email delivery.</p>
   </section>
 </main>
 <footer class="site-footer">
   <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><%- include('partials/footer-links') %><span class="copyright">© 2026 SR&amp;C Association</span></div>
 </footer>
+<script>
+  document.addEventListener('submit', async event => {
+    const form = event.target.closest('form[method="post"][action^="/admin"]');
+    if (!form) return;
+    event.preventDefault();
+
+    if (form.matches('[data-confirm-send]')) {
+      const recipient = form.dataset.recipient;
+      if (!window.confirm(`Send this reply by email to ${recipient}?`)) return;
+    }
+
+    const scrollPosition = window.scrollY;
+    const submitButtons = [...form.querySelectorAll('button[type="submit"], input[type="submit"]')];
+    submitButtons.forEach(button => { button.disabled = true; });
+    form.setAttribute('aria-busy', 'true');
+
+    try {
+      const payload = new URLSearchParams();
+      new FormData(form).forEach((value, key) => payload.append(key, value));
+      payload.set('returnScrollY', String(scrollPosition));
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'fetch' },
+        body: payload.toString(),
+        credentials: 'same-origin',
+        redirect: 'follow'
+      });
+      if (!response.ok) throw new Error('The server could not complete the action.');
+
+      const html = await response.text();
+      const nextDocument = new DOMParser().parseFromString(html, 'text/html');
+      const nextMain = nextDocument.querySelector('main#main');
+      if (!nextMain) {
+        const responseUrl = new URL(response.url, window.location.href);
+        if (responseUrl.origin === window.location.origin) {
+          window.location.assign(responseUrl.href);
+          return;
+        }
+        throw new Error('The updated page was not returned.');
+      }
+
+      const responseUrl = new URL(response.url, window.location.href);
+      document.querySelector('main#main').replaceWith(nextMain);
+      window.history.replaceState({}, '', `${responseUrl.pathname}${responseUrl.search}`);
+      window.scrollTo(0, scrollPosition);
+    } catch (error) {
+      const notice = document.createElement('p');
+      notice.className = 'srca-notice';
+      notice.setAttribute('role', 'alert');
+      notice.textContent = 'We could not confirm that change. Check the record before trying again.';
+      document.querySelector('main#main')?.prepend(notice);
+      window.scrollTo(0, scrollPosition);
+    } finally {
+      submitButtons.forEach(button => { button.disabled = false; });
+      form.removeAttribute('aria-busy');
+    }
+  });
+</script>
 </body></html>

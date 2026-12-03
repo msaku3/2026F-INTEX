@@ -23,16 +23,29 @@ The Donate page collects donation preferences and directs visitors to contact SR
 
 ## Field app
 
-The field app is an installable, mobile-first progressive web app served at `/field/` (the files are in `public/field/`). Open it once while online on the device to cache the app shell for later offline use.
+The field app is a mobile-first progressive web app (PWA) served at `/field/`; its files are in `public/field/`. It is designed for field staff using phones where internet access may be slow or unavailable.
 
-- Pilot staff can record project visits, people served, business metrics, and stories. Entries can include a date, GPS coordinates, a note, and up to five photos with consent.
-- Entries are saved in the browser on the phone, using IndexedDB when available, so staff can create, edit, and delete their local records without a connection.
-- When the phone reconnects, queued entries are sent to `POST /api/field-entries`. The API stores accepted field-entry data in PostgreSQL with a pending review status. Repeated uploads with the same client entry ID are ignored or updated instead of creating duplicate rows.
-- The app includes a daily agenda, daily notes, saved-record list, and a pilot admin view for activity and staff questions. These app-side items are stored on the device.
+### Open and install
 
-Pilot field-app sign-ins are `PILOT01` / `2468` for staff and `ADMIN01` / `8642` for the pilot admin. These credentials are hard-coded in the app for demonstration and are not secure authentication.
+For local testing, start the Express server and open [http://localhost:3000/field/](http://localhost:3000/field/). To use it offline on a phone, open the deployed HTTPS page once while connected so the service worker can cache the app shell. The app requests device permission when staff use GPS or the camera. When updating the app, change `CACHE_NAME` in `public/field/sw.js` so installed copies can refresh their cached files.
 
-For local testing, start the Express server and open [http://localhost:3000/field/](http://localhost:3000/field/). For offline use, load the page on the device while connected first; queued entries sync when a connection returns.
+### Record updates
+
+Staff can create, edit, and delete saved field updates. Each update records a project, pillar, type (visit, people served, business metrics, or story), date, and optional people-served, employee, hours-worked, monthly-revenue, and note fields. Staff can also add GPS coordinates and up to five photos; the app requires the photo-consent checkbox before saving an update that includes photos.
+
+The home screen includes a daily checklist and notes. Staff can edit their checklist tasks. The app's Admin view shows device-local activity and a question-and-answer area; it is separate from the website's `/admin` dashboard.
+
+### Offline storage and database sync
+
+Updates are stored on the device in IndexedDB when available, with browser-storage fallbacks. When a connection returns, queued updates are sent to `POST /api/field-entries`. The server validates the entry and saves its data in PostgreSQL's `field_entry` table with `review_status` set to `pending`. The server uses the phone-generated client entry ID to avoid duplicate rows on retries. If an entry has already been reviewed, the server returns a conflict instead of overwriting the reviewed record.
+
+Synced records are credited to `FIELD_STAFF_ID` (defaults to `3`) until the field app is connected to real staff accounts. The project's list in the field form is currently defined in the app code and uses project IDs that must exist in the database.
+
+### Pilot sign-in
+
+The app displays local pilot credentials: staff `PILOT01` / `2468` and pilot admin `ADMIN01` / `8642`. These are demonstration credentials, not secure staff authentication. The sign-in check happens in the browser, and the sync endpoint does not verify the signed-in staff identity. Add server-side authentication before using the app with real staff data.
+
+The server accepts photo files in the sync request, but `fieldEntries.js` does not yet store them in S3 or another server-side file store. Photos remain available only on the device.
 
 ## Run locally
 
