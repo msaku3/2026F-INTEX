@@ -4,6 +4,8 @@ const cookieParser = require('cookie-parser');
 const path = require('path');
 const inquiryOptions = require('./routes/inquiry-options');
 const srcaRoutes = require('./routes/srca');
+const db = require('./db');
+const fieldEntries = require('./fieldEntries');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -59,6 +61,20 @@ app.get('/contact', (req, res) => {
     contact, inquirySent, inquiryTopic, inquiryType, sourcePage, inquiryOptions,
     inquiryOpen: Boolean(inquiryType || req.query.topic === 'partnerships')
   });
+});
+
+// Field app sync: the phone POSTs saved entries to /api/field-entries when it has signal.
+app.use(fieldEntries);
+
+// Quick check that the website can reach the RDS database.
+app.get('/health/db', async (req, res) => {
+  try {
+    const result = await db('pillar').count('* as total').first();
+    res.send('Database connected. Pillars: ' + result.total);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Database connection failed');
+  }
 });
 
 app.use('/', srcaRoutes);
