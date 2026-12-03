@@ -235,16 +235,18 @@ router.post('/inquiry', async (req, res) => {
   });
 }//Tell Contact to show the confirmation, then return the visitor there
   const testEmail = process.env.SES_TEST_EMAIL?.trim();
+  const fromEmail = process.env.SES_FROM_EMAIL?.trim();
 
 console.info('SES test check:', {
   configured: Boolean(testEmail),
   addressMatches: Boolean(testEmail && email.toLowerCase() === testEmail.toLowerCase())
 });
 
-if (testEmail && email.toLowerCase() === testEmail.toLowerCase()) {
+if (fromEmail && testEmail &&
+    email.toLowerCase() === testEmail.toLowerCase()) {
   try {
     await ses.send(new SendEmailCommand({
-      Source: testEmail,
+      Source: fromEmail,
       Destination: { ToAddresses: [testEmail] },
       Message: {
         Subject: { Data: 'We received your SRCA inquiry' },
