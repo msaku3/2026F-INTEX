@@ -156,6 +156,88 @@ router.get('/signin', (req, res) => {
 router.get('/privacy', (req, res) => res.render('privacy', { title: 'Privacy Policy' }));
 router.get('/accountability', (req, res) => res.render('accountability', { title: 'Accountability' }));
 router.get('/login', (req, res) => res.redirect('/signin#staff-sign-in'));
+
+// Public map data is limited to reviewed field entries. It deliberately omits
+// staff names, beneficiary details, and unapproved locations.
+router.get('/api/public/impact-map', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const rows = await db('field_entry as entry')
+      .join('project as project', 'project.project_id', 'entry.project_id')
+      .leftJoin('pillar as pillar', 'pillar.pillar_id', 'project.pillar_id')
+      .where('entry.review_status', 'approved')
+      .whereNotNull('project.latitude')
+      .whereNotNull('project.longitude')
+      .select(
+        'entry.entry_id', 'entry.project_id', 'entry.entry_type', 'entry.entry_date',
+        'entry.people_served', 'entry.employees', 'entry.hours', 'entry.monthly_revenue',
+        'entry.note', 'entry.photo_consent', 'project.project_name', 'project.latitude',
+        'project.longitude', 'pillar.pillar_name'
+      )
+      .orderBy('entry.entry_date', 'desc')
+      .orderBy('entry.entry_id', 'desc');
+
+    const validRows = rows.filter(row => {
+      const lat = Number(row.latitude);
+      const lng = Number(row.longitude);
+      return Number.isFinite(lat) && lat >= -90 && lat <= 90 && Number.isFinite(lng) && lng >= -180 && lng <= 180;
+    });
+    const photoRows = validRows.filter(row => row.photo_consent).map(row => row.entry_id);
+    let photosByEntry = new Map();
+    if (photoRows.length) {
+      try {
+        const photos = await db('photo').whereIn('entry_id', photoRows).select('entry_id', 's3_key');
+        const publicPhotos = await Promise.all(photos.map(async photo => {
+          try { return { entryId: photo.entry_id, url: await fieldPhotos.signedReadUrl(photo.s3_key) }; }
+          catch (error) {
+            console.warn('Could not create an approved map photo preview:', error.code || error.name);
+            return { entryId: photo.entry_id, url: null };
+          }
+        }));
+        photosByEntry = publicPhotos.reduce((byEntry, photo) => {
+          if (!photo.url) return byEntry;
+          const key = String(photo.entryId);
+          const existing = byEntry.get(key) || [];
+          existing.push(photo.url);
+          byEntry.set(key, existing);
+          return byEntry;
+        }, new Map());
+      } catch (error) {
+        console.warn('Approved map records loaded without photos:', error.code || error.name);
+      }
+    }
+
+    // Keep one current listing per project or business. A business listing is
+    // identified by an approved business-metrics field entry for that project.
+    const listings = new Map();
+    for (const row of validRows) {
+      const type = row.entry_type === 'business metrics' ? 'business' : 'project';
+      const key = `${type}-${row.project_id}`;
+      if (listings.has(key)) continue;
+      const metrics = [];
+      if (row.people_served != null) metrics.push(`${row.people_served} people served`);
+      if (row.employees != null) metrics.push(`${row.employees} employees`);
+      if (row.hours != null) metrics.push(`${row.hours} hours`);
+      if (row.monthly_revenue != null) metrics.push(`SBD ${row.monthly_revenue} monthly revenue`);
+      const date = row.entry_date instanceof Date ? row.entry_date.toISOString().slice(0, 10) : String(row.entry_date).slice(0, 10);
+      listings.set(key, {
+        id: key,
+        title: row.project_name,
+        type,
+        pillar: row.pillar_name || 'Community work',
+        date,
+        detail: [row.note, metrics.join(' · ')].filter(Boolean).join(' · ') || 'SR&C field update approved for sharing.',
+        lat: Number(row.latitude),
+        lng: Number(row.longitude),
+        photos: photosByEntry.get(String(row.entry_id)) || []
+      });
+    }
+    return res.json({ listings: [...listings.values()] });
+  } catch (error) {
+    console.error('Could not load approved impact-map records:', error.code || error.name);
+    return res.status(503).json({ error: 'Approved map records are temporarily unavailable.' });
+  }
+});
 router.post('/login', (req, res) => {
   if (req.body.code !== undefined) {
     const pending = req.session.pendingMfa;
