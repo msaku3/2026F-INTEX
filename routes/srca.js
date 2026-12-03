@@ -260,6 +260,27 @@ if (testEmail && email.toLowerCase() === testEmail.toLowerCase()) {
     console.error('Inquiry saved, but SES could not send the acknowledgment:', error.name);
   }
 }
+  const staffEmail = process.env.SES_STAFF_EMAIL?.trim();
+
+if (fromEmail && staffEmail) {
+  try {
+    await ses.send(new SendEmailCommand({
+      Source: fromEmail,
+      Destination: { ToAddresses: [staffEmail] },
+      Message: {
+        Subject: { Data: 'New SRCA inquiry to review' },
+        Body: {
+          Text: {
+            Data: 'A new inquiry was received. Sign in to the SRCA staff dashboard to review it.'
+          }
+        }
+      }
+    }));
+    console.info('SES accepted the staff notification.');
+  } catch (error) {
+    console.error('Inquiry saved, but SES could not notify staff:', error.name);
+  }
+}
   req.session.inquirySent = true;
   return res.redirect(303, '/contact#inquiry');
 });
