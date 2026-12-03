@@ -93,7 +93,7 @@ router.post('/login', (req, res) => {
   if (req.body.code !== undefined) {
     const pending = req.session.pendingMfa;
     if (!pending || req.body.code.trim() !== '123456') {
-      return res.status(400).render('login', { title: 'Staff Sign In', error: 'That verification code is not valid. Use 123456 for the demo.', pendingMfa: Boolean(pending) });
+      return res.status(400).render('login', { title: 'Staff Sign In', error: 'That code didn\'t work. Try again.', pendingMfa: Boolean(pending) });
     }
     req.session.user = pending;
     delete req.session.pendingMfa;
@@ -103,7 +103,7 @@ router.post('/login', (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const account = demoUsers[email];
   if (!account || account.password !== req.body.password) {
-    return res.status(400).render('account', { title: 'Sign In', user: null, error: null, notice: null, staffError: 'Staff email or password is incorrect. Use the staff demo credentials listed below.' });
+    return res.status(400).render('account', { title: 'Sign In', user: null, error: null, notice: null, staffError: 'That email or password isn\'t right.' });
   }
   req.session.pendingMfa = { email, role: account.role, name: account.name };
   res.render('login', { title: 'Verify sign in', error: null, pendingMfa: true });

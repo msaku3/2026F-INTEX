@@ -17,7 +17,9 @@
       <address>Unit F, ACE Compound, Kukum Highway<br>Honiara, Solomon Islands</address>
       <p>Mailing address: PO Box 739, Honiara, Solomon Islands</p>
       <p><a href="tel:+6777150132">+677 715 0132</a> · <a href="tel:+6777566868">+677 756 6868</a></p>
-      <a class="srca-primary-button" href="mailto:<%= contact && contact.email ? contact.email : 'solomonriseandcare@gmail.com' %>">Email the SR&amp;C team</a>
+      <% const teamEmail = contact && contact.email ? contact.email : 'solomonriseandcare@gmail.com'; %>
+      <a class="srca-primary-button" href="mailto:<%= teamEmail %>">Email the SR&amp;C team</a>
+      <p class="contact-email-address">Or email us at <a href="mailto:<%= teamEmail %>"><%= teamEmail %></a>, or fill out the form below.</p>
     </aside>
   </section>
 
