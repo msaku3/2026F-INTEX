@@ -364,6 +364,8 @@ router.get('/admin', requireStaff, async (req, res) => {
   let fieldProjects = [];
   let entryDataSource = 'sample';
   let entryDataNotice = '';
+  let staffQuestions = [];
+  let questionDataNotice = '';
   try {
     const [databaseEntries, databaseProjects] = await Promise.all([
       loadDatabaseFieldEntries(),
@@ -377,17 +379,48 @@ router.get('/admin', requireStaff, async (req, res) => {
     console.error('Could not load field entries for the staff dashboard:', error.code || error.name);
     entryDataNotice = 'The field-entry database could not be reached, so sample entries are shown.';
   }
+  try {
+    staffQuestions = await db('staff_question as question')
+      .join('staff_user as staff', 'staff.staff_id', 'question.staff_id')
+      .select('question.client_question_id', 'question.question_text', 'question.submitted_at',
+        'question.answer_text', 'question.answered_by', 'question.answered_at', 'staff.name as staff_name')
+      .orderByRaw('question.answered_at IS NULL DESC')
+      .orderBy('question.submitted_at', 'desc');
+  } catch (error) {
+    console.error('Could not load staff questions for the dashboard:', error.code || error.name);
+    questionDataNotice = 'The shared question inbox is unavailable. Apply db/migrations/001_create_staff_question.sql to enable it.';
+  }
   const visibleInquiries = inquiries.filter(i => (!status || i.status === status) && (!selectedPillar || (i.pillars || [i.pillar]).includes(selectedPillar)));
   const visibleEntries = entryStatus === 'all' ? allEntries : allEntries.filter(entry => entry.status === entryStatus);
   res.render('admin', {
     title: 'Staff Dashboard', data: metrics(allEntries), entries: visibleEntries, allEntries,
     fieldProjects, entryDataSource, entryDataNotice,
+    staffQuestions, questionDataNotice,
     inquiries: visibleInquiries, allInquiries: inquiries,
     statuses: adminStatuses, pillars: [...pillars, 'Unassigned'], entryStatuses,
     status, selectedPillar, entryStatus, businessDaysBetween, draftFor: req.query.draft || null,
     notice: req.query.notice || null, emailReplyConfigured: Boolean(process.env.SES_FROM_EMAIL)
   });
 });
+
+router.post('/admin/questions/:id/answer', requireEditor, async (req, res) => {
+  const id = String(req.params.id || '');
+  const answer = typeof req.body.answer === 'string' ? req.body.answer.trim() : '';
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) || answer.length < 1 || answer.length > 1000) {
+    return redirectAdmin(req, res, 'Add an answer of 1–1000 characters.', 'questions-title');
+  }
+  try {
+    const updated = await db('staff_question')
+      .where({ client_question_id: id })
+      .whereNull('answer_text')
+      .update({ answer_text: answer, answered_by: req.session.user.name, answered_at: db.fn.now() });
+    return redirectAdmin(req, res, updated ? 'Answer saved. It will appear in the field app when it syncs.' : 'This question was not found or already has an answer.', 'questions-title');
+  } catch (error) {
+    console.error('Could not answer staff question:', error.code || error.name);
+    return redirectAdmin(req, res, 'The answer could not be saved. Please try again.', 'questions-title');
+  }
+});
+
 router.post('/admin/entries/:id/:action', requireEditor, async (req, res, next) => {
   // This general route is registered first, so let the more specific edit route below handle it.
   if (req.params.action === 'edit') return next();

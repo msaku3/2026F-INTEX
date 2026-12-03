@@ -20,6 +20,7 @@ The Donate page collects donation preferences and directs visitors to contact SR
 - Admin and editor actions to approve or reject field entries, update inquiry statuses, and create a reply draft.
 - Admin-only CSV export of inquiries.
 - Inquiry filtering by status and pillar.
+- Shared staff question inbox: field app questions are saved to PostgreSQL, and staff can answer them in the website admin dashboard.
 
 ## Field app
 
@@ -33,13 +34,13 @@ For local testing, start the Express server and open [http://localhost:3000/fiel
 
 Staff can create, edit, and delete saved field updates. Each update records a project, pillar, type (visit, people served, business metrics, or story), date, and optional people-served, employee, hours-worked, monthly-revenue, and note fields. Staff can also add GPS coordinates and up to five photos; the app requires the photo-consent checkbox before saving an update that includes photos.
 
-The home screen includes a daily checklist and notes. Staff can edit their checklist tasks. The app's Admin view shows device-local activity and a question-and-answer area; it is separate from the website's `/admin` dashboard.
+The home screen includes a daily checklist and notes. Staff can edit their checklist tasks. Questions are saved on the device for offline use, then synchronized to the website when online. The website admin dashboard provides the shared question inbox and response form.
 
 ### Offline storage and database sync
 
 Updates are stored on the device in IndexedDB when available, with browser-storage fallbacks. When a connection returns, queued updates are sent to `POST /api/field-entries`. The server validates the entry and saves its data in PostgreSQL's `field_entry` table with `review_status` set to `pending`. The server uses the phone-generated client entry ID to avoid duplicate rows on retries. If an entry has already been reviewed, the server returns a conflict instead of overwriting the reviewed record.
 
-Synced records are credited to `FIELD_STAFF_ID` (defaults to `3`) until the field app is connected to real staff accounts. The project's list in the field form is currently defined in the app code and uses project IDs that must exist in the database.
+Synced records and questions are credited to `FIELD_STAFF_ID` (defaults to `3`) until the field app is connected to real staff accounts. The project's list in the field form is currently defined in the app code and uses project IDs that must exist in the database.
 
 ### Pilot sign-in
 
@@ -83,7 +84,7 @@ Go to `/signin` to sign in. Successful staff sign-in opens `/admin`. These accou
 
 Inquiry submissions, businesses, newly registered donor accounts, and the sample entries shown in the website admin dashboard are stored in server memory. They are lost when the server restarts. The field app separately saves records on the device and sends them to PostgreSQL when online.
 
-The app connects to PostgreSQL through Knex (`db.js`). `/health/db` checks the connection, and the field app sync endpoint (`POST /api/field-entries`, in `fieldEntries.js`) saves field entries to the `field_entry` table as pending review. The website admin dashboard still reads its sample field entries from in-memory data; it does not yet display or review the rows synced by the field app. Inquiry and donor-account routes also still use in-memory records. The admin workflow does not provide CRUD management for projects.
+The app connects to PostgreSQL through Knex (`db.js`). `/health/db` checks the connection, and the field app sync endpoints save field entries and staff questions to PostgreSQL. Field questions use `staff_question`, created by `db/migrations/001_create_staff_question.sql`; apply this SQL to the RDS database before deploying this feature. Set `FIELD_STAFF_ID` to an existing `staff_user.staff_id`. Inquiry and donor-account routes still use in-memory records. The admin workflow does not provide CRUD management for projects.
 
 Field photos are saved on the device, but the sync route does not yet store them in S3 or another server-side storage service. The field app's demo sign-in is not connected to staff accounts; synced records are attributed to the staff ID configured by `FIELD_STAFF_ID`. This version also does not include online payment processing or a university application and scoring workflow. Treat sample dashboard totals and map/project information as demonstration data.
 

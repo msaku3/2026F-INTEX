@@ -6,6 +6,7 @@ const inquiryOptions = require('./routes/inquiry-options');
 const srcaRoutes = require('./routes/srca');
 const db = require('./db');
 const fieldEntries = require('./fieldEntries');
+const fieldQuestions = require('./fieldQuestions');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -15,6 +16,7 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
+app.use(express.json({ limit: '20kb' }));
 app.use(cookieParser());
 app.use(session({
   secret: process.env.SESSION_SECRET || 'srca-demo-change-this-secret',
@@ -65,6 +67,7 @@ app.get('/contact', (req, res) => {
 
 // Field app sync: the phone POSTs saved entries to /api/field-entries when it has signal.
 app.use(fieldEntries);
+app.use(fieldQuestions);
 
 // Quick check that the website can reach the RDS database.
 app.get('/health/db', async (req, res) => {

@@ -29,6 +29,42 @@
     </div>
   </section>
 
+  <section class="srca-dashboard-section" aria-labelledby="questions-title">
+    <div class="srca-dashboard-section-heading">
+      <div><p class="eyebrow"><span></span> Field app inbox</p><h2 id="questions-title">Staff questions</h2></div>
+      <span class="srca-count"><%= staffQuestions.filter(question => !question.answer_text).length %> unanswered</span>
+    </div>
+    <p class="srca-entry-source-note">Questions sent from the Field app appear here. Answers are saved for staff to read the next time the app syncs.</p>
+    <% if (questionDataNotice) { %><p class="srca-entry-source-note warning" role="status"><%= questionDataNotice %></p><% } %>
+    <% if (staffQuestions.length) { %>
+      <div class="srca-record-grid">
+        <% staffQuestions.forEach(question => { %>
+          <article class="srca-record-card srca-staff-question" id="question-<%= question.client_question_id %>">
+            <div class="srca-record-heading">
+              <div><span class="srca-topic-tag">Field question</span><h3>From <%= question.staff_name %></h3></div>
+              <span class="srca-status <%= question.answer_text ? 'approved' : 'pending' %>"><%= question.answer_text ? 'Answered' : 'Needs answer' %></span>
+            </div>
+            <p class="srca-question-text"><%= question.question_text %></p>
+            <p class="srca-section-note">Asked <time datetime="<%= question.submitted_at %>"><%= new Date(question.submitted_at).toLocaleString() %></time></p>
+            <% if (question.answer_text) { %>
+              <div class="srca-question-answer"><strong>Answer from <%= question.answered_by %></strong><p><%= question.answer_text %></p><small><%= new Date(question.answered_at).toLocaleString() %></small></div>
+            <% } else if (['admin', 'editor'].includes(user.role)) { %>
+              <form class="srca-question-reply" action="/admin/questions/<%= question.client_question_id %>/answer" method="post">
+                <label for="answer-<%= question.client_question_id %>">Write a response</label>
+                <textarea id="answer-<%= question.client_question_id %>" name="answer" maxlength="1000" required></textarea>
+                <button class="srca-action-button" type="submit">Send answer to the Field app</button>
+              </form>
+            <% } else { %>
+              <p class="srca-readonly-note">Viewer access is read-only.</p>
+            <% } %>
+          </article>
+        <% }) %>
+      </div>
+    <% } else if (!questionDataNotice) { %>
+      <p class="srca-empty-state">There are no field questions yet.</p>
+    <% } %>
+  </section>
+
   <section class="srca-dashboard-section" aria-labelledby="entries-title">
     <div class="srca-dashboard-section-heading">
       <div><p class="eyebrow"><span></span> Review queue</p><h2 id="entries-title">Field entries</h2></div>
