@@ -1,28 +1,23 @@
-// db.js - one shared Knex connection for the whole app.
-//
-// On AWS (Elastic Beanstalk): the login comes from the environment
-// property DB_SECRET, which Beanstalk fills in from AWS Secrets Manager
-// (secret "srca/db-credentials"). Its value is the secret's JSON text:
-//   {"username":"...","password":"...","host":"...","port":"5432","dbname":"srca"}
-//
-// On your laptop: there is no DB_SECRET, so it falls back to separate
-// variables (DB_HOST, DB_USER, ...) or local defaults. Never hard-code the
-// real AWS password in this file.
+//db.js - connects the website to our Postgres database on RDS
+//Every file that needs the database uses this one connection
 
-const knex = require('knex');
+let knex = require('knex');
 
-// Read the Secrets Manager JSON if Beanstalk provided it
+//On AWS, Beanstalk gives us DB_SECRET from Secrets Manager (srca/db-credentials)
+//It's JSON with the username, password, host, port, and dbname
+//On your laptop there's no DB_SECRET, so it uses DB_HOST, DB_USER, etc. instead
+//DON'T put the real password in this file
 let secret = {};
 if (process.env.DB_SECRET) {
   try {
     secret = JSON.parse(process.env.DB_SECRET);
   } catch (err) {
-    console.error('DB_SECRET is set but is not valid JSON');
+    console.log('DB_SECRET is set but it is not valid JSON');
   }
 }
 
-// Use SSL when talking to RDS. Local Postgres (localhost, 127.0.0.1, or a
-// socket folder) usually has no SSL. DB_SSL=true/false overrides the guess.
+//RDS needs SSL but Postgres on your laptop usually doesn't
+//Set DB_SSL to true or false if you need to change that
 const host = secret.host || process.env.DB_HOST || 'localhost';
 const isLocal = ['localhost', '127.0.0.1'].includes(host) || host.startsWith('/');
 const onAws = process.env.DB_SSL ? process.env.DB_SSL === 'true' : !isLocal;
@@ -35,7 +30,7 @@ const db = knex({
     user: secret.username || process.env.DB_USER || 'postgres',
     password: secret.password || process.env.DB_PASSWORD,
     database: secret.dbname || process.env.DB_NAME || 'srca',
-    // RDS requires an encrypted connection; local Postgres usually doesn't
+    //SSL for RDS, no SSL for local
     ssl: onAws ? { rejectUnauthorized: false } : false
   },
   pool: { min: 0, max: 5 }

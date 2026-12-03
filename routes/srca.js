@@ -5,6 +5,7 @@ const inquiryOptions = require('./inquiry-options');
 const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
 const db = require('../db');
 const fieldPhotos = require('../fieldPhotos');
+const bcrypt = require('bcryptjs');
 
 const ses = new SESClient({ region: process.env.SES_REGION || 'ap-southeast-2' });
 
@@ -26,10 +27,6 @@ const demoUsers = {
   'editor@srca.org': { password: 'editor123', role: 'editor', name: 'Field Editor' },
   'viewer@srca.org': { password: 'viewer123', role: 'viewer', name: 'Read-only Viewer' }
 };
-// Local demo member accounts live only for this server process. Passwords are
-// hashed even in the prototype; replace this array with Knex-backed accounts.
-// TODO: Replace with Knex PostgreSQL query
-const memberAccounts = [];
 const staffRoles = ['admin', 'editor', 'viewer'];
 const pillars = ['Education', 'Basic Human Needs', 'Job Creation'];
 
@@ -44,16 +41,9 @@ function requireEditor(req, res, next) {
   if (!['admin', 'editor'].includes(req.session.user.role)) return res.status(403).send('Your viewer role cannot change records.');
   next();
 }
-function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
-  return { salt, hash: crypto.scryptSync(password, salt, 64).toString('hex') };
-}
-function passwordsMatch(password, account) {
-  const candidate = Buffer.from(hashPassword(password, account.salt).hash, 'hex');
-  const stored = Buffer.from(account.passwordHash, 'hex');
-  return candidate.length === stored.length && crypto.timingSafeEqual(candidate, stored);
-}
+//Saves the donor in the session so they stay signed in
 function setMemberSession(req, res, account) {
-  req.session.user = { email: account.email, name: account.name, role: 'member' };
+  req.session.user = { contactId: account.contactId, email: account.email, name: account.name, role: 'member' };
   res.cookie('srca_role', 'member', { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 8 * 60 * 60 * 1000 });
   req.session.save(() => res.redirect('/account'));
 }
@@ -261,6 +251,7 @@ router.get('/account', (req, res) => {
   if (!req.session.user) return res.redirect('/signin');
   res.render('account', { title: 'My Account', error: null, staffError: null, notice: null, user: req.session.user });
 });
+//ROUTE: POST /account/register (make a new donor account)
 router.post('/account/register', (req, res) => {
   const name = String(req.body.name || '').trim().replace(/\s+/g, ' ');
   const email = String(req.body.email || '').trim().toLowerCase();
@@ -273,28 +264,79 @@ router.post('/account/register', (req, res) => {
   if (name.length < 2 || name.length > 100 || !validEmail || password.length < 10 || password.length > 200) {
     return res.status(400).render('account', { title: 'Sign In', user: null, notice: null, staffError: null, error: 'Add your name, a valid email, and a password between 10 and 200 characters.' });
   }
-  if (memberAccounts.some(account => account.email === email)) {
-    return res.status(409).render('account', { title: 'Sign In', user: null, notice: null, staffError: null, error: 'An account already exists for that email. Please sign in instead.' });
-  }
-  const credentials = hashPassword(password);
-  const privacyAcceptedAt = new Date().toISOString();
-  const account = {
-    id: crypto.randomUUID(), name, email, salt: credentials.salt, passwordHash: credentials.hash,
-    createdAt: privacyAcceptedAt, privacyAcceptedAt, privacyPolicyVersion: '2026-12-02'
-  };
-  // TODO: Replace with Knex PostgreSQL query; persist privacyAcceptedAt and privacyPolicyVersion with the account.
-  memberAccounts.push(account);
-  setMemberSession(req, res, account);
+
+  bcrypt.hash(password, 12)
+    .then((passwordHash) => {
+      //Do both inserts together so we never end up with half an account
+      return db.transaction((trx) => {
+        //Add them as a donor contact. If the email is already a contact, just update the name
+        return trx('contact')
+          .insert({ name: name, email: email, contact_type: 'donor' })
+          .onConflict('email')
+          .merge(['name'])
+          .returning('contact_id')
+          .then((rows) => {
+            const contactId = rows[0].contact_id;
+            //Stop if this contact already has an account
+            return trx('supporter_account').where({ contact_id: contactId }).first()
+              .then((existing) => {
+                if (existing) {
+                  throw new Error('ACCOUNT_EXISTS');
+                }
+                return trx('supporter_account').insert({ contact_id: contactId, password_hash: passwordHash });
+              })
+              .then(() => contactId);
+          });
+      });
+    })
+    .then((contactId) => {
+      setMemberSession(req, res, { contactId: contactId, name: name, email: email });
+    })
+    .catch((err) => {
+      //23505 means two sign-ups for the same email came in at the same time
+      if (err.message === 'ACCOUNT_EXISTS' || err.code === '23505') {
+        return res.status(409).render('account', { title: 'Sign In', user: null, notice: null, staffError: null, error: 'An account with this email already exists.' });
+      }
+      console.log('Error creating account:', err);
+      res.status(500).render('account', { title: 'Sign In', user: null, notice: null, staffError: null, error: 'Something went wrong. Please try again.' });
+    });
 });
+//ROUTE: POST /account/login (donor sign in)
 router.post('/account/login', (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
-  // TODO: Replace with Knex PostgreSQL query
-  const account = memberAccounts.find(item => item.email === email);
-  if (!account || !passwordsMatch(password, account)) {
-    return res.status(400).render('account', { title: 'Sign In', user: null, notice: null, staffError: null, error: 'Email or password was not recognized. New here? Create a donor account.' });
-  }
-  setMemberSession(req, res, account);
+  const wrongLogin = 'Email or password was not recognized. New here? Create a donor account.';
+
+  //Find the contact and their account by email
+  db('contact')
+    .join('supporter_account', 'contact.contact_id', 'supporter_account.contact_id')
+    .select('contact.contact_id', 'contact.name', 'contact.email', 'supporter_account.account_id', 'supporter_account.password_hash')
+    .where('contact.email', email)
+    .first()
+    .then((account) => {
+      if (!account) {
+        return null;
+      }
+      //Check the password against the hash
+      return bcrypt.compare(password, account.password_hash)
+        .then((matches) => (matches ? account : null));
+    })
+    .then((account) => {
+      if (!account) {
+        return res.status(400).render('account', { title: 'Sign In', user: null, notice: null, staffError: null, error: wrongLogin });
+      }
+      //Save when they last signed in, then sign them in
+      return db('supporter_account')
+        .where({ account_id: account.account_id })
+        .update({ last_login_at: db.fn.now() })
+        .then(() => {
+          setMemberSession(req, res, { contactId: account.contact_id, name: account.name, email: account.email });
+        });
+    })
+    .catch((err) => {
+      console.log('Error signing in:', err);
+      res.status(500).render('account', { title: 'Sign In', user: null, notice: null, staffError: null, error: 'Something went wrong. Please try again.' });
+    });
 });
 router.get('/logout', (req, res) => {
   req.session.destroy(() => {
