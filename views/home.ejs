@@ -1,4 +1,5 @@
-<!-- Public landing page: mission, featured work, impact highlights, and paths to learn more or get involved. -->
+<!-- This EJS file builds the public homepage. It combines static mission and organization copy, image/feature cards, navigation derived from the current session, and links to the site's deeper pages. The page is server-rendered, so EJS conditionals are evaluated before the browser receives the document. -->
+<!-- The homepage's editorial impact highlights are intentionally not live database totals. Verified figures belong on the impact page, where the server applies review rules. Links to Contact or Get Involved only navigate; they do not create an inquiry until a separate POST form is submitted. The small inline script at the bottom controls presentation such as the hero slideshow and does not persist information. -->
 <!doctype html>
 <html lang="en">
 <head>

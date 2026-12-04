@@ -1,9 +1,10 @@
-<!-- EJS account page: the server passes the current session user and any validation messages into this template. EJS control blocks choose which screen to render; the account POST routes handle authentication and database writes. -->
+<!-- This EJS template renders both the public account/sign-in page and the signed-in account landing view. The GET route supplies `user`, validation messages, and the page title. EJS runs its conditionals on the server before sending HTML: `<% ... %>` executes logic, `<%= ... %>` prints escaped text, and `<%- include(...) %>` inserts shared trusted markup. -->
+<!-- The form actions below implement separate workflows. A member sign-in POST reads a contact-linked supporter account and checks its password hash; registration validates privacy consent, hashes the password, and transactionally creates/links contact and supporter_account rows. Staff sign-in follows a different demo flow that eventually sets an employee role in the session. The template only collects values and chooses what to show; authentication, authorization, and database writes happen in the route handlers. -->
 <%- include('partials/head', { title }) %>
 <%- include('partials/nav') %>
 
 <main id="main" class="srca-page srca-account-page">
-  <!-- READ / signed-in member: when the session already contains a member, show their account landing view instead of registration forms. -->
+  <!-- READ / member landing state: if the server passed a user object whose role is member, show that person's account identity and links. The value comes from the session established after a successful member sign-in or registration. This branch prevents a signed-in member from seeing registration forms again; it does not query or modify the database by itself. -->
   <% if (user && user.role === 'member') { %>
     <section class="srca-account-welcome">
       <p class="eyebrow"><span></span> Donor &amp; member space</p>
@@ -12,7 +13,7 @@
       <div class="srca-account-actions"><a class="srca-primary-button" href="/our-work">Explore our work</a><a class="srca-outline-button" href="/logout">Sign out</a></div>
       <p class="srca-account-note">Donations and payment details are not collected here.</p>
     </section>
-  <!-- Staff session: keep staff and donor/member access separate and link staff to the admin dashboard. -->
+  <!-- READ / staff landing state: a non-member session user is treated as staff for display and is offered the admin dashboard link. Staff and supporter roles are deliberately distinct because the staff routes have different permissions. The route guards, not this link, enforce whether a user can open or change admin data. -->
   <% } else if (user) { %>
     <section class="srca-account-welcome">
       <p class="eyebrow"><span></span> Supporter accounts</p>
@@ -20,7 +21,7 @@
       <p>Donor and member accounts are separate from employee access. Sign out of the staff workspace before creating a supporter account.</p>
       <div class="srca-account-actions"><a class="srca-primary-button" href="/admin">Admin Dashboard</a><a class="srca-outline-button" href="/logout">Sign Out</a></div>
     </section>
-  <!-- Signed-out visitor: show separate sign-in and account-creation forms, plus the staff sign-in panel. -->
+  <!-- Anonymous state: when there is no current user object, render member sign-in, member account creation, and the separate staff sign-in disclosure. Each branch submits to its own route, so donor/supporter credentials cannot be used as staff credentials and vice versa. Error messages are escaped and announced to screen readers. -->
   <% } else { %>
     <section class="srca-account-intro">
       <p class="eyebrow"><span></span> One sign-in page</p>
@@ -30,7 +31,7 @@
     </section>
 
     <div class="srca-account-forms">
-      <!-- READ/authenticate: POST /account/login looks up the supporter account and verifies its password hash. This form does not create an account. -->
+      <!-- READ/authenticate / member sign-in form: the email and password fields are sent to POST /account/login. That route normalizes the email, reads the contact/supporter_account rows, checks the submitted password against the stored bcrypt hash, updates last_login_at, and starts a member session. This form does not create or change the account record. -->
       <section class="srca-form-card" aria-labelledby="member-login-title">
         <p class="eyebrow"><span></span> Returning supporter</p>
         <h2 id="member-login-title">Sign in</h2>
@@ -45,7 +46,7 @@
         </form>
       </section>
 
-      <!-- CREATE / supporter account: POST /account/register validates name, email, password, and privacy consent; it creates or links the contact and stores a password hash in supporter_account. The browser's required/minlength rules improve the form, while the server repeats validation. -->
+      <!-- CREATE / supporter registration form: the visitor submits name, email, password, and an explicit privacy-consent value to POST /account/register. The route repeats every validation server-side, hashes the password, and wraps contact creation/reuse plus supporter_account insertion in one transaction. HTML required/minlength attributes guide normal browser use but can be bypassed, so they do not replace route validation. -->
       <section class="srca-form-card" aria-labelledby="member-register-title">
         <p class="eyebrow"><span></span> New to SR&amp;C?</p>
         <h2 id="member-register-title">Create an account</h2>
@@ -68,10 +69,10 @@
           </div>
         </form>
       </section>
-      <!-- This prototype creates supporter profiles only; no donation payment is processed here. -->
+      <!-- Product boundary: creating a supporter profile stores contact/login data only. No charge, donation row, payment reference, or bank/card information is created by this account page. A future payment workflow would need its own authorized payment provider integration and should not infer a completed donation from account registration. -->
       <p class="srca-account-note">This site does not collect donations or payment details.</p>
     </div>
-    <!-- Staff sign-in is a different POST flow. /login checks employee credentials and starts the verification step before creating a staff session. -->
+    <!-- Staff authentication form: this disclosure submits to POST /login, not the supporter route. The current implementation uses demonstration credentials and a fixed pilot verification step, so it is not production identity management. The POST handler validates the first step and records a pending session state; the verification page then completes the demonstration flow and assigns the staff role used by admin route guards. -->
     <details class="srca-staff-access" <%= staffError ? 'open' : '' %>>
       <summary><span><strong>SR&amp;C staff sign in</strong><small>Employee access · verification required</small></span><span class="srca-staff-toggle" aria-hidden="true">+</span></summary>
       <div class="srca-staff-panel" aria-labelledby="staff-sign-in">

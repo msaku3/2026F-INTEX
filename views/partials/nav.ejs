@@ -1,4 +1,5 @@
-<!-- Shared navigation partial: index.js middleware supplies currentPath and user for each request. EJS highlights the active route and shows staff, member, or guest links based on the signed-in session. These links are navigation only; protected routes still enforce access on the server. -->
+<!-- Shared navigation partial: index.js middleware supplies currentPath and user for each rendered response. The links are common HTML used by multiple page templates, so a destination or label change here applies across those pages. EJS compares currentPath to each route and adds an active class for visual indication; the class does not alter routing or permissions. -->
+<!-- The conditional below chooses which account links to show for staff, member, or anonymous visitors. It is a user-interface choice only. Admin routes call server-side role guards even if a visitor manually enters /admin or crafts a request, so hiding a staff link is not the security control. -->
 <header class="site-header srca-header">
   <div class="nav-wrap">
     <a class="brand" href="/" aria-label="Solomon Rise and Care Association home">

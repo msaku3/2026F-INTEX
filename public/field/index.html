@@ -26,7 +26,9 @@
     @media(min-width:700px){main{padding:22px 24px 85px}.nav{position:sticky;bottom:0}.page-head h1{font-size:26px}.panel{padding:16px}}
     @media(max-width:390px){.staff{max-width:75px}.topbar{padding-inline:10px}.fields-2{grid-template-columns:1fr}.page-head{align-items:stretch;flex-direction:column}.page-head .button{width:100%}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-    /* Friendly, field-first pilot styling */
+    /* Base pilot design: these declarations set the app's colors, type, and reusable surfaces before individual
+       screens are styled. The palette and spacing support outdoor/mobile use, but CSS only changes presentation;
+       form validation and local/network data behavior are defined in the JavaScript below. */
     body{background:#eaf2f3;color:var(--ink)}
     .app{width:min(100%,520px);background:var(--bg);box-shadow:0 0 36px rgba(15,64,80,.08)}
     .topbar{padding:10px 15px;background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
@@ -87,7 +89,9 @@
     .photo-actions{display:flex;gap:8px;flex-wrap:wrap}.photo-actions .button{flex:1;min-width:130px}.photo-tile{position:relative;display:grid;gap:5px;width:78px}.photo-tile img{width:78px;height:78px;object-fit:cover;border:1px solid var(--line);border-radius:10px}.photo-remove{padding:4px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#953c36;font-size:10px}
     .camera-dialog{width:min(560px,calc(100% - 24px));max-width:none;padding:0;border:0;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 18px 60px rgba(8,35,48,.35)}.camera-dialog::backdrop{background:rgba(12,32,41,.72)}.camera-panel{display:grid;gap:12px;padding:16px}.camera-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.camera-heading h2{margin:0;color:#084973;font-size:17px}.camera-video{display:block;width:100%;max-height:65dvh;min-height:190px;object-fit:cover;border-radius:12px;background:#102b35}.camera-status{min-height:18px;margin:0;color:var(--muted);font-size:11px}.camera-actions{display:flex;gap:8px}.camera-actions .button{flex:1}
   
-    /* SR&C website visual theme */
+    /* Website theme layer: these values align the standalone Field PWA with the public SR&C website palette so
+       workers recognize the same brand across desktop pages and mobile forms. Later screen-specific rules can
+       override a token, but changing this group updates multiple app surfaces together. */
     body{background:#FAF7EF;color:#263746}
     .app{background:#FAF7EF;box-shadow:0 0 36px rgba(8,73,115,.08)}
     .topbar{background:#084973;color:#fff;border-bottom:3px solid #078D8C}
@@ -138,7 +142,9 @@
     .admin-note{border-left:3px solid #FFC20A;border-radius:4px;background:#F5EFDF;color:#586A70}
     @media(max-width:390px){.brand img{width:44px}.page-head h1{font-size:23px}}
   
-    /* Brand polish: match the SR&C website typography and simple square forms */
+    /* Brand refinement: adjust headings, buttons, and controls to the website's typography and simple square form
+       language. These rules are intentionally visual-only, so a button's style does not determine whether its
+       corresponding data action is permitted or successfully saved. */
     body{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
     h1,h2,h3,.panel-title,.quick strong,.record h2,.project-row strong,.resource-row strong{font-family:'Arial Narrow','Roboto Condensed',Arial,sans-serif}
     .login{background:linear-gradient(180deg,#E2F1EE 0,#FAF7EF 46%,#F5EFDF 100%)}
@@ -158,7 +164,8 @@
     @media(max-width:390px){.brand img{width:45px;height:30px}.app-name{font-size:14px}.login-logo{width:min(100%,250px);height:118px}}
     @media(max-width:350px){.staff{display:none}}
   
-    /* SR&C palette and clean sans-serif type */
+    /* Additional palette refinements: clean sans-serif text and SR&C color tokens keep labels readable at phone
+       sizes. The visual tokens are reused rather than repeating literal colors across each component. */
     body,button,input,select,textarea,h1,h2,h3,.panel-title,.quick strong,.record h2,.project-row strong,.resource-row strong,.login-card h1,.app-name{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
     body{background:#FAF7EF;color:#263746}
     .topbar{background:#084973;border-bottom:4px solid #078D8C;color:#fff}
@@ -203,7 +210,8 @@
     .admin-mode .admin-note{border-left-color:#F3620F;background:#FFF3E9}
     @media(max-width:390px){.page-head h1{font-size:24px}.button{box-shadow:none}}
   
-    /* Softer website-matched headings */
+    /* Heading layer: soften the title treatment to match the public site's editorial pages while preserving the
+       app's strong contrast and hierarchy between page titles and card headings. */
     body,button,input,select,textarea,h1,h2,h3,.panel-title,.quick strong,.record h2,.project-row strong,.resource-row strong,.login-card h1,.app-name{
       font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
     }
@@ -219,7 +227,8 @@
     .faq-list summary{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:14px;font-weight:700}
     @media(max-width:390px){.page-head h1{font-size:27px}.panel-title,.record h2,.project-row strong,.resource-row strong,.quick strong{font-size:15px}}
   
-    /* Page titles match the SR&C website Profile and Help headings */
+    /* Page-title layer: match Profile/Help to the website heading family and reduce title size on narrow phones.
+       The media query changes only font sizing; it does not alter which screen or text is shown. */
     .page-head h1{
       color:#084973;
       font-family:'Arial Narrow','Roboto Condensed',Arial,sans-serif;
@@ -262,7 +271,8 @@
     .agenda-edit-message{margin:8px 0 0;color:#c54a0a;font-size:12px}
     .agenda-edit-message:empty{margin:0}
   
-    /* Give the workspace a visible teal brand surface */
+    /* Workspace surface: add the teal brand accent to separate the app header from scrollable screen content.
+       This rule is a visual boundary, not a sticky data/sync indicator. */
     :root{--bg:#E2F1EE}
     body{background:#D8ECE8}
     .app,main{background:#E2F1EE}
@@ -273,7 +283,8 @@
     .login-card{background:#fff}
     .pilot-credentials{background:#E2F1EE}
   
-    /* App-first phone layout: solid colors, edge-to-edge on phones */
+    /* Mobile-first layout: remove unnecessary page framing on phones, preserve usable side padding, and let the
+       workspace use the screen width. Narrow-device rules below adapt grids and controls without changing form data. */
     body{min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#084973}
     .login{width:min(390px,100vw);height:min(844px,calc(100dvh - 40px));min-height:600px;margin:auto;padding:18px;border:8px solid #163B4F;border-radius:36px;overflow:hidden;background:#078D8C}
     .login-card{width:100%;max-width:340px}
@@ -291,7 +302,8 @@
       .nav{position:fixed;right:0;bottom:0;left:0;width:auto}
     }
   
-    /* Keep the tab bar fixed while only the page content scrolls */
+    /* Navigation behavior: pin the bottom tab bar to the device viewport while the content panel scrolls. The
+       app adds safe-area spacing for phones with a home indicator so actions remain visible and tappable. */
     .app{overflow:hidden}
     main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;padding-bottom:112px}
     .nav{position:absolute;z-index:10;right:0;bottom:0;left:0;width:100%;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:transparent}
@@ -348,15 +360,15 @@
   </style>
 </head>
 <body>
-  <!-- Single-page PWA: the app switches between these screens without a full-page reload. -->
-  <!-- Sign-in screen: pilot IDs and PINs are checked in browser code for the demo; this is not the server's user authentication system. -->
+  <!-- The Field PWA is a single-page interface: its screen sections are all part of this document, and JavaScript changes which section has the active class rather than requesting a new HTML page for every tab. This allows a field worker to move between Today, Records, Help, and Profile while the app keeps a local working copy. -->
+  <!-- DEMO sign-in: this screen collects a pilot ID and PIN, but the browser checks them against demonstration constants in this same file. This is useful for a class/pilot preview, but it does not authenticate a real employee on the server, establish a secure staff identity, or prevent someone from inspecting client code. Never treat this screen as production security. -->
   <section class="login" id="login-screen" aria-labelledby="login-title">
     <div class="login-card"><img id="login-logo" class="login-logo" src="src-logo.png" alt="Solomon Rise and Care logo"><h1 id="login-title">SR&amp;C Field</h1><p>Sign in to add a project update.</p><form class="login-form" id="login-form"><div class="field"><label for="staff-id">Staff ID</label><input id="staff-id" required autocomplete="username" placeholder="Staff ID"></div><div class="field"><label for="staff-pin">PIN</label><input id="staff-pin" required type="password" inputmode="numeric" minlength="4" maxlength="8" autocomplete="current-password" placeholder="PIN"></div><button class="button full" type="submit">Sign in</button></form></div>
   </section>
   <div class="app" id="app" hidden>
     <header class="topbar"><div class="brand"><img id="header-logo" src="" alt=""><div class="app-name">SR&amp;C Field</div></div><div class="top-right"><span class="staff" id="staff-label"></span><span class="offline-badge" id="connection">ONLINE</span><button class="signout" id="signout" type="button">Sign out</button></div></header>
     <main>
-      <!-- Admin overview summarizes only the records and unanswered questions cached on this phone. -->
+      <!-- READ / local pilot overview: this screen summarizes the records and questions currently available to this browser profile. Its counts come from device storage and may not reflect other phones or the central database until synchronization succeeds. It is a demonstration overview, not the authoritative staff admin dashboard on the website. -->
       <section class="screen" id="admin-screen">
         <div class="page-head"><div><h1>Admin overview</h1><p>See staff updates, today's checklists, and open questions.</p></div></div>
         <div class="admin-note">Pilot admin view · data is stored on this phone</div>
@@ -364,7 +376,7 @@
         <div class="panel"><div class="panel-title">Today’s staff checklist <small>Marked tasks</small></div><div class="record-list" id="admin-checklist"></div></div><div class="panel"><div class="panel-title">Recent staff activity <small>Most recent first</small></div><div class="record-list" id="admin-activity"></div></div>
         <div class="quick-grid"><button class="quick" data-go="records"><strong>View staff updates</strong><span>Open, edit, or review saved records</span></button><button class="quick" data-go="help"><strong>Answer questions</strong><span>Open the staff question inbox</span></button></div>
       </section>
-      <!-- Staff Today screen contains the date, daily checklist, note area, and shortcuts to create or review updates. -->
+      <!-- Today workspace: the date, checklist, notes, and shortcuts are rendered here. Checklist completion and daily notes are scoped to the current demo staff ID and local date; tapping a shortcut changes screens, while a field update is separately created from the data-entry form. Local checklist/note storage is not synchronized to the public website. -->
       <section class="screen active" id="today-screen">
         <div class="page-head"><div><h1 id="welcome">Today</h1><p id="today-date"></p><p>Your to-do list, notes for the day, and a quick way to start a new update.</p></div><div class="today-actions"><button class="agenda-icon new-update-icon" aria-label="New update" title="New update" type="button" data-go="field"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></button><button class="agenda-icon saved-records-icon" aria-label="Saved records" title="Saved records" type="button" data-go="records"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div></div>
         <div class="today-progress"><p class="progress-copy">Check off each task below. Your progress updates as you go.</p><div class="progress-meta"><span>Checklist complete</span><span id="agenda-progress-count">0 / 4</span></div><div class="progress-track" id="agenda-progress-track" role="progressbar" aria-label="Today’s checklist progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div class="progress-fill" id="agenda-progress"></div></div><p class="progress-foot" id="agenda-progress-message">Mark a task when you finish it.</p></div>
@@ -382,7 +394,7 @@
         <div class="panel"><div class="panel-title">Daily notes <small>Saved on this phone</small></div><textarea id="daily-notes" class="daily-note" maxlength="1000" placeholder="Add a note for your day"></textarea><p id="notes-saved" class="saved-msg"></p></div>
       </section>
 
-      <!-- Field update form collects project metrics, consent, GPS, and optional photos before a local save. -->
+      <!-- CREATE / Field update form: workers select a project/category, enter applicable measurements, add notes/location, and optionally attach photos. Submitting validates required consent/location rules and first writes the record to browser storage with a queued sync state. When the device has connectivity and a configured endpoint, JavaScript later sends the same record and attached images to the server for pending review. The form itself does not immediately guarantee a database save. -->
       <section class="screen" id="field-screen">
         <div class="page-head"><div><h1>Field update</h1><p>Save updates and photos on this phone, even without internet.</p><p class="photo-consent-note"><strong>* Only take or share photos with consent from everyone pictured. For children, get consent from a parent or guardian.</strong></p></div></div>
         <form class="form" id="entry-form">
@@ -412,9 +424,9 @@
         </form>
       </section>
 
-      <!-- Saved records screen reads browser storage and provides local edit/delete controls; its local deletion does not remove a server record. -->
+      <!-- READ/UPDATE/DELETE / local records: this panel renders entries stored by this browser and provides controls to reopen or remove a local copy. Editing saves a new local revision that can be queued for server submission. Deleting here removes the device's copy only; it is not a database DELETE and cannot erase a submission already received by the office. The status text distinguishes queued, sent-for-review, and conflict cases. -->
       <section class="screen" id="records-screen"><div class="page-head"><div><h1>Saved records</h1><p>Tap a record to see its details. Use the pencil to edit or the trash icon to delete. A clock means the record is waiting to upload when you have a mobile signal or Wi-Fi.</p><p class="record-order">Most recently saved records appear first.</p></div></div><div class="record-list" id="record-list"></div><button class="button field-icon-button records-new-update" type="button" data-go="field"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>New update</span></button></section>
-      <!-- Help screen combines static office contact details with the Field app question/answer workflow. -->
+      <!-- Help and question workflow: contact details are static text, while the question form creates a distinct staff_question message. The PWA stores a question locally first, assigns a client UUID, and retries the same ID until the server acknowledges it. Admin/editor answers are saved centrally and appear in this screen the next time question sync fetches them. These staff questions are separate from public Contact page inquiries. -->
       <section class="screen" id="help-screen">
         <div class="page-head"><div><h1>Help</h1><p>Common questions, plus a place to ask the office for help.</p></div></div>
         <div class="panel"><div class="panel-title">Frequently asked questions</div><div class="faq-list">
@@ -428,7 +440,7 @@
         <div class="panel" id="my-question-panel"><div class="panel-title">My questions</div><div class="record-list" id="my-questions-list"></div></div>
         <div class="panel contact-card"><div class="panel-title">SR&amp;C contact information</div><p><strong>Office</strong><br>Unit F, Ace Compound, Kukum Highway<br>Honiara, Solomon Islands</p><p><strong>Mail</strong><br>PO Box 739, Honiara, Solomon Islands</p><p><strong>Phone</strong><br><a href="tel:+6777150132">+677 715 0132</a><br><a href="tel:+6777566868">+677 756 6868</a></p><p><strong>Email</strong><br><a href="mailto:solomonriseandcare@gmail.com">solomonriseandcare@gmail.com</a></p></div>
       </section>
-      <!-- Profile screen reports the browser storage/sync state and renders photo previews already saved on this phone. -->
+      <!-- Profile diagnostics: the values shown here are assembled from the current browser session and local records. They explain which local storage method is working and whether the app has a configured upload route; they are not a live AWS health monitor. Saved-photo previews are made from local Blob objects, so seeing a preview on this screen proves only that a local copy exists, not that S3 or the admin website received it. -->
       <section class="screen" id="profile-screen"><div class="page-head"><div><h1>Profile</h1><p>Your staff ID, what's saved on this phone, and if it's synced.</p></div></div><div class="panel"><dl class="profile-meta"><dt>Staff ID</dt><dd id="profile-staff"></dd><dt>Saved records</dt><dd id="profile-record-count">0</dd><dt>On this phone</dt><dd id="storage-status">Starting</dd><dt>Sync</dt><dd id="profile-sync">Not connected</dd></dl></div><div class="panel"><div class="panel-title">Saved photos</div><div id="saved-photos" class="photo-gallery"></div><p id="no-photos" class="small">Photos from saved field entries appear here.</p></div><div class="panel contact-card"><div class="panel-title">SR&amp;C contact information</div><p><strong>Office</strong><br>Unit F, Ace Compound, Kukum Highway<br>Honiara, Solomon Islands</p><p><strong>Mail</strong><br>PO Box 739, Honiara, Solomon Islands</p><p><strong>Phone</strong><br><a href="tel:+6777150132">+677 715 0132</a><br><a href="tel:+6777566868">+677 756 6868</a></p><p><strong>Email</strong><br><a href="mailto:solomonriseandcare@gmail.com">solomonriseandcare@gmail.com</a></p></div></section>
     </main>
     <nav class="nav" aria-label="Main navigation"><div class="nav-inner" id="nav-inner"><button class="active" data-screen="today" data-role="staff"><span class="nav-mark">T</span>Today</button><button data-screen="records" data-role="staff"><span class="nav-mark">R</span>Records</button><button data-screen="help" data-role="staff"><span class="nav-mark">?</span>Help</button><button data-screen="admin" data-role="admin" class="hidden"><span class="nav-mark">A</span>Overview</button><button data-screen="records" data-role="admin" class="hidden"><span class="nav-mark">R</span>Activity</button><button data-screen="help" data-role="admin" class="hidden"><span class="nav-mark">?</span>Questions</button><button data-screen="profile"><span class="nav-mark">M</span>Profile</button></div></nav>
@@ -443,12 +455,17 @@
   </dialog>
   <script>
     'use strict';
+    // This script is the PWA's client-side controller. It owns browser-only demo sign-in, screen changes, local
+    // CRUD operations, form validation, photo preparation, and synchronization requests. It never connects to
+    // PostgreSQL directly; all central storage goes through the same-origin Express APIs configured below.
     // Pilot IDs are checked in this browser only; they do not authenticate the API requests to the server.
     // These sample credentials only choose the pilot staff/admin screens in this browser; API access is not authenticated by these values.
     const PILOT_ID='PILOT01';
     const PILOT_PIN='2468';
     const ADMIN_ID='ADMIN01';
     const ADMIN_PIN='8642';
+    // These relative URLs bridge the current page origin to the server. This means localhost uses its local
+    // Express server and the deployed site uses its deployed server without a separate hard-coded hostname.
     const SYNC_ENDPOINT='/api/field-entries'; // Express route in fieldEntries.js
     const QUESTIONS_ENDPOINT='/api/field-questions'; // Shared staff Q&A API
     const DB_NAME='srca-field-records';
@@ -462,15 +479,20 @@
     let gps=null;
     let previewUrls=[];
     let cameraStream=null;
-    // Short DOM lookup helper keeps later screen handlers readable; this line copies the sign-in logo to the app header.
+    // Short DOM lookup helper: each caller supplies a CSS selector and gets the first matching element. The page
+    // has fixed IDs for its controls, so later handlers can use concise selectors instead of repeating document calls.
     const $=q=>document.querySelector(q);
+    // Reuse the same logo asset on the app header and sign-in card so branding remains consistent after login.
     $('#header-logo').src=$('#login-logo').src;
     // Date-scoped storage keys keep each staff member's agenda and notes separate by day.
     const dayKey=()=>new Date().toLocaleDateString('en-CA');
     const agendaKeyFor=(id,date=dayKey())=>`srca-agenda-${id}-${date}`;
     const agendaKey=()=>agendaKeyFor(staffId,dayKey());
     const defaultAgendaTasks=['Check today’s assigned visits','Record project updates','Add photos if needed','Review saved entries'];
-    // Normalize saved checklist data and cap user-created tasks at the supported maximum.
+    // Validate checklist data read from local storage. Old versions or manually modified browser data may have
+    // missing properties or invalid values, so return a predictable shape before anything attempts to render it.
+    // Keep only non-empty string tasks, cap the list at twelve, and create one Boolean done value per task; if the
+    // stored object is unusable, use the known default tasks with all completion flags false.
     function normalizeAgenda(value){
       if(Array.isArray(value))return{tasks:[...defaultAgendaTasks],done:defaultAgendaTasks.map((_,i)=>Boolean(value[i]))};
       if(value&&Array.isArray(value.tasks)&&Array.isArray(value.done)){
@@ -496,30 +518,56 @@
     let memoryValues={};
     // sessionStorage may also be blocked; this variable preserves sign-in only until the page is closed.
     let currentSession='';
-    // IndexedDB is the preferred offline database; localStorage and in-memory arrays are fallback layers for restricted browsers.
-    // Create or upgrade two local object stores. The phone-generated id is the key so a retry updates the same item.
+    // IndexedDB is the preferred browser database because it can store structured records and Blob objects more
+    // naturally than localStorage. The app falls back to localStorage for older/restricted environments and to
+    // in-memory arrays only when persistent storage is blocked; the latter is lost when the page closes. This
+    // selection is a device storage decision, not a connection to PostgreSQL or AWS.
+    // openDb() requests schema version 2 and creates record/question object stores only if they do not already
+    // exist. Each store uses the client-generated `id` as keyPath so an UPDATE replaces the same local item rather
+    // than appending a duplicate. IndexedDB reports upgrade/success/error asynchronously through request events.
     const openDb=()=>new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,2);request.onupgradeneeded=()=>{const database=request.result;if(!database.objectStoreNames.contains('records'))database.createObjectStore('records',{keyPath:'id'});if(!database.objectStoreNames.contains('questions'))database.createObjectStore('questions',{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);request.onblocked=()=>reject(new Error('Database upgrade is blocked'))});
-    // Convert a photo Blob to an encoded data URL for localStorage, which cannot hold raw Blob objects.
+    // localStorage accepts text values, not binary Blob instances. FileReader asynchronously converts a Blob
+    // into a data URL string so the fallback can serialize it with JSON. The returned Promise lets save code
+    // wait until conversion finishes; reader errors reject it so the form can show a clear storage failure.
     const fileToDataUrl=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob)});
-    // Decode an image data URL back into a Blob when the record is read from localStorage.
+    // Reverse fileToDataUrl when localStorage-backed records are loaded. Split the MIME header from the base64
+    // body, decode the body into bytes, then construct a Blob with the recovered MIME type so preview and upload
+    // code can use the same interface it uses for files restored from IndexedDB.
     const dataUrlToBlob=data=>{const [head,body]=data.split(',');const mime=(head.match(/data:([^;]+)/)||[])[1]||'image/jpeg';const raw=atob(body);const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new Blob([bytes],{type:mime})};
-    // Use memory values when available, then localStorage, and finally the supplied fallback if browser storage is blocked.
+    // READ a key/value setting from the memory fallback first, then localStorage, then the caller's default. The
+    // explicit hasOwnProperty check distinguishes a stored empty string from a missing key. Browser privacy modes
+    // may throw when accessing localStorage, so a read failure returns the fallback instead of crashing the app.
     const readLocal=(key,fallback=null)=>{if(Object.prototype.hasOwnProperty.call(memoryValues,key))return memoryValues[key];try{return localStorage.getItem(key)??fallback}catch(err){return fallback}};
-    // Write string values to the memory fallback and attempt localStorage without crashing in restricted browsers.
+    // UPDATE a small text setting in both the current-memory cache and, if allowed, localStorage. String(value)
+    // normalizes numbers/objects into the text format that localStorage supports; storage exceptions are caught
+    // because the memory copy remains usable for the current page session.
     const writeLocal=(key,value)=>{memoryValues[key]=String(value);try{localStorage.setItem(key,String(value))}catch(err){}};
-    // Read a JSON string from local storage and parse it into an array for legacy record storage.
+    // READ a legacy array stored as JSON text. Parsing is centralized so record/question helpers share the same
+    // format; callers still handle malformed JSON because older or manually edited browser data may be invalid.
     const loadJson=(key)=>JSON.parse(readLocal(key,'[]'));
-    // READ local entries newest-first, restoring photos as Blobs when the browser needed a text-only storage fallback.
+    // READ all locally saved records. IndexedDB can return Blob objects directly; the localStorage fallback must
+    // decode serialized data URLs back into Blobs. Sort by updatedAt descending so the newest saved/edited record
+    // appears first on the Records screen. This function does not contact the server.
     const getAll=async()=>{if(db)return new Promise((resolve,reject)=>{try{const r=db.transaction('records','readonly').objectStore('records').getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>b.updatedAt-a.updatedAt));r.onerror=()=>reject(r.error)}catch(err){reject(err)}});const rows=storageMode==='memory'?[...memoryRecords]:loadJson('srca-records');const hydrated=await Promise.all(rows.map(async row=>({...row,photos:await Promise.all((row.photos||[]).map(async photo=>({...photo,blob:photo.blob instanceof Blob?photo.blob:photo.dataUrl?dataUrlToBlob(photo.dataUrl):new Blob([], {type:photo.type||'image/jpeg'})})))})));return hydrated.sort((a,b)=>b.updatedAt-a.updatedAt)};
-    // Create or update a local entry by ID; this writes to browser storage only, while syncPending sends queued copies to the server.
+    // CREATE or UPDATE one local record according to its stable ID. IndexedDB's put() and the fallback findIndex
+    // behavior both replace the matching record instead of duplicating it. For localStorage, Blob photos are
+    // converted to data URLs before JSON serialization. This function only saves on this device; syncPending()
+    // is a separate operation that later sends queued records to the website endpoint.
     const put=async record=>{if(db)return new Promise((resolve,reject)=>{const tx=db.transaction('records','readwrite');tx.objectStore('records').put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});if(storageMode==='memory'){const i=memoryRecords.findIndex(x=>x.id===record.id);if(i<0)memoryRecords.push(record);else memoryRecords[i]=record;return}const rows=loadJson('srca-records');const packed={...record,photos:await Promise.all((record.photos||[]).map(async photo=>({name:photo.name,type:photo.type,dataUrl:photo.dataUrl||await fileToDataUrl(photo.blob)})))};const i=rows.findIndex(x=>x.id===record.id);if(i<0)rows.push(packed);else rows[i]=packed;writeLocal('srca-records',JSON.stringify(rows))};
-    // DELETE from browser storage only; the dashboard server record remains and is not removed by this local action.
+    // DELETE a record from this browser's local store. This is intentionally not an API request and does not
+    // remove the database entry or its S3 photos. Once the server has received a copy, local deletion should be
+    // understood as clearing the device's offline copy, not asking an administrator to delete the official record.
     const del=async id=>{if(db)return new Promise((resolve,reject)=>{const tx=db.transaction('records','readwrite');tx.objectStore('records').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});if(storageMode==='memory'){memoryRecords=memoryRecords.filter(x=>x.id!==id);return}writeLocal('srca-records',JSON.stringify(loadJson('srca-records').filter(x=>x.id!==id)))};
-    // Read locally cached questions newest-first so the app can show them without a network connection.
+    // READ question records from local browser storage so the Help page can display the inbox offline. IndexedDB
+    // and the text-storage fallback both return the newest questions first, matching the ordering used by the API.
     const getQuestions=()=>{if(db)return new Promise((resolve,reject)=>{try{const r=db.transaction('questions','readonly').objectStore('questions').getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>b.createdAt-a.createdAt));r.onerror=()=>reject(r.error)}catch(err){reject(err)}});try{return Promise.resolve((storageMode==='memory'?[...memoryQuestions]:loadJson('srca-questions')).sort((a,b)=>b.createdAt-a.createdAt))}catch(err){return Promise.reject(err)}};
-    // Create or update one local question; keeping it here first makes the message resilient to offline use.
+    // CREATE or UPDATE the local copy of one question before relying on network delivery. This mirrors the record
+    // save strategy: the UUID identifies one question and allows a retry to replace its local sync state/answer.
+    // Returning a Promise lets callers await IndexedDB transaction completion before reporting a local save.
     const putQuestion=q=>{if(db)return new Promise((resolve,reject)=>{const tx=db.transaction('questions','readwrite');tx.objectStore('questions').put(q);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});const rows=storageMode==='memory'?memoryQuestions:loadJson('srca-questions');const i=rows.findIndex(x=>x.id===q.id);if(i<0)rows.push(q);else rows[i]=q;if(storageMode==='memory')memoryQuestions=rows;else writeLocal('srca-questions',JSON.stringify(rows));return Promise.resolve()};
-    // Create stable client-side IDs so saved records and questions can be safely retried during sync.
+    // Generate a stable client-side identifier before an item is persisted. Modern secure contexts provide
+    // crypto.randomUUID(); the fallback combines time and random characters for this prototype. The same ID is
+    // retained on retry, which allows the server's unique constraint to recognize duplicate network submissions.
     const makeId=()=>globalThis.crypto?.randomUUID?globalThis.crypto.randomUUID():`srca-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     // Send unsent local questions first, then refresh the server's question and answer list.
     async function syncQuestions(){
@@ -633,7 +681,9 @@
     setConsentNames();
     updateEntryFields();
 
-    // Apply staff or pilot-admin mode, restore local data, and choose the first screen.
+    // Start a local demo session after the browser-only credential check succeeds. This stores the selected demo
+    // ID for the current tab, changes navigation visibility, refreshes local panels, and opens Today or Admin.
+    // It does not authenticate a real employee with the website server, and it does not protect the API endpoints.
     // SESSION transition: save the selected demo identity, hide sign-in, apply role-specific navigation,
     // refresh local panels, then take staff to Today or the pilot admin to its dashboard.
     function startSession(id){staffId=id;isAdmin=id===ADMIN_ID;saveSession(id);$('#login-screen').classList.add('hidden');$('#app').hidden=false;$('#app').classList.toggle('admin-mode',isAdmin);$('#nav-inner').classList.toggle('admin-nav',isAdmin);document.querySelectorAll('.nav [data-role=staff]').forEach(b=>b.classList.toggle('hidden',isAdmin));document.querySelectorAll('.nav [data-role=admin]').forEach(b=>b.classList.toggle('hidden',!isAdmin));$('#staff-label').textContent=id;$('#welcome').textContent='Today';$('#profile-staff').textContent=id;$('#admin-question-panel').classList.toggle('hidden',!isAdmin);$('#my-question-panel').classList.toggle('hidden',isAdmin);$('#question-form').classList.toggle('hidden',isAdmin);renderRecords();renderProfile();if(!isAdmin){updateAgenda();$('#daily-notes').value=readLocal(dailyNoteKey(),'')||'';writeLocal('srca-staff-ids',JSON.stringify([...new Set([...JSON.parse(readLocal('srca-staff-ids','[]')),id])]))}showScreen(isAdmin?'admin':'today')}
@@ -643,7 +693,9 @@
     // End the local demo session, reset sensitive form fields, and return keyboard focus to the staff ID box.
     $('#signout').addEventListener('click',()=>{clearSession();staffId='';$('#app').hidden=true;$('#login-screen').classList.remove('hidden');$('#staff-id').value='';$('#staff-pin').value='';$('#login-title').textContent='SR&C Field';isAdmin=false;$('#staff-id').focus()});
     let agendaDraft=[];
-    // Render today's checklist and save progress under the current staff ID and date.
+    // READ and render today's checklist from local storage. For each task, create a label, checkbox, and text node;
+    // when the checkbox changes, update the matching Boolean, save the JSON under this staff/date key, update its
+    // completed styling, and recalculate the accessible progress count. The list is device-local and not synced.
     function updateAgenda(){
       const state=readAgendaState();
       const host=$('#agenda-list');
@@ -731,6 +783,8 @@
       closeAgendaEditor();updateAgenda();
     }
     $('#agenda-open-edit').addEventListener('click',openAgendaEditor);
+    // Add an empty task to the unsaved editor draft, preserving currently selected rows and moving focus to the
+    // new text input. The task becomes part of the saved agenda only after the user explicitly presses Save.
     function addAgendaTask(){
       if(agendaDraft.length>=12){$('#agenda-edit-message').textContent='You can add up to 12 tasks.';return}
       const selection=selectedAgendaTasks();
@@ -739,6 +793,8 @@
       $('#agenda-edit-list').lastElementChild.querySelector('input[type="text"]').focus();
     }
     $('#agenda-add-task').addEventListener('click',addAgendaTask);
+    // DELETE only selected task rows from the current draft. This updates the editor in memory but does not alter
+    // the persisted agenda until Save is pressed, so Cancel can still discard the entire edit session.
     $('#agenda-delete-tasks').addEventListener('click',()=>{
       const selection=selectedAgendaTasks();
       agendaDraft=agendaDraft.filter((_,i)=>!selection[i]);
@@ -750,8 +806,13 @@
     $('#agenda-cancel').addEventListener('click',closeAgendaEditor);
     $('#today-date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});updateAgenda();
     $('#daily-notes').value=readLocal(dailyNoteKey(),'')||'';$('#daily-notes').addEventListener('input',()=>{writeLocal(dailyNoteKey(),$('#daily-notes').value);$('#notes-saved').textContent='Saved'});
+    // Release temporary object URLs used for photo previews. Each URL points to a Blob managed by the browser;
+    // revoking old ones prevents preview rerenders from retaining unnecessary memory until the page closes.
     function clearUrls(){previewUrls.forEach(URL.revokeObjectURL);previewUrls=[]}
+    // Reset the form to a fresh-entry state before starting a new update. This clears the selected record ID,
+    // measurements, notes, photos, GPS coordinates, previews, and messages while defaulting the date to today.
     function resetEntry(){activeEntryId=null;photos=[];gps=null;$('#entry-form').reset();setConsentNames();updateEntryFields();$('#entry-id').value='';$('#date').value=localDate();$('#location-text').textContent='No location added';$('#photo-preview').replaceChildren();$('#form-message').textContent='';clearUrls()}
+    // Stop all camera tracks, clear the video element, and disable capture so the browser releases camera access.
     function stopCamera(){if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null}$('#camera-video').srcObject=null;$('#capture-photo').disabled=true}
     // Camera capture needs HTTPS and browser permission; stopCamera releases the media stream.
     async function openCamera(){
@@ -784,7 +845,8 @@
     const entry={id:activeEntryId||makeId(),project:prior&&projectCategory(prior.project)===$('#project').value?prior.project:$('#project').value,pillar:$('#pillar').value,type:$('#type').value,visitDate:$('#date').value,peopleServed:entryFieldValue('people'),employees:entryFieldValue('employees'),hours:entryFieldValue('hours'),revenue:entryFieldValue('revenue'),name:prior?.name||'',note:entryFieldValue('note'),photos:isStory?photos:(prior?.photos||[]),photoConsent:isStory?$('#photo-consent').checked:Boolean(prior?.photoConsent),consentNames:isStory?consentNames:(prior?.consentNames||[]),latitude,longitude,reviewStatus:'pending',createdBy:prior?.createdBy||staffId,lastEditedBy:staffId,syncState:'queued',createdAt:prior?.createdAt||Date.now(),updatedAt:Date.now(),revision:(prior?.revision||0)+1};try{await put(entry);$('#form-message').textContent=storageMode==='memory'?'Saved for this session only. Browser storage is unavailable.':SYNC_ENDPOINT?'Saved on this phone. Waiting to upload.':'Saved on this phone. Server upload is not connected yet.';setTimeout(()=>showScreen('records'),300)}catch(err){$('#form-message').textContent='Could not save. Check device storage and try again.'}});
     $('#cancel-entry').addEventListener('click',()=>showScreen('today'));
     function fmtDate(value){if(!value)return '';const [y,m,d]=value.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
-    // Format a record timestamp as a clock time for today or a short date for older updates.
+    // Format a saved record timestamp in the visitor's locale. Same-day records show a time; earlier records show
+    // a short date. Returning an empty string for a missing time lets the card omit misleading timestamp text.
     function recordTimestamp(value,now=new Date()){
       if(!value)return '';
       const created=new Date(value);
@@ -793,7 +855,9 @@
         ? created.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true})
         : created.toLocaleDateString('en-US',{month:'short',day:'numeric'});
     }
-    // Render device-local entries newest first and attach edit/delete controls.
+    // READ all locally stored records and rebuild the Records screen from scratch. Each generated card shows the
+    // update's project/date/metrics and current sync status, then receives buttons for local detail/edit/delete.
+    // This function does not fetch the server. Deleting a card only clears its browser copy; syncing is separate.
     async function renderRecords(){
       if(!storageReady)return;
       const list=await getAll();
@@ -884,14 +948,20 @@
         host.appendChild(card);
       }
     }
-    // Load a saved record into the editor and retain its ID so Save updates it instead of duplicating it.
+    // Load an existing entry into the form for editing while preserving its stable client ID. When the user saves,
+    // that same ID makes the local database replace its prior version and lets the API update a pending server row.
+    // Without retaining the ID, every edit would look like a new CREATE and could duplicate the submission.
     function editEntry(r){activeEntryId=r.id;$('#entry-id').value=r.id;$('#project').value=projectCategory(r.project);$('#pillar').value=r.pillar==='Basic needs'?'Basic human needs':r.pillar;$('#type').value=r.type;$('#date').value=r.visitDate;$('#people').value=r.peopleServed;$('#employees').value=r.employees;$('#hours').value=r.hours||'';$('#photo-consent').checked=Boolean(r.photoConsent);$('#revenue').value=r.revenue;$('#note').value=r.note;photos=r.photos||[];gps=r.latitude==null?null:{latitude:r.latitude,longitude:r.longitude};$('#location-text').textContent=gps?`${gps.latitude.toFixed(5)}, ${gps.longitude.toFixed(5)}`:'No location added';setConsentNames(Array.isArray(r.consentNames)?r.consentNames:[]);updateEntryFields();showPhotoPreview();showScreen('field')}
-    // Read the local record count and show temporary previews for saved photo blobs.
+    // READ this browser's saved entries to update the profile count and build image previews from local photo Blobs.
+    // A preview proves the device has a local copy only; it cannot confirm that an S3 upload or database reference
+    // exists. URL.createObjectURL creates a temporary browser handle, not a public or durable image URL.
     async function renderProfile(){if(!storageReady)return;const entries=await getAll();$('#profile-record-count').textContent=entries.length;const host=$('#saved-photos');host.replaceChildren();let found=0;entries.forEach(entry=>(entry.photos||[]).forEach(photo=>{const img=document.createElement('img');img.src=URL.createObjectURL(photo.blob);img.alt=photo.name||'Saved field photo';host.appendChild(img);found++}));$('#no-photos').classList.toggle('hidden',found>0)}
     // Read activity cached on this device; this pilot overview is not a cross-device admin dashboard.
     async function renderAdminDashboard(){if(!db&&!storageReady)return;const [records,questions]=await Promise.all([getAll(),getQuestions()]);const today=localDate();$('#admin-total').textContent=records.length;$('#admin-today').textContent=records.filter(r=>new Date(r.updatedAt).toLocaleDateString()===new Date().toLocaleDateString()).length;$('#admin-open-questions').textContent=questions.filter(q=>!q.answer).length;const checkHost=$('#admin-checklist');checkHost.replaceChildren();const staffList=JSON.parse(readLocal('srca-staff-ids','[]'));if(!staffList.length){checkHost.innerHTML='<div class="empty">No staff activity yet.</div>'}else staffList.forEach(id=>{const agenda=readAgendaState(agendaKeyFor(id));const row=document.createElement('div');row.className='admin-activity';const title=document.createElement('strong');title.textContent=id;const detail=document.createElement('span');detail.textContent=`${agenda.done.filter(Boolean).length} of ${agenda.tasks.length} checklist items marked`;row.append(title,detail);checkHost.append(row)});const host=$('#admin-activity');host.replaceChildren();if(!records.length){host.innerHTML='<div class="empty">No staff updates saved yet.</div>';return}records.slice(0,8).forEach(r=>{const row=document.createElement('div');row.className='admin-activity';const title=document.createElement('strong');title.textContent=`${r.createdBy||'Staff'} · ${r.type||'Update'}`;const detail=document.createElement('span');detail.textContent=`${projectName(r.project)} · ${fmtDate(r.visitDate)}${r.lastEditedBy&&r.lastEditedBy!==r.createdBy?` · edited by ${r.lastEditedBy}`:''}${r.photos?.length?` · ${r.photos.length} photo${r.photos.length===1?'':'s'}`:''}`;row.append(title,detail);host.append(row)})}
     // Staff see their own questions; the pilot admin sees questions synchronized on this device.
-    // Read the local/server question cache; staff see their own messages and the pilot admin sees the synchronized inbox.
+    // READ locally cached questions and render either the pilot inbox or the current staff member's message list.
+    // The single configured pilot identity makes this a limited demonstration scope, not secure per-user access.
+    // The current answer text is whatever the latest successful API sync saved into browser storage.
     async function renderQuestions(){
       if(!storageReady||!staffId)return;
       try{
@@ -962,13 +1032,18 @@
     }
     // Create a locally stored question first, then attempt server sync so network failure does not lose the message.
     $('#question-form').addEventListener('submit',async e=>{e.preventDefault();const text=$('#question-text').value.trim();if(!text)return;try{await putQuestion({id:makeId(),staffId,text,createdAt:Date.now(),answer:'',answeredBy:'',answeredAt:null});$('#question-text').value='';const sent=await syncQuestions();$('#question-message').textContent=sent?'Question sent to the office.':'Question saved on this phone. It will send when you are online.';renderQuestions()}catch(err){$('#question-message').textContent='Could not save. Please try again.'}});
-    // Send queued records as multipart requests and leave local copies when the server cannot confirm receipt.
+    // SYNC queued records as multipart/form-data because the JSON metadata and optional binary image Blobs must be
+    // sent together. A confirmed success changes only the local syncState; a 409 preserves the server version for
+    // conflict review; errors stop the loop and leave this and later records queued so a future retry can try again.
     async function syncPending(){if(!SYNC_ENDPOINT||!navigator.onLine||!storageReady)return;const list=await getAll();for(const entry of list.filter(x=>x.syncState==='queued')){try{const data=new FormData();const copy={...entry,photos:entry.photos.map(p=>({name:p.name,type:p.type}))};data.append('entry',new Blob([JSON.stringify(copy)],{type:'application/json'}));entry.photos.forEach((p,i)=>data.append('photos',p.blob,p.name||`photo-${i+1}.jpg`));const response=await fetch(SYNC_ENDPOINT,{method:'POST',body:data});if(response.status===409){entry.syncState='conflict';entry.serverVersion=await response.json()}else if(response.ok){entry.syncState='review'}else break;entry.updatedAt=Date.now();await put(entry)}catch(err){break}}renderRecords()}
     window.addEventListener('online',()=>{setConnection();syncPending();syncQuestions().then(()=>renderQuestions())});window.addEventListener('offline',setConnection);
     window.setInterval(()=>{if(staffId&&navigator.onLine)syncQuestions().then(()=>{if($('#help-screen').classList.contains('active'))renderQuestions()})},60000);
     // Select browser storage, restore the demo session, enable offline caching, and retry queued uploads.
     async function init(){setConnection();try{if('indexedDB'in window)db=await openDb()}catch(err){db=null}if(db){storageMode='idb';if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{})}else{try{const key='srca-storage-check';localStorage.setItem(key,'ok');localStorage.removeItem(key);storageMode='local'}catch(err){storageMode='memory'}}storageReady=true;$('#storage-status').textContent=storageMode==='idb'?'Offline storage ready':storageMode==='local'?'Browser storage fallback':'Session only; browser storage is blocked';const session=readSession();if(session===PILOT_ID||session===ADMIN_ID)startSession(session);if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});syncPending()}
-    // Initialize local storage, restore a pilot session, register offline caching, and begin synchronization.
+    // Start-up orchestration: choose IndexedDB first, then localStorage, then memory-only fallback; report the
+    // selected level of persistence; restore a browser-only pilot session; register static-shell caching; and
+    // make a best-effort attempt to send queued work. Mark storageReady only after choosing a storage method so
+    // event handlers cannot race and write through an uninitialized adapter.
     init();
   </script>
 </body>

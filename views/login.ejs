@@ -1,4 +1,5 @@
-<!-- Second step of the staff demo sign-in flow; the route passes code errors and pending-session state. -->
+<!-- This EJS template supports the staff demonstration sign-in flow. The /login route passes a Boolean pendingMfa flag and any validation message, and the template uses that state to show either the initial credential form or the second-step verification form. -->
+<!-- This is a demonstration flow rather than production authentication: it does not contact AWS IAM, an identity provider, or a real MFA service. The server checks demo values and session state. Changing visible form text here does not change which credentials the route accepts. -->
 <%- include('partials/head') %>
 <%- include('partials/nav') %>
 <main id="main" class="srca-page srca-login-layout">

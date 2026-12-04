@@ -1,5 +1,9 @@
-/* Shared public-site styling for the legacy and refreshed page layouts. */
-/* Design tokens centralize the colors and global type choices used by the public website. */
+/* This stylesheet contains the public website's global visual system plus shared and page-specific layouts. It
+   is loaded by multiple EJS pages, so a broad selector can affect several screens at once; keep page-specific
+   rules scoped under their page classes when possible. The later theme layers intentionally override earlier
+   legacy values to keep the final public look consistent without rewriting each template separately. */
+/* Design tokens centralize color, type, surface, and border choices. A CSS custom property such as --blue can be
+   reused with var(--blue), which lets maintainers change one value and update all connected components together. */
 :root {
   --ink: #263746;
   --muted: #586a70;
@@ -24,7 +28,9 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
-/* Base reset: predictable box sizing and page defaults prevent browser margins from shifting layouts. */
+/* Base document rules establish consistent box sizing and page behavior before individual components are styled.
+   border-box includes padding/borders in declared widths, smooth scrolling applies to in-page anchor navigation,
+   and the body baseline removes the browser's default margin while preserving a small-screen minimum width. */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; min-width: 320px; font-family: Arial, Helvetica, sans-serif; }
@@ -32,7 +38,9 @@ a { color: inherit; }
 .page-shell, .nav-wrap { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
 .skip-link { position: absolute; top: -60px; left: 16px; z-index: 10; padding: 12px 16px; background: var(--paper); border-radius: 8px; }
 .skip-link:focus { top: 12px; }
-/* Shared navigation row; responsive overrides later in this file compact it for phones and signed-in roles. */
+/* Shared public header and navigation layout. Flexbox places the brand and link group on one line at desktop
+   widths; later media queries and authenticated-state rules adapt the same markup for narrow screens and longer
+   account links. These are visual rules only; route access is enforced by Express. */
 .site-header { min-height: 86px; display: flex; align-items: center; border-bottom: 1px solid rgba(255,255,255,.23); background: var(--deep); color: #fff; position: relative; }
 .site-header::before { display: none; }
 .nav-wrap { display: flex; align-items: center; justify-content: space-between; }
@@ -274,7 +282,9 @@ h1, h2, h3 { font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-se
 .home-placeholder { min-height: 350px; padding-block: 90px; }
 .home-placeholder h1 { margin-bottom: 14px; }
 .home-placeholder > p:not(.eyebrow) { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
-/* Home hero: the grid balances mission text and artwork; the responsive rules later stack these columns on small screens. */
+/* Home hero and story layouts: these selectors size the headline, artwork, and supporting copy into a balanced
+   desktop composition. Media queries later collapse columns and adjust spacing for phones; no rule changes which
+   content is rendered or how the server saves form data. */
 .hero { min-height: 470px; display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 67px; padding-block: 56px 65px; }
 .eyebrow { margin: 0 0 19px; color: #698078; font-size: 10px; letter-spacing: .16em; font-weight: 700; text-transform: uppercase; display: flex; align-items: center; gap: 9px; }
 .eyebrow > span { width: 18px; height: 1px; background: var(--flag-blue); display: inline-block; }
@@ -293,18 +303,22 @@ h1 em, h2 em { color: #8da88e; font-style: normal; }
 .art-water { position: absolute; bottom: 0; height: 68px; width: 100%; background: #a9d2e2; border-top: 1px solid rgba(255,255,255,.65); }
 .art-water::before, .art-water::after { content: ''; position: absolute; left: 15%; width: 70%; height: 1px; background: rgba(255,255,255,.65); top: 22px; box-shadow: 60px 17px 0 rgba(255,255,255,.4), -50px 33px 0 rgba(255,255,255,.3); }
 .art-caption { position: absolute; right: 17px; bottom: 15px; z-index: 2; font-size: 8px; font-weight: 700; letter-spacing: .13em; color: #355b4d; }.art-caption b { color: var(--flag-blue); padding-inline: 4px; }
-/* Story layout pairs longer editorial copy with supporting facts and imagery. */
+/* Story layout pairs longer editorial copy with supporting facts and imagery. Grid columns create the desktop
+   arrangement, while the corresponding breakpoint below stacks them to keep the reading order legible. */
 .story-section { display: grid; grid-template-columns: .75fr 1.25fr; gap: 90px; padding-block: 71px 82px; border-top: 1px solid var(--line); }
 .section-label h2 { max-width: 310px; font-size: 31px; line-height: 1.22; letter-spacing: -.045em; font-weight: 600; }
 .story-copy { padding-top: 3px; }.story-lead { font: 600 20px/1.5 "Barlow Condensed", sans-serif; letter-spacing: -.025em; color: #315b4c; max-width: 610px; margin-bottom: 16px; }.story-copy > p:not(.story-lead) { max-width: 620px; color: var(--muted); font-size: 12px; line-height: 1.9; margin-bottom: 25px; }
 .fact-row { display: flex; gap: 0; border-top: 1px solid var(--line); padding-top: 17px; }.fact-row div { padding-inline: 20px; border-left: 1px solid var(--line); }.fact-row div:first-child { border-left: 0; padding-left: 0; }.fact-row strong { display: block; color: var(--flag-green); font: 700 22px "Barlow Condensed",sans-serif; letter-spacing: -.04em; }.fact-row span { display: block; color: #718077; font-size: 9px; padding-top: 4px; }
-/* Purpose cards explain the mission and vision; the grid changes column count at responsive breakpoints. */
+/* Purpose cards are visual containers for static mission/vision information. The grid controls card arrangement
+   only; text content is authored in the EJS page and is not supplied by a database query. */
 .purpose-section { background: #edf0e7; padding-block: 55px; }.purpose-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 18px; }.purpose-card { background: rgba(255,254,250,.72); min-height: 220px; padding: 26px 30px; position: relative; overflow: hidden; border: 1px solid rgba(63,97,77,.08); border-radius: 6px; }.purpose-card .eyebrow { margin-bottom: 20px; }.purpose-card h2 { margin-bottom: 12px; font-size: 25px; line-height: 1.24; letter-spacing: -.045em; font-weight: 600; }.purpose-card p:not(.eyebrow) { max-width: 360px; color: #68776f; font-size: 11px; line-height: 1.8; margin-bottom: 0; }.purpose-symbol { position: absolute; right: 24px; bottom: 14px; color: #d9e2d6; font-size: 54px; line-height: 1; }.vision-card .purpose-symbol { color: #e9dfcb; }
-/* Work gallery styles the curated public program cards and their shared heading. */
+/* Work-gallery styles control spacing and card appearance for curated program content. The category buttons in
+   the matching page script toggle hidden states on these existing cards; CSS does not fetch new projects. */
 .work-section { padding-block: 90px 95px; }.section-heading { display: flex; justify-content: space-between; align-items: end; margin-bottom: 37px; gap: 60px; }.section-heading .eyebrow { margin-bottom: 16px; }.section-heading h2, .people-copy h2 { font-size: clamp(33px, 4vw, 45px); letter-spacing: -.055em; line-height: 1.12; font-weight: 600; margin-bottom: 0; }.section-intro { max-width: 380px; margin: 0 0 4px; color: var(--muted); font-size: 12px; line-height: 1.85; }
 .pillar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }.pillar-card { min-height: 228px; position: relative; background: var(--paper); padding: 21px 23px 26px; border: 1px solid #e6e7df; border-radius: 6px; }.pillar-number { display: block; color: #84948a; font-size: 8px; letter-spacing: .15em; font-weight: 700; margin-bottom: 20px; }.pillar-number i { color: var(--coral); font-style: normal; padding-inline: 3px; }.icon-wrap { height: 38px; width: 38px; display: grid; place-items: center; border-radius: 50%; background: #eef1e6; margin-bottom: 14px; }.icon-wrap svg { width: 23px; height: 23px; fill: none; stroke: #47735f; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }.needs .icon-wrap { background: #f6ebe3; }.needs .icon-wrap svg { stroke: #c27b58; }.work .icon-wrap { background: #edf0e9; }
 .pillar-card h3 { font-size: 17px; letter-spacing: -.035em; margin: 0 0 8px; }.pillar-card p { color: #68776f; max-width: 300px; font-size: 10px; line-height: 1.8; margin-bottom: 0; }
-/* Leadership section places the team image and biography side by side on larger screens. */
+/* Leadership styling gives the portrait and biography a two-column desktop relationship, then relies on smaller
+   screen rules later to stack them. The images and copy are template content, not dynamically loaded staff data. */
 .people-section { background: #e9eee5; padding-block: 77px; }.people-grid { display: grid; grid-template-columns: .95fr 1.05fr; align-items: center; gap: 90px; }.people-art { height: 320px; max-width: 420px; width: 100%; justify-self: center; position: relative; border-radius: 6px; background: linear-gradient(150deg,#cbdac9,#e6e9d9 65%,#ead9bb); overflow: hidden; }.people-sun { position: absolute; width: 92px; height: 92px; top: 42px; left: calc(50% - 46px); border-radius: 50%; background: #e8bd75; opacity: .9; }.people-ground { position: absolute; bottom: -25px; width: 110%; left: -5%; height: 145px; border-radius: 50% 50% 0 0; background: #8ba88a; }.person { position: absolute; z-index: 1; bottom: 66px; width: 68px; height: 132px; }.person i { display: block; position: absolute; left: 18px; top: 0; width: 33px; height: 33px; border-radius: 50%; background: #9f6d50; }.person b { display: block; position: absolute; bottom: 0; left: 5px; width: 59px; height: 99px; border-radius: 24px 24px 8px 8px; background: #48725d; }.person-one { left: 25%; transform: scale(.86); transform-origin: bottom; }.person-two { left: calc(50% - 34px); bottom: 72px; }.person-two i { background: #bf8a64; }.person-two b { background: #d38260; }.person-three { right: 20%; transform: scale(.92); transform-origin: bottom; }.person-three i { background: #714e3e; }.person-three b { background: #d6ae63; }.people-note { position: absolute; z-index: 2; left: 15px; bottom: 14px; padding: 9px 12px; background: rgba(255,254,250,.9); border-radius: 4px; color: #355b4d; font-size: 8px; font-weight: 600; line-height: 1.5; }.people-copy > .eyebrow { margin-bottom: 16px; }.people-copy h2 { margin-bottom: 17px; }.people-copy > p:not(.eyebrow) { max-width: 460px; color: #63746b; font-size: 11px; line-height: 1.9; margin-bottom: 21px; }
 .people-photo { margin: 0; background: #d9e4d6; }
 .people-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
@@ -326,7 +340,8 @@ h1, h2, h3, .brand-copy, .brand-name, .section-heading h2, .people-copy h2,
 .home-nav { gap: 22px; }
 .home-nav { gap: 22px; }
 .home-nav .nav-link { white-space: nowrap; }
-/* Get Involved page styles entry cards and details; links may prefill Contact but do not create an inquiry. */
+/* Get Involved page styles its partner cards and detailed sections. The links can carry a topic into the Contact
+   page, but visual styling and click navigation do not create an inquiry; the contact form's POST does that. */
 .involved-hero { padding-block: 70px 47px; border-bottom: 1px solid var(--line); }
 .involved-hero .eyebrow { margin-bottom: 18px; }
 .involved-hero h1 { margin-bottom: 17px; }
@@ -361,7 +376,8 @@ h1, h2, h3, .brand-copy, .brand-name, .section-heading h2, .people-copy h2,
 .involved-closing-cta:hover { border-color: #e8bf63; color: var(--deep); background: #e8bf63; }
 @media (max-width: 850px) { .involvement-options { grid-template-columns: 1fr 1fr; }.involvement-card:last-child { grid-column: 1 / -1; min-height: 230px; } }
 @media (max-width: 650px) { .home-nav { gap: 9px; font-size: 9px; }.home-nav .nav-link:first-child, .home-nav .nav-link:nth-child(n+3) { display: none; }.home-nav .nav-button { padding: 9px 10px; font-size: 9px; white-space: nowrap; }.involved-hero { padding-block: 46px 38px; }.involved-hero h1 { font-size: 41px; }.involvement-options { grid-template-columns: 1fr; padding-block: 28px 48px; }.involvement-card:last-child { grid-column: auto; min-height: 260px; }.detail-row { grid-template-columns: 1fr; gap: 14px; padding-block: 24px; }.involvement-details { padding-bottom: 51px; }.involved-closing { margin-bottom: 43px; padding: 24px 18px; }.involved-closing h2 { font-size: 18px; }.involved-closing .closing-link { right: 15px; top: 15px; width: 30px; height: 30px; } }
-/* Donation-interest page styles a non-payment form; actual supporter follow-up uses the Contact workflow. */
+/* Donation page styling covers the information and inquiry entry points. It communicates support options but is
+   not a payment form: there are no card inputs, provider widgets, or payment-processing behaviors in these rules. */
 .donation-layout { display: grid; grid-template-columns: 1fr .9fr; align-items: center; gap: clamp(38px, 6vw, 78px); padding-block: 62px 72px; }
 .donation-story { padding-block: 8px; }
 .donation-story .eyebrow { margin-bottom: 18px; }

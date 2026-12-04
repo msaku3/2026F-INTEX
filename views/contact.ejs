@@ -1,9 +1,10 @@
-<!-- EJS contact page: the GET /contact route supplies contact details, inquiry options, and any preselected topic/type. The form below gathers data; the POST /inquiry route validates it and performs the database CREATE. -->
+<!-- This EJS file builds the public Contact page by combining ordinary HTML with server-side template tags. The GET /contact route supplies contact information, the canonical inquiry option lists, and optional preselected values from links on other pages. The `<% ... %>` tags below run conditionals/loops, while `<%= ... %>` inserts escaped values so names, email addresses, and submitted text are displayed as text. -->
+<!-- The form's fields describe a donor, business, university, or other visitor inquiry. When submitted, the browser sends a POST request to /inquiry; the server validates the values, saves or finds a contact, creates a new inquiry row and associated pillar links, and redirects back with a confirmation. This is a website CREATE operation and is separate from the Field app's staff_question CREATE endpoint. No payment is taken by this page. -->
 <%- include('partials/head', { title: 'Contact' }) %>
 <%- include('partials/nav') %>
 
 <main id="main" class="contact-page">
-  <!-- Intro area: contact details can come from server data; fallback email is used when no configured address is available. -->
+  <!-- READ / contact information: server configuration may provide a named contact and role, while the address and phone values are editorial page content. The conditional suppresses an empty person block when no contact name has been configured. teamEmail uses a fallback mailbox so the mailto link still works when deployment configuration omits the preferred address. None of these display links create an inquiry record; only the form submission below does. -->
   <section class="contact-hero page-shell">
     <div>
       <p class="eyebrow"><span></span> Contact SR&amp;C</p>
@@ -35,18 +36,18 @@
     </div>
   </section>
 
-  <!-- CREATE / website inquiry: a visitor submits a new message here. The server validates the form, finds or creates a contact, inserts an inquiry and its pillar links, then redirects back with a confirmation. This is separate from staff_question records sent by the Field app. -->
+  <!-- CREATE / website inquiry: this section contains the public message form. Each input's `name` becomes a key on req.body, and the hidden sourcePage value records which public page referred the visitor. On submission, the server validates each field, finds or creates the matching contact, inserts the inquiry, inserts selected pillar relationships, and redirects back with a one-time success message. It does not update the Field app inbox because staff questions use a separate table and API. -->
   <section id="inquiry" class="page-shell contact-inquiry" aria-labelledby="inquiry-title">
     <h2 id="inquiry-title">Send us a message</h2>
     <p>Interested in donating or partnering with SR&amp;C? Tell us how you’d like to help.</p>
-    <!-- The GET route consumes the one-time session flag after a successful POST and displays this confirmation. -->
+    <!-- One-time success display: after a successful POST, the server puts inquirySent=true into the session and redirects to this page. The GET route reads and consumes that value so the message appears once and does not persist after refresh or unrelated navigation. This is only confirmation that the server accepted the inquiry; it is not a promise that an email was delivered. -->
     <% if (inquirySent) { %>
       <p role="status"><strong>Thanks, your inquiry was sent.</strong></p>
     <% } %>
   <details class="contact-inquiry-toggle" <%= inquiryOpen ? "open" : "" %>>
     <summary class="srca-primary-button">Send an inquiry</summary>
 
-    <!-- Standard POST form: each name attribute becomes a key in req.body for the /inquiry route. Hidden sourcePage records which site page sent the visitor here. -->
+    <!-- HTML form submission: method=post sends all enabled named controls to /inquiry. The server-side urlencoded parser turns them into req.body fields. Browser constraints such as required, maxlength, and type=email help visitors catch mistakes early, but they are not security checks; the server repeats validation before saving. The sourcePage is hidden from normal display but still validated server-side. -->
     <form class="mt-4" action="/inquiry" method="POST">
       <input type="hidden" name="sourcePage" value="<%= sourcePage %>">
       <div class="mb-3">
@@ -59,7 +60,7 @@
         </select>
       </div>
 
-      <!-- Conditional donor-specific fields are disabled for other inquiry types so irrelevant values are not submitted or validated. Client-side script toggles this; the server independently validates all submitted values. -->
+      <!-- Conditional donor details: EJS opens and enables this fieldset only when the GET route preselected donor. Browser JavaScript also keeps its hidden/disabled state synchronized when the visitor changes inquiry type. Disabled controls are omitted from the POST body, so non-donors do not accidentally submit donor-only values. The server independently checks type and range values because a visitor can bypass browser JavaScript or forge a request. These selections record interest only and never start a payment. -->
       <fieldset class="donation-inquiry-fields" id="donation-inquiry-fields" <%= inquiryType === 'donor' ? '' : 'hidden disabled' %>>
         <legend>Donation details</legend>
         <p>These details help our team understand what you have in mind. This form does not take a payment or ask for financial account details.</p>
@@ -141,7 +142,7 @@
       <label for="inquiry-state">State or province (if applicable)</label>
       <input id="inquiry-state" name="state" maxlength="100" autocomplete="address-level1">
 
-      <!-- These option lists are generated from the same approved values the server uses for validation. Each checkbox submits a repeated field name. -->
+      <!-- Repeated checkbox fields: the arrays are rendered from inquiryOptions, the shared server module used by request validation as well. Selecting several checkboxes submits repeated `pillars` or `support` names; Express parses those into arrays for the route to validate and store. Sharing the option source keeps the user interface choices consistent with the values accepted by the server. -->
       <fieldset class="mb-3">
         <legend>Pillars of interest (select one or more)</legend>
         <% for (const pillar of inquiryOptions.pillars) { %>
@@ -235,25 +236,33 @@
   <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><%- include('partials/footer-links') %><span class="copyright">© 2026 SR&amp;C Association</span></div>
 </footer>
 <script>
-  // Connect the inquiry type selection to the donor-only fields and keep the details panel button text in sync with its open/closed state.
+  // This browser script enhances the form after the page loads; it does not save data or contact the server.
+  // It coordinates the <details> disclosure, donor-only group, and type-specific optional fields. The server
+  // remains responsible for validation and persistence, so this script should only improve the interaction.
   const inquiryDetails = document.querySelector('.contact-inquiry-toggle');
   const inquirySummary = inquiryDetails.querySelector('summary');
   const inquiryForm = inquiryDetails.querySelector('form');
   const inquiryTopicSelect = inquiryForm.querySelector('#inquiry-type');
   const donationInquiryFields = inquiryForm.querySelector('#donation-inquiry-fields');
   function updateDonationFields() {
-    // Disabled fields are omitted from form submission, preventing donor-only values from being sent for unrelated inquiry types.
+    // Read the stable inquiry type value selected by the visitor and mirror it into both `hidden` and `disabled`.
+    // hidden controls visibility, while disabled controls are not included in the eventual POST body and do not
+    // participate in built-in form validation. This avoids requiring donation values for unrelated messages.
     const isDonationInquiry = inquiryTopicSelect.value === 'donor';
     donationInquiryFields.hidden = !isDonationInquiry;
     donationInquiryFields.disabled = !isDonationInquiry;
   }
   inquiryTopicSelect.addEventListener('change', updateDonationFields);
+  // If the disclosure is currently open, the next click is closing it. Clear the abandoned form so partially
+  // entered information does not remain invisibly in the page; after reset, restore the default conditional state.
   inquirySummary.addEventListener('click', () => {
     if (!inquiryDetails.open) return;
     inquiryForm.reset();
     inquiryTopicSelect.selectedIndex = 0;
     updateDonationFields();
   });
+  // Change the disclosure button label to describe the action the next click will take. The `toggle` event below
+  // runs after the browser changes the open property, so this label follows the actual disclosure state.
   function updateInquiryLabel() {
     inquirySummary.textContent = inquiryDetails.open ? 'Cancel' : 'Send an inquiry';
   }
@@ -267,6 +276,10 @@
   const givingField = document.getElementById('inquiry-giving');
   const universityField = document.getElementById('inquiry-university');
 
+  // Show or require context fields according to the selected type. Organization information is required when
+  // the checkbox is checked or for university/business types; giving range is limited to funders; university
+  // program details are limited to university contacts. Setting disabled prevents hidden values from being sent.
+  // This is convenience behavior only: /inquiry enforces the same business rules independently on the server.
   function updateInquiryFields() {
     // Show and require organization, giving-range, and university details only when the selected inquiry needs them.
     const type = inquiryType.value;

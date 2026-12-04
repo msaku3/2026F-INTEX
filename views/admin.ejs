@@ -1,4 +1,5 @@
-<!-- EJS is HTML with server-side values and conditions. <% ... %> runs logic without printing it, <%= ... %> prints escaped text, and <%- include(...) %> inserts a trusted shared template. The /admin GET route checks the staff session, reads records, and passes data here. This page supports READ and UPDATE actions; it has no DELETE control. POST routes perform the database changes. -->
+<!-- This file is an EJS template, which means the server evaluates its EJS tags and sends the resulting HTML to the browser. A plain <% ... %> tag runs JavaScript logic such as an if-statement or loop without printing the code itself. The <%= ... %> form prints a value after HTML-escaping special characters, which is the safe default for names, messages, and database text. The <%- ... %> form inserts trusted template markup such as a shared partial; it should not be used for untrusted message content because raw HTML could execute in the visitor's browser. -->
+<!-- The GET /admin route has already checked that the session belongs to a staff user and loaded the page's data before this template begins. This view mainly performs READ presentation: it loops over questions, inquiries, and field entries and shows status, filters, and details. Its forms submit UPDATE actions to separate POST routes, where authorization, validation, and persistence happen on the server. There is intentionally no DELETE action on this dashboard, so removing a card from the screen cannot accidentally erase a reviewed database record. -->
 <%- include('partials/head') %>
 <%- include('partials/nav') %>
 <main id="main" class="srca-page srca-dashboard">
@@ -10,10 +11,10 @@
     </div>
     <a class="srca-outline-button" href="/our-work">View public impact</a>
   </header>
-  <!-- A one-time status message is escaped with <%= so text from the request is displayed as text, not interpreted as HTML. -->
+  <!-- Post/redirect/get status: after a form POST, the route redirects back with a short notice in the query string. The GET route passes that value to this template, and <%= escapes it so it is displayed as text instead of being interpreted as HTML. role=status allows assistive technology to announce the update. This notice is feedback only; the database write has already occurred in the POST route. -->
   <% if (notice) { %><p class="srca-notice" role="status"><%= notice %></p><% } %>
 
-  <!-- READ / dashboard summary: these values were calculated by the route before rendering. The links only navigate to filtered sections; they do not change records. -->
+  <!-- READ / dashboard summary: the route calculates these values from approved field entries and the current inquiry collection, then passes one `data` object here. The EJS output formats numeric totals for display. Each card is an ordinary anchor to another dashboard view or public page; selecting one does not write data or change a review decision. The labels explain what each total counts so a dashboard metric is not mistaken for an individual record. -->
   <section class="srca-dashboard-section" aria-labelledby="metrics-title">
     <div class="srca-dashboard-section-heading"><div><p class="eyebrow"><span></span> At a glance</p><h2 id="metrics-title">Current service metrics</h2></div></div>
     <div class="srca-dashboard-metrics">
@@ -32,7 +33,7 @@
     </div>
   </section>
 
-  <!-- READ / field questions: the route loads staff_question rows and this loop renders one card per row. A missing answer shows the reply form to admins/editors; a viewer sees the question without an editing control. -->
+  <!-- READ / Field app questions: the GET /admin route reads staff_question database rows, including the question text, timestamp, staff name, and any saved answer. EJS checks whether the result array has items; when it does, forEach creates one article card for each row. The form is rendered only when an unanswered question is being viewed by an admin/editor. A viewer receives the same read-only message without a form. This is a separate message stream from the donor/visitor inquiry CRM further down the page. -->
   <section class="srca-dashboard-section" aria-labelledby="questions-title">
     <div class="srca-dashboard-section-heading">
       <div><p class="eyebrow"><span></span> Field app inbox</p><h2 id="questions-title">Staff questions</h2></div>
@@ -50,7 +51,7 @@
             </div>
             <p class="srca-question-text"><%= question.question_text %></p>
             <p class="srca-section-note">Asked <time datetime="<%= question.submitted_at %>"><%= new Date(question.submitted_at).toLocaleString() %></time></p>
-            <!-- If an answer exists, show its author and timestamp. Otherwise an authorized staff member can submit the UPDATE form below. -->
+            <!-- READ/conditional rendering: if the database row already has answer_text, show the saved response, its staff author, and answer time. Otherwise EJS tests the current session role and either prints the UPDATE form for an admin/editor or a read-only message for a viewer. This conditional controls what the user sees for clarity; the POST route still performs the real authorization check in case someone manually submits a request. -->
             <% if (question.answer_text) { %>
               <div class="srca-question-answer"><strong>Answer from <%= question.answered_by %></strong><p><%= question.answer_text %></p><small><%= new Date(question.answered_at).toLocaleString() %></small></div>
             <% } else if (['admin', 'editor'].includes(user.role)) { %>
@@ -71,7 +72,7 @@
     <% } %>
   </section>
 
-  <!-- READ / field entries: entries, consent, project, submitter, and photo references are loaded by the /admin route. Filters change the GET query string so staff can view pending, approved, rejected, or all entries. -->
+  <!-- READ / Field entries: the server route has already joined field_entry with project, pillar, staff, consent, and photo-reference data. This section displays that prepared view model; it does not perform another browser-to-database query. The filter links perform a new GET navigation with an entryStatus query parameter, so they select which records to display without changing any row. Pending entries are the review queue, while approved entries are eligible for the public impact totals. -->
   <section class="srca-dashboard-section" aria-labelledby="entries-title">
     <div class="srca-dashboard-section-heading">
       <div><p class="eyebrow"><span></span> Review queue</p><h2 id="entries-title">Field entries</h2></div>
@@ -102,7 +103,7 @@
               <div><dt>Submitted by</dt><dd><%= entry.submittedBy %></dd></div>
               <% if (entry.photos && entry.photos.length) { %><div><dt>Photo consent</dt><dd class="<%= entry.photoConsent ? 'srca-consent-ok' : 'srca-consent-missing' %>"><%= entry.photoConsent ? 'Confirmed' : 'Not recorded' %></dd></div><% } %>
             </dl>
-            <!-- READ / photos: each saved photo reference is rendered as a preview link when the server could create a URL. A missing URL is shown as unavailable; this template does not upload or repair photo files. -->
+            <!-- READ / photo previews: the server looks up private S3 object keys and converts each key to a short-lived signed URL before rendering. This loop makes one thumbnail link per available URL; a missing URL produces a plain unavailable message so a broken preview does not hide the field entry. The anchor opens the preview in another tab, and rel=noopener noreferrer prevents the new tab from controlling this page. This EJS does not upload, delete, or repair photo objects; those operations belong to the field API/AWS storage helper. -->
             <% if (entry.photos && entry.photos.length) { %>
               <div class="srca-entry-photos" aria-label="Field entry photos">
                 <% entry.photos.forEach((photo, index) => { %>
@@ -110,23 +111,23 @@
                 <% }) %>
               </div>
             <% } %>
-            <!-- Role-based controls: viewers only read records. Admins/editors can change review status or edit details through POST routes. -->
+            <!-- Role-based interface: a viewer sees the entry data but no mutation form. Admins/editors get the review and edit controls below. This EJS check is only a presentation decision; each POST endpoint independently runs requireEditor so hiding a button is never treated as sufficient security. -->
             <% if (user.role === 'viewer') { %>
               <p class="srca-readonly-note">Viewer access is read-only.</p>
             <% } else { %>
-              <!-- UPDATE / review decision: these forms set review_status to approved or rejected. The route checks the role and current database row; only pending entries show these decision buttons. -->
+              <!-- UPDATE / review decision: each POST form sends the entry's displayed ID to the approve or reject action. The hidden return filter tells the redirect which queue the staff member was viewing. The server checks the session role, validates the action, loads the current row, enforces story-consent rules, and then changes review_status. The buttons appear only for pending records because already-reviewed records should not be casually re-approved from this card. -->
               <% if (entry.status === 'pending') { %>
                 <div class="srca-record-actions">
                   <form action="/admin/entries/<%= entry.id %>/approve" method="post"><input type="hidden" name="returnEntryStatus" value="<%= entryStatus %>"><button class="srca-action-button" type="submit">Approve entry</button></form>
                   <form action="/admin/entries/<%= entry.id %>/reject" method="post"><input type="hidden" name="returnEntryStatus" value="<%= entryStatus %>"><button class="srca-action-button danger" type="submit">Reject entry</button></form>
                 </div>
               <% } %>
-              <!-- UPDATE / entry details: the form is prefilled from the current record. Database-backed rows submit project IDs and structured field metrics; older demo rows use text fields. The server validates and writes the changes, and may return a changed record to pending review. -->
+              <!-- UPDATE / entry details: this form starts with the values currently loaded from the database or demo fallback, so a staff member edits the existing record instead of creating a new one. The action URL includes its ID, and the POST route performs server-side validation before writing. A changed approved/rejected database record returns to pending review so the amended facts are checked by another review action. Consent fields are not edited here because consent is part of the original record's supporting evidence. -->
               <details class="srca-entry-editor">
                 <summary>Edit entry details</summary>
                 <form action="/admin/entries/<%= entry.id %>/edit" method="post">
                   <input type="hidden" name="returnEntryStatus" value="<%= entryStatus %>">
-                  <!-- The record source controls the editor shape. Real database rows reference an existing project and use the field_entry columns; demo rows have no database project relationship and use their older display fields. -->
+                  <!-- Conditional form shape: a database record stores a numeric project_id and structured measurement columns, so the user must select a project from fieldProjects and enters each metric in its matching field. A demonstration row has no database foreign key and uses older free-text sample fields instead. EJS selects the correct form using databaseEntry; the server repeats validation for both branches because HTML required/min/max attributes can be bypassed by direct requests. -->
                   <% if (entry.databaseEntry) { %>
                     <div class="srca-edit-grid">
                       <div><label for="project-<%= entry.id %>">Project</label><select id="project-<%= entry.id %>" name="projectId" required><% fieldProjects.forEach(project => { %><option value="<%= project.project_id %>" <%= Number(entry.projectId) === Number(project.project_id) ? 'selected' : '' %>><%= project.project_name %> · <%= project.pillar_name || 'Unassigned' %></option><% }) %></select></div>
@@ -164,7 +165,7 @@
     <p class="srca-section-note">Approving an entry updates the public impact totals. Check consent and supporting details before approval.</p>
   </section>
 
-  <!-- READ / website inquiry CRM: the route joins inquiry and contact data, then attaches pillar labels. The filters below narrow the list; forms can update workflow status or append an outgoing reply. Website inquiries and Field app questions are separate record types and use separate sections. -->
+  <!-- READ / website inquiry CRM: this section receives public Contact page messages from the inquiry table, joined with contact details and pillar associations by the GET /admin route. This data is distinct from staff_question records in the Field app inbox above. Filters cause a GET request with validated status and pillar values; they only narrow the display. The status and reply forms below perform separate updates, and an email reply also calls AWS SES before saving a history record. -->
   <section class="srca-dashboard-section" aria-labelledby="crm-title">
     <div class="srca-dashboard-section-heading">
       <div><p class="eyebrow"><span></span> Partner follow-up</p><h2 id="crm-title">Inquiries</h2></div>
@@ -172,7 +173,7 @@
     </div>
     <p class="srca-entry-source-note">Donor and visitor messages from the Contact page are shared across the staff dashboard.</p>
     <% if (inquiryDataNotice) { %><p class="srca-entry-source-note warning" role="status"><%= inquiryDataNotice %></p><% } %>
-    <!-- READ filter: GET submits status and pillar as query parameters. It does not modify the database; the next /admin request loads only matching inquiries. -->
+    <!-- READ filter: submitting this GET form adds status and pillar values to the URL. It does not write to PostgreSQL; the next /admin request validates those values, loads inquiry records, and displays matching cards. Keeping filters in the URL allows the view to be refreshed or shared while preserving the selected queue. -->
     <form class="srca-filter-form" method="get" action="/admin#crm-title" aria-label="Filter inquiries">
       <div><label for="status">Filter by status</label><select id="status" name="status"><option value="">All statuses</option><% statuses.forEach(s => { %><option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div>
       <div><label for="pillar">Filter by pillar</label><select id="pillar" name="pillar"><option value="">All pillars</option><% pillars.forEach(p => { %><option value="<%= p %>" <%= selectedPillar === p ? 'selected' : '' %>><%= p %></option><% }) %></select></div>
@@ -189,7 +190,7 @@
             </div>
             <p class="srca-inquiry-subject"><%= inquiry.subject %></p>
             <p class="srca-inquiry-message"><%= inquiry.message %></p>
-            <!-- READ / conversation history: saved outgoing reply records are listed oldest-to-newest with timestamps. Incoming email replies are not automatically imported by the current app. -->
+            <!-- READ / conversation history: replies is a JSON array prepared by the route. EJS loops through the array and labels each item as incoming or outgoing, formats its timestamp, and displays the body as escaped text. At present the application appends outgoing replies after SES submission; it does not connect to an inbox or import responses sent back by email, so an incoming item would require another integration. -->
             <% if (inquiry.replies && inquiry.replies.length) { %>
               <details class="srca-conversation" open>
                 <summary>Reply history <span><%= inquiry.replies.length %></span></summary>
@@ -205,7 +206,7 @@
                 <p class="srca-conversation-note">Sent replies are saved with this inquiry. Incoming email replies are not imported automatically yet.</p>
               </details>
             <% } %>
-            <!-- Optional donor details are extra form data stored with the inquiry, not a payment or donation transaction. -->
+            <!-- READ / optional donor intent: these values are extra details captured on the Contact form and stored with the inquiry. They express a visitor's estimated range and preferences; they are not a charge, bank instruction, donation receipt, or payment transaction. The conditional avoids rendering an empty block for non-donor inquiries. -->
             <% if (inquiry.donationDetails) { %>
               <dl class="srca-detail-grid inquiry-donation-details">
                 <div><dt>Estimated gift</dt><dd><%= inquiry.donationDetails.range %> USD</dd></div>
@@ -232,12 +233,12 @@
               <% } } %>
               <% if (overdue) { %><div class="srca-overdue-label"><dt>Follow-up</dt><dd>Needs a response</dd></div><% } %>
             </dl>
-            <!-- Viewers cannot use the CRM controls. Admins/editors can update an inquiry's status and prepare or send a response. -->
+            <!-- Role-based CRM interface: viewers can inspect the inquiry but cannot change its workflow or send a reply. Admins and editors receive the status and response controls. The corresponding POST routes still verify the role and validate fields, because an attacker can construct an HTTP form request even when this block is not rendered. -->
             <% if (user.role === 'viewer') { %>
               <p class="srca-readonly-note">Viewer access is read-only.</p>
             <% } else { %>
               <div class="srca-inquiry-actions">
-                <!-- UPDATE: saves the selected workflow status to the inquiry row. Hidden return values preserve the current filters after the POST redirect. -->
+                <!-- UPDATE / status: the select value is posted to /admin/inquiries/:id/status. The server checks it against the allowed workflow labels and updates the inquiry row. Hidden returnStatus/returnPillar fields preserve the visible queue after the post/redirect/get cycle; they are navigation context, not permission or authority. -->
                 <form class="srca-status-form" action="/admin/inquiries/<%= inquiry.id %>/status" method="post">
                   <input type="hidden" name="returnStatus" value="<%= status %>">
                   <input type="hidden" name="returnPillar" value="<%= selectedPillar %>">
@@ -245,16 +246,16 @@
                   <select id="s-<%= inquiry.id %>" name="status"><% statuses.forEach(s => { %><option value="<%= s %>" <%= inquiry.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select>
                   <button class="srca-action-button secondary" type="submit">Save status</button>
                 </form>
-                <!-- UPDATE draft text: asks the server to generate and save text in inquiry.reply_draft. It does not email the contact. The admin can review/edit the draft before sending. -->
+                <!-- UPDATE / draft generation: this form asks the server to produce starter wording and store it in inquiry.reply_draft. Generating a draft has no email side effect. Staff can inspect and edit the text in the next form before choosing to send it, so suggestion generation cannot accidentally contact a donor. -->
                 <form action="/admin/inquiries/<%= inquiry.id %>/draft-reply" method="post">
                   <input type="hidden" name="returnStatus" value="<%= status %>">
                   <input type="hidden" name="returnPillar" value="<%= selectedPillar %>">
                   <button class="srca-action-button secondary" type="submit"><%= inquiry.draft ? 'Refresh reply draft' : 'Create reply draft' %></button>
                 </form>
               </div>
-              <!-- This form appears only for the inquiry whose draft was just requested. Sending is a separate action so a draft is never emailed automatically. -->
+              <!-- Conditional reply editor: only the inquiry identified by draftFor displays its saved draft text area. The draft is prefilled for editing, and the send button is an explicit later action. This separation gives staff a chance to review names, context, and wording before contacting the person. -->
               <% if (draftFor === inquiry.id && inquiry.draft) { %>
-                <!-- SEND / UPDATE: POST asks AWS SES to send the edited response, then appends it to the inquiry's replies and updates response timestamps. Sending email is an external side effect; the browser also asks for confirmation. -->
+                <!-- SEND and UPDATE / reply: submitting this form posts the edited response to the server. The route asks AWS SES to send it, then appends the successful submission to the inquiry's reply history and updates first/last response times. Because email delivery is an external side effect and cannot be rolled back with a database transaction, the browser asks for confirmation and the server reports if sending and saving history have different outcomes. -->
                 <form class="srca-reply-form" action="/admin/inquiries/<%= inquiry.id %>/send-reply" method="post" data-confirm-send data-recipient="<%= inquiry.email %>">
                   <input type="hidden" name="returnStatus" value="<%= status %>">
                   <input type="hidden" name="returnPillar" value="<%= selectedPillar %>">

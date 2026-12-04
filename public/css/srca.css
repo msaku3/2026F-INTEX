@@ -1,4 +1,6 @@
-/* Small SR&C theme layer loaded by pages that use the compact srca stylesheet. */
+/* Compact SR&C theme layer used by pages that load this small stylesheet. These variables and component rules
+   establish the basic cream/teal palette for the compact layouts; they control appearance only and do not alter
+   form submission, route access, or database values. */
 :root {
   --srca-cream: #f8f5ed;
   --srca-teal: #154f49;

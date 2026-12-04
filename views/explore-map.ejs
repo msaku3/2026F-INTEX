@@ -1,4 +1,5 @@
-<!-- Impact map interface. Approved map data is provided by GET /api/public/impact-map. -->
+<!-- This EJS template provides the public interactive impact map, featured listings, filters, and a contact call to action. The server does not embed private database rows directly in the HTML; browser JavaScript requests the curated /api/public/impact-map response after the page loads. That route returns approved, geolocated records and creates short-lived photo preview URLs only where photo consent is recorded. -->
+<!-- Leaflet draws the map tiles and markers. The JavaScript below also creates a keyboard-accessible results list so the page remains useful when the map library or network is unavailable. Search and category filters operate on the already received public dataset and do not query or modify the database. Suggestions go to the Contact inquiry form for staff review instead of directly publishing a new location. -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -293,14 +294,17 @@
     const markerById = new Map();
     const listHost = document.querySelector('#listing-results');
 
-    // Create elements with textContent so public record strings are treated as text, not executable markup.
+    // CREATE a DOM element safely from a tag name, optional class, and plain text. Assigning textContent rather
+    // than innerHTML ensures a project title or note returned by the API is rendered as text even if it contains
+    // angle brackets. This helper is reused for user-visible map/list content to reduce markup injection risk.
     function textElement(tag, className, text) {
       const element = document.createElement(tag);
       if (className) element.className = className;
       element.textContent = text;
       return element;
     }
-    // Build accessible, lazy-loaded images for map popups, featured cards, and result rows.
+    // CREATE an image node from an approved photo URL. Descriptive alt text supports screen-reader users, while
+    // loading=lazy and decoding=async avoid blocking the initial map/list render on large image downloads.
     function makePhoto(url, title) {
       const photo = document.createElement('img');
       photo.className = 'listing-photo';
@@ -310,7 +314,9 @@
       photo.decoding = 'async';
       return photo;
     }
-    // Assemble one map-marker popup from an approved listing and any approved photo URLs.
+    // COMPOSE one marker popup using safe text nodes for the listing title, type/pillar/date, and reported detail.
+    // Append only the photo URLs the public API supplied; this function does not discover S3 objects or request
+    // broader database data. Returning a DOM subtree lets Leaflet display the content when a marker is opened.
     function popupContent(item) {
       const content = document.createElement('div');
       content.append(textElement('strong', '', item.title));
@@ -319,7 +325,9 @@
       (item.photos || []).forEach(url => content.append(makePhoto(url, item.title)));
       return content;
     }
-    // Show up to four approved listings that include photos, or a helpful empty-state message when none qualify.
+    // READ the in-memory public listings and select up to four that include at least one shareable photo. Clear
+    // the host before rendering so repeated refreshes do not duplicate cards. If no listing qualifies, show an
+    // explanatory empty state instead of a blank region. This is presentation logic, not a database query.
     function showFeaturedListings() {
       const host = document.querySelector('#featured-listings');
       const withPhotos = listings.filter(item => item.photos && item.photos.length).slice(0, 4);
@@ -342,7 +350,9 @@
         host.append(card);
       });
     }
-    // Apply both the selected type button and free-text search to the API data already held in memory.
+    // FILTER the public listings already held in this browser. Normalize the search phrase and compare it against
+    // title, pillar, type, and detail; also respect the selected category button. Returning a new array leaves the
+    // original API response untouched so filters can be changed repeatedly without refetching.
     function filteredListings() {
       const query = document.querySelector('#listing-search').value.trim().toLowerCase();
       return listings.filter(item => {
@@ -351,7 +361,9 @@
         return matchesType && matchesText;
       });
     }
-    // Rebuild the list after a search/filter change, then keep visible map markers in sync with visible rows.
+    // RENDER the current filtered result list and synchronize the marker layer to the same set of IDs. Each row
+    // can be activated by mouse or keyboard to open its matching marker popup. A Set makes membership checks clear
+    // while marker visibility is updated; the original listing data remains unchanged in memory.
     function showListings() {
       const rows = filteredListings();
       listHost.replaceChildren();
@@ -387,7 +399,10 @@
       showListings();
     }));
 
-    // Leaflet needs a web server and its library. When either is missing, keep the record-list fallback usable.
+    // INITIALIZE the map only if this page is served over HTTP(S) and Leaflet loaded successfully. Opening this
+    // file directly with file:// or failing to load Leaflet disables the map display but preserves the accessible
+    // results list as a useful fallback. Otherwise create the map centered on the Solomon Islands and add
+    // OpenStreetMap tiles with attribution required by the tile provider.
     if (window.location.protocol === 'file:' || !window.L) {
       document.querySelector('#map-fallback').style.display = 'block';
       document.querySelector('#map-error').style.display = 'block';
@@ -400,7 +415,10 @@
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
       }).addTo(map);
     }
-    // READ: fetch the server-curated public dataset. The endpoint filters out unapproved and private records before sending it to this browser.
+    // READ the public listing API with same-origin credentials. The Express endpoint is responsible for omitting
+    // pending/rejected and private values before sending JSON; this browser must not treat its filter controls as
+    // a privacy boundary. The chain checks HTTP success, validates the listings array, builds cards and markers,
+    // fits the map to returned coordinates, and applies the current search/category filter.
     fetch('/api/public/impact-map', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
       .then(response => {
         if (!response.ok) throw new Error('Map records unavailable');
@@ -429,7 +447,9 @@
         listHost.replaceChildren(textElement('p', 'form-help', 'Approved records could not be loaded. Please try again later.'));
       });
 
-    // The map page has a custom responsive menu; update its ARIA state and close it after navigation or Escape.
+    // This page uses its own navigation markup rather than the shared nav partial, so it needs a local menu
+    // controller. Keep aria-expanded synchronized with the CSS open class, close after link selection, and let
+    // Escape close the panel and return keyboard focus to the trigger button.
     const menu = document.querySelector('.menu');
     const links = document.querySelector('#site-links');
     menu.addEventListener('click', () => {

@@ -1,4 +1,5 @@
-<!-- Public impact page. Totals and the optional weather summary are prepared by the /our-work route. -->
+<!-- This EJS template renders SR&C's public impact and program page. The GET /our-work route prepares summary values and optional weather text, then passes them to this file. Dynamic text is printed with escaped EJS output so database content is treated as text rather than markup. -->
+<!-- The metrics section is read-only: only approved field entries are eligible for public impact numbers. Static pillar descriptions and curated project cards are editorial content and may not correspond exactly to the set of database rows. The client-side filter near the end of this page hides or shows cards already in the document; it does not send a database query or alter project records. -->
 <%- include('partials/head') %>
 <%- include('partials/nav') %>
 <main id="main">

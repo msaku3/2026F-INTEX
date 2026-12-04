@@ -1,4 +1,5 @@
-<!-- Shared document head partial: each page includes this once to set its browser title, mobile viewport, icons, fonts, stylesheets, and shared navigation script. The title is escaped because it is printed with EJS <%= ... %>. -->
+<!-- Shared document-head partial: page templates include this at the beginning of their HTML so metadata and shared assets stay consistent. It declares text encoding, responsive viewport behavior, browser theme color, icon assets, fonts, and stylesheets before page content is parsed. The optional title is printed with escaped EJS output, so a page title is text and cannot inject markup. -->
+<!-- The deferred mobile-nav.js script downloads while HTML parsing continues and runs after the document is parsed. CSS and font links are shared here so each page uses one common visual foundation; page-specific styles remain in the individual templates or the shared public stylesheets. -->
 <!doctype html>
 <html lang="en">
 <head>

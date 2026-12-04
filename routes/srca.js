@@ -1,5 +1,10 @@
-// Main SR&C router: public data, member/staff sessions, inquiry handling,
-// admin workflows, and the public impact summary are kept together here.
+// This module defines the main HTTP routes for the SR&C website: public pages and map data, member sign-in,
+// donor/visitor inquiry creation, staff dashboard work, and public impact summaries. Each `router.get` handler
+// answers a read/navigation request and each `router.post` handler processes a submitted form or API action.
+// Helper functions above and between routes translate database rows into view models, check authorization,
+// calculate display metrics, and build redirects. The file uses the shared Knex client from ../db so every route
+// talks to the same configured PostgreSQL database. Some sample data and demo staff credentials remain for pilot
+// presentation/sign-in behavior, so read the comments around those sections before treating them as production data.
 const express = require('express');
 const router = express.Router();
 const crypto = require('crypto');
@@ -11,10 +16,10 @@ const bcrypt = require('bcryptjs');
 
 const ses = new SESClient({ region: process.env.SES_REGION || 'ap-southeast-2' });
 
-// Structured in-memory demo data keeps every page usable while the schema is finalized.
-// TODO: Replace with Knex PostgreSQL query
-// Sample records keep the dashboard preview usable if the database is unavailable.
-// Production totals should come from loadDatabaseFieldEntries below.
+// These hand-written records are fallback/demo data for a dashboard preview. They exist in this Node process's
+// memory only, so they disappear when the server restarts and are not shared between deployment instances.
+// The production path attempts to load field entries from PostgreSQL below; keeping this sample array as a
+// fallback prevents an empty preview during local development but should not be confused with durable records.
 const entries = [
   { id: 'E-101', project: 'Kukum Learning Centre', pillar: 'Education', type: 'People served', date: '2026-11-28', gps: '-9.4333, 159.9500', metricLabel: 'Learners', metricValue: 42, consent: true, submittedBy: 'M. Ramo', status: 'approved' },
   { id: 'E-102', project: 'Gizo Safe Water', pillar: 'Basic Human Needs', type: 'Households reached', date: '2026-11-30', gps: '-8.1030, 156.8419', metricLabel: 'Households', metricValue: 18, consent: true, submittedBy: 'L. Talo', status: 'pending' },
@@ -26,8 +31,9 @@ const businesses = [
   { name: 'SoloSideQuests', status: 'active' }, { name: 'Gizo Coconut Crafts', status: 'active' },
   { name: 'Malaita Market Garden', status: 'active' }, { name: 'Honiara Weaving Circle', status: 'inactive' }
 ];
-// Demonstration-only staff accounts. Replace this map with managed staff authentication
-// before real staff use; these credentials are not suitable for production.
+// This map is a demonstration-only staff directory used by the pilot login flow. It stores sample passwords in
+// source code and therefore is not a production credential system. Production sign-in must use a managed identity
+// provider or properly provisioned database accounts with password hashing, account lifecycle, and MFA controls.
 const demoUsers = {
   'admin@srca.org': { password: 'admin123', role: 'admin', name: 'SR&C Administrator' },
   'editor@srca.org': { password: 'editor123', role: 'editor', name: 'Field Editor' },
@@ -36,29 +42,36 @@ const demoUsers = {
 const staffRoles = ['admin', 'editor', 'viewer'];
 const pillars = ['Education', 'Basic Human Needs', 'Job Creation'];
 
-// Middleware runs before the route handler. This guard permits all three staff roles to READ the admin dashboard.
-// A signed-in staff role can view the dashboard; the editor guard below protects writes.
+// AUTHORIZATION helper for dashboard reads. Express calls this function before the protected route; it checks
+// the server-side session for an allowed staff role. A member account has role `member` and is not an admin user.
+// `next()` hands control to the requested route only after the role passes, while redirecting unauthenticated or
+// unexpected roles back to the sign-in path. This protects the server response even if someone manually types a URL.
 function requireStaff(req, res, next) {
   if (!req.session.user || !staffRoles.includes(req.session.user.role)) return res.redirect('/login');
   next();
 }
-// Use this stronger guard before any action that changes records. Never rely only on hiding a button in an EJS page.
-// RBAC is enforced on the server for every mutating endpoint and export. Hiding controls in EJS
-// improves clarity, but does not replace these checks because clients can craft POST requests.
+// AUTHORIZATION helper for writes and other restricted actions. It first requires a recognized staff role, then
+// allows only admin/editor to proceed. Viewers are allowed to read the dashboard but receive HTTP 403 when they
+// attempt a mutation. This server check is essential because a browser can submit a POST directly even when the
+// corresponding button is hidden in the EJS template; client-side visibility is not an authorization boundary.
 function requireEditor(req, res, next) {
   if (!req.session.user || !staffRoles.includes(req.session.user.role)) return res.redirect('/login');
   if (!['admin', 'editor'].includes(req.session.user.role)) return res.status(403).send('Your viewer role cannot change records.');
   next();
 }
-// Store a supporter identity in the server session after a successful member registration or sign-in.
-//Saves the donor in the session so they stay signed in
+// Create the session state for a supporter account after successful registration or password verification.
+// The session stores only the account identifiers/display values and a `member` role, not the password or hash.
+// The cookie repeats the role as a display hint, but protected routes use req.session.user as their authority.
+// Saving the session before redirecting ensures the browser's next GET can read the newly created identity.
 function setMemberSession(req, res, account) {
   req.session.user = { contactId: account.contactId, email: account.email, name: account.name, role: 'member' };
   res.cookie('srca_role', 'member', { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 8 * 60 * 60 * 1000 });
   req.session.save(() => res.redirect('/account'));
 }
-// Convert elapsed calendar dates into a count of Monday-to-Friday days for the dashboard's follow-up metric.
-// Count weekdays only for the dashboard's inquiry follow-up indicator.
+// Calculate the number of elapsed weekdays after a submitted date for the dashboard's overdue-inquiry badge.
+// UTC date arithmetic avoids local daylight-saving changes altering the day count. Saturday and Sunday are
+// skipped, but public holidays are not considered, so this is a simple weekday estimate rather than a calendar
+// service-level agreement calculator. The caller compares the result with its five-business-day threshold.
 function businessDaysBetween(startValue, end = new Date()) {
   const start = new Date(`${startValue}T00:00:00Z`);
   let count = 0;
@@ -68,20 +81,26 @@ function businessDaysBetween(startValue, end = new Date()) {
   }
   return count;
 }
-// Database JSONB columns may arrive as parsed objects or serialized strings depending on the driver and source.
-// Normalize both cases and return a safe default instead of crashing the dashboard on malformed JSON.
+// Normalize JSON values from PostgreSQL. Depending on the column type and driver configuration, JSONB may already
+// be an object/array or may arrive as a serialized string. Leave non-strings untouched; parse strings; and return
+// a caller-supplied fallback for null or malformed data so one damaged optional field does not crash the whole page.
 function parseJsonValue(value, fallback) {
   if (value == null) return fallback;
   if (typeof value !== 'string') return value;
   try { return JSON.parse(value); } catch (error) { return fallback; }
 }
-// Convert timestamps or date values to YYYY-MM-DD for HTML date controls and consistent display.
+// Normalize a database Date, timestamp string, or date-like value into YYYY-MM-DD. HTML date inputs require this
+// exact shape, and using it in view models avoids timezone text in date-only display. Invalid input falls back to
+// its first ten characters so an unusual but recognizable database value can still be shown for manual correction.
 function dateOnly(value) {
   if (!value) return null;
   const date = value instanceof Date ? value : new Date(value);
   return Number.isNaN(date.getTime()) ? String(value).slice(0, 10) : date.toISOString().slice(0, 10);
 }
-// Adapt the normalized contact/inquiry rows to the presentation shape used by admin.ejs.
+// MAP one joined database inquiry into the model consumed by admin.ejs. This is a presentation adapter: it gives
+// database rows predictable names and defaults, but does not write anything back. The `db-` prefix distinguishes
+// persisted IDs from the demo sample IDs, and optional JSON details are unpacked into fields the CRM can display.
+// Explicit Boolean/array/string fallbacks keep templates from having to defend against null database columns.
 function mapDatabaseInquiry(row, selectedPillars = []) {
   const details = parseJsonValue(row.details, {});
   return {
@@ -115,9 +134,13 @@ function mapDatabaseInquiry(row, selectedPillars = []) {
     draft: row.reply_draft || ''
   };
 }
-// Load inquiry/contact records and their many-to-many pillar labels for the admin CRM.
-// READ helper: query contact and inquiry records, then attach their many-to-many pillar labels for admin.ejs.
+// READ helper for the admin inquiry CRM. Contact details live in contact, inquiry workflow/message fields live in
+// inquiry, and pillar labels use the many-to-many inquiry_pillar junction table. Two queries avoid repeating the
+// main contact/inquiry columns once per pillar. `inquiryId` optionally narrows the result to a single item for a
+// reply action; without it, the admin sees the full newest-first list.
 async function loadDatabaseInquiries(inquiryId = null) {
+  // Start with one row per inquiry by joining its required contact. Select only fields used by the CRM, then order
+  // newest-first. Building a query object first lets the optional filter be attached before Knex executes it.
   const query = db('inquiry as inquiry')
     .join('contact as contact', 'contact.contact_id', 'inquiry.contact_id')
     .select('inquiry.inquiry_id', 'inquiry.contact_id', 'inquiry.inquiry_type', 'inquiry.message',
@@ -128,6 +151,8 @@ async function loadDatabaseInquiries(inquiryId = null) {
   if (inquiryId !== null) query.where('inquiry.inquiry_id', inquiryId);
   const rows = await query;
   if (!rows.length) return [];
+  // Retrieve all pillar associations in one second query rather than issuing one extra query for each inquiry.
+  // The result is grouped below by inquiry ID, then passed into the adapter alongside each base row.
   const pillarRows = await db('inquiry_pillar as link')
     .join('pillar as pillar', 'pillar.pillar_id', 'link.pillar_id')
     .select('link.inquiry_id', 'pillar.pillar_name')
@@ -140,14 +165,17 @@ async function loadDatabaseInquiries(inquiryId = null) {
   }
   return rows.map(row => mapDatabaseInquiry(row, pillarNames.get(String(row.inquiry_id)) || []));
 }
-// Database inquiries use a db- prefix in the view model to distinguish them from demo records.
-// Validate that prefix and numeric suffix before using the ID in a database query.
+// Convert a template-facing `db-123` inquiry identifier back to its integer primary key. Reject non-database
+// sample IDs, non-numeric suffixes, unsafe integers, and zero/negative values before building a database query.
+// This prevents an arbitrary URL parameter from being treated as a trusted integer by downstream handlers.
 function parseDatabaseInquiryId(id) {
   if (!String(id).startsWith('db-')) return null;
   const value = Number(String(id).slice(3));
   return Number.isSafeInteger(value) && value > 0 ? value : null;
 }
-// Dashboard and public impact totals use approved entries only for impact counts.
+// Calculate summary values for the dashboard and public impact page. Only approved field entries contribute to
+// reported impact totals, while pending counts and overdue inquiries are workflow indicators. The optional input
+// arrays let the same function serve database-backed data and the small in-memory sample fallback.
 function metrics(fieldEntries = entries, inquiries = []) {
   const approved = fieldEntries.filter(entry => entry.status === 'approved');
   return {
@@ -159,7 +187,8 @@ function metrics(fieldEntries = entries, inquiries = []) {
   };
 }
 
-// GET /signin serves the combined staff/member sign-in screen; existing sessions go to their own landing page.
+// GET /signin renders the combined account page for anonymous visitors. If a valid session already exists, route
+// the staff user to the admin dashboard or a member to their own account instead of asking them to sign in again.
 router.get('/signin', (req, res) => {
   if (req.session.user && staffRoles.includes(req.session.user.role)) return res.redirect('/admin');
   if (req.session.user && req.session.user.role === 'member') return res.redirect('/account');
@@ -172,11 +201,10 @@ router.get('/accountability', (req, res) => res.render('accountability', { title
 // Preserve older staff login links by sending them to the staff section of the combined sign-in page.
 router.get('/login', (req, res) => res.redirect('/signin#staff-sign-in'));
 
-// Public map data is limited to reviewed field entries. It deliberately omits
-// staff names, beneficiary details, and unapproved locations.
-// Return only approved, geolocated project updates; private staff and beneficiary details stay out.
-// READ API: provide only approved project/business listings, map coordinates, and shareable photo URLs.
-// Private contact and beneficiary details are deliberately omitted from the public response.
+// PUBLIC READ API for the map. The query deliberately limits results to approved entries with coordinates and
+// selects only public project/metric fields. It does not return staff identities, consent names, inquiry data, or
+// unapproved locations. Photo links are generated separately and only when photo consent is recorded. The final
+// response is shaped for map markers rather than exposing raw database rows.
 router.get('/api/public/impact-map', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   try {
@@ -260,6 +288,8 @@ router.get('/api/public/impact-map', async (req, res) => {
 // POST /login handles the two steps of the demo staff flow: password verification, then the pilot verification code.
 // This sample flow is not a replacement for production identity management.
 router.post('/login', (req, res) => {
+  // The form posts twice: first with an email/password, then with a verification code. If a code field is present,
+  // treat the request as step two and require the pending user data previously saved in the server session.
   if (req.body.code !== undefined) {
     const pending = req.session.pendingMfa;
     if (!pending || req.body.code.trim() !== '123456') {
@@ -270,6 +300,9 @@ router.post('/login', (req, res) => {
     res.cookie('srca_role', pending.role, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 8 * 60 * 60 * 1000 });
     return req.session.save(() => res.redirect('/admin'));
   }
+  // Normalize the supplied email before object lookup so capitalization and surrounding spaces do not affect the
+  // demo account match. This particular sample flow reads demoUsers; production should query a trusted identity
+  // system and compare password hashes rather than using the in-source demonstration values.
   const email = String(req.body.email || '').trim().toLowerCase();
   const account = demoUsers[email];
   if (!account || account.password !== req.body.password) {
@@ -278,15 +311,16 @@ router.post('/login', (req, res) => {
   req.session.pendingMfa = { email, role: account.role, name: account.name };
   res.render('login', { title: 'Verify sign in', error: null, pendingMfa: true });
 });
-// GET /account renders the current supporter page using the member stored in the session.
+// READ the signed-in member's account page. The session must exist before rendering; otherwise redirect to the
+// combined sign-in page. The page receives only the user object already placed in the session, not a password.
 router.get('/account', (req, res) => {
   if (!req.session.user) return res.redirect('/signin');
   res.render('account', { title: 'My Account', error: null, staffError: null, notice: null, user: req.session.user });
 });
-// CREATE / POST /account/register: validate supporter details and privacy consent, then transactionally create/link contact and account rows.
-// Passwords are hashed before saving; only a successful transaction creates the member session.
-//ROUTE: POST /account/register (make a new donor account)
-// Donor/member registration and login are separate from staff roles and admin access.
+// CREATE /account/register creates a supporter identity. Validate and normalize user input first, require explicit
+// privacy consent, hash the password with bcrypt, then use one database transaction so the contact and supporter
+// account rows are committed together or rolled back together. Only after the transaction succeeds is a member
+// session created. This workflow remains separate from staff/admin roles and their authorization checks.
 router.post('/account/register', (req, res) => {
   const name = String(req.body.name || '').trim().replace(/\s+/g, ' ');
   const email = String(req.body.email || '').trim().toLowerCase();
@@ -302,9 +336,13 @@ router.post('/account/register', (req, res) => {
 
   bcrypt.hash(password, 12)
     .then((passwordHash) => {
-      //Do both inserts together so we never end up with half an account
+      // A transaction groups the contact and account operations into one all-or-nothing unit. If the account
+      // insert fails after creating a contact, PostgreSQL rolls the transaction back so a partial registration
+      // does not remain. `trx` is used instead of the shared db object to keep each query inside this transaction.
       return db.transaction((trx) => {
-        //Add them as a donor contact. If the email is already a contact, just update the name
+        // CREATE or update the matching contact using its unique email. The conflict clause reuses an existing
+        // contact record and updates only its name, then returning() supplies the contact primary key needed by
+        // the supporter_account foreign key. It intentionally does not overwrite unrelated contact information.
         return trx('contact')
           .insert({ name: name, email: email, contact_type: 'donor' })
           .onConflict('email')
@@ -312,7 +350,9 @@ router.post('/account/register', (req, res) => {
           .returning('contact_id')
           .then((rows) => {
             const contactId = rows[0].contact_id;
-            //Stop if this contact already has an account
+            // READ to see whether this contact already owns a supporter account. The application treats one
+            // contact as having at most one login, so an existing row becomes a controlled duplicate-registration
+            // error and causes the surrounding transaction to roll back.
             return trx('supporter_account').where({ contact_id: contactId }).first()
               .then((existing) => {
                 if (existing) {
@@ -328,7 +368,10 @@ router.post('/account/register', (req, res) => {
       setMemberSession(req, res, { contactId: contactId, name: name, email: email });
     })
     .catch((err) => {
-      //23505 means two sign-ups for the same email came in at the same time
+      // Handle both the explicit duplicate-account condition and PostgreSQL's unique-constraint code 23505.
+      // The database constraint is the final protection against two sign-up requests racing between the earlier
+      // existence check and insert. Other errors are logged server-side and shown as a generic message to avoid
+      // exposing database internals to the public visitor.
       if (err.message === 'ACCOUNT_EXISTS' || err.code === '23505') {
         return res.status(409).render('account', { title: 'Sign In', user: null, notice: null, staffError: null, error: 'An account with this email already exists.' });
       }
@@ -336,15 +379,20 @@ router.post('/account/register', (req, res) => {
       res.status(500).render('account', { title: 'Sign In', user: null, notice: null, staffError: null, error: 'Something went wrong. Please try again.' });
     });
 });
-// READ/authenticate / POST /account/login: find a supporter by email and compare the password with its stored hash.
-// Success updates last_login_at and establishes a session; invalid credentials return a generic error.
+// AUTHENTICATE /account/login looks up the supporter account from the normalized email, uses bcrypt.compare to
+// check the submitted password against its stored one-way hash, updates the login timestamp after success, then
+// creates the member session. Invalid email/password combinations use a generic response so the page does not
+// disclose whether a particular address has an account.
 //ROUTE: POST /account/login (donor sign in)
 router.post('/account/login', (req, res) => {
+  // Stage 1: normalize the two credential values and prepare one generic error message. Returning the same
+  // message for an unknown email and a wrong password avoids revealing which addresses have supporter accounts.
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
   const wrongLogin = 'Email or password was not recognized. New here? Create a donor account.';
 
-  //Find the contact and their account by email
+  // READ the contact/account pair using the unique email. The join connects the public contact identity to its
+  // separate password row; selecting only the needed columns avoids loading unrelated contact fields.
   db('contact')
     .join('supporter_account', 'contact.contact_id', 'supporter_account.contact_id')
     .select('contact.contact_id', 'contact.name', 'contact.email', 'supporter_account.account_id', 'supporter_account.password_hash')
@@ -354,7 +402,9 @@ router.post('/account/login', (req, res) => {
       if (!account) {
         return null;
       }
-      //Check the password against the hash
+      // COMPARE the submitted password with the saved bcrypt hash. bcrypt handles the salt and work factor stored
+      // in that hash; the plaintext password is never written back to PostgreSQL. Return the account only when the
+      // comparison succeeds, otherwise continue through the chain with null and show the generic error.
       return bcrypt.compare(password, account.password_hash)
         .then((matches) => (matches ? account : null));
     })
@@ -362,7 +412,8 @@ router.post('/account/login', (req, res) => {
       if (!account) {
         return res.status(400).render('account', { title: 'Sign In', user: null, notice: null, staffError: null, error: wrongLogin });
       }
-      //Save when they last signed in, then sign them in
+      // UPDATE the successful sign-in timestamp, then create a session from the account's public identity fields.
+      // Waiting for the database update before redirecting ensures last_login_at reflects this successful login.
       return db('supporter_account')
         .where({ account_id: account.account_id })
         .update({ last_login_at: db.fn.now() })
@@ -375,7 +426,8 @@ router.post('/account/login', (req, res) => {
       res.status(500).render('account', { title: 'Sign In', user: null, notice: null, staffError: null, error: 'Something went wrong. Please try again.' });
     });
 });
-// End the current staff or member session, clear the session cookie, and return to the public home page.
+// LOG OUT either kind of signed-in user by destroying the server-side session and clearing the role hint cookie.
+// The callback waits for session destruction before redirecting, so a later request cannot reuse the old session.
 router.get('/logout', (req, res) => {
   req.session.destroy(() => {
     res.clearCookie('srca_role');
@@ -384,16 +436,23 @@ router.get('/logout', (req, res) => {
 });
 
 const donationInquiryOptions = {
+  // These arrays are server-side allowlists for donor-intent fields. The form has matching labels in contact.ejs;
+  // keeping validation values here means a crafted POST cannot submit unsupported gift ranges or methods.
   range: ['Under $100', '$100–$499', '$500–$999', '$1,000–$4,999', '$5,000 or more', 'Not sure yet'],
   frequency: ['One-time', 'Monthly', 'Yearly', 'Not sure yet'],
   focus: ['Education', 'Basic Human Needs', 'Job Creation', 'Where it is needed most', 'Not sure yet'],
   method: ['Card, when online giving is available', 'Check or money order', 'Bank transfer', 'Discuss options with SR&C', 'Not sure yet']
 };
 
-// CREATE / POST /inquiry: validate submitted values, then save contact, inquiry, and pillar links transactionally.
-// Optional SES messages run after persistence; email failure does not undo the saved inquiry.
-// Validate the public form, save the contact and inquiry, and optionally send an SES acknowledgement.
+// CREATE /inquiry receives the public website contact form. It normalizes and validates the supplied contact
+// fields, topic/type, message, consent, and optional details; then transactionally saves or reuses the contact,
+// creates a distinct inquiry row, and writes any pillar junction rows. Donor/visitor inquiries are not the same
+// records as Field app staff_question messages. Optional email acknowledgement is a later external action, so
+// SMTP/SES trouble must not roll back a successfully saved inquiry or cause the visitor's message to disappear.
 router.post('/inquiry', async (req, res) => {
+  // Stage 1: normalize raw request-body fields. req.body comes from a browser and must be treated as untrusted;
+  // text() accepts only strings and trims whitespace, while selections() normalizes one checkbox or many into a
+  // deduplicated array. This lets later validation use one predictable data shape.
   const body = req.body || {};
   const text = key => typeof body[key] === 'string' ? body[key].trim() : '';
   const selections = key => [...new Set([body[key]].flat().filter(Boolean))];
@@ -416,6 +475,8 @@ router.post('/inquiry', async (req, res) => {
     range: text('donationRange'), frequency: text('donationFrequency'),
     focus: text('donationFocus'), method: text('donationMethod')
   } : null;
+  // Older website links used these labels in the query/form. Map those legacy topic names to current inquiry
+  // categories so bookmarks remain usable; the resolved value is still checked against the canonical allowlist.
   const oldTopics = {
     donations: 'donor', partnerships: 'other', 'university-project': 'university',
     'business-opportunity': 'business', 'community-support': 'volunteer-mentor', programs: 'other', general: 'other'
@@ -424,6 +485,10 @@ router.post('/inquiry', async (req, res) => {
   const resolvedType = validType ? type : oldTopics[type];
   const validSource = inquiryOptions.sources.includes(sourcePage);
 
+  // Stage 2: validate every field again on the server. Browser `required`, select choices, and maxlength settings
+  // improve usability but are editable by a client. These checks enforce known types/countries/pillars/support
+  // values, email shape and length, conditional organization/giving/university data, message size, consent, and
+  // source-page allowlisting before any database transaction starts. A rejected request therefore writes nothing.
   if (!resolvedType || !Object.hasOwn(inquiryOptions.types, resolvedType) || !name || name.length > 120 ||
       email.length > 254 || !/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(email) ||
       phone.length > 40 || (isOrganization && !organizationAndRole) ||
@@ -439,6 +504,9 @@ router.post('/inquiry', async (req, res) => {
     return res.status(400).send('Please go back and complete all required inquiry fields, including consent to be contacted.');
   }
 
+  // Stage 3: freeze a single receipt time for all rows created below and convert optional form values into the
+  // structured JSON details column. The inquiry table keeps stable core fields; less universal form answers live
+  // in details so one inquiry schema can support donor, business, and university contacts.
   const submittedAt = new Date();
   const emailAddress = email.toLowerCase();
   const details = {
@@ -456,7 +524,13 @@ router.post('/inquiry', async (req, res) => {
     donationDetails
   };
   try {
+    // Stage 4: persist contact, inquiry, and pillar associations atomically. If any insert/foreign-key check fails,
+    // Knex rolls the whole transaction back, so the admin will not see a message without its required contact or
+    // its selected pillars. `trx` must be used for every query inside this callback to keep them in one transaction.
     await db.transaction(async trx => {
+      // READ first using case-insensitive email comparison so the same person does not become two contacts merely
+      // because one submission used capital letters. Reuse updates basic contact details, while a new email gets
+      // a new contact row and the resulting primary key is used by the inquiry foreign key below.
       let contact = await trx('contact').whereRaw('LOWER(email) = ?', [emailAddress]).first();
       if (contact) {
         await trx('contact').where({ contact_id: contact.contact_id }).update({
@@ -472,6 +546,9 @@ router.post('/inquiry', async (req, res) => {
           .returning(['contact_id']);
       }
 
+      // CREATE one inquiry record for each submitted message, even when this person already has a contact row.
+      // This preserves the history of multiple separate questions/approaches from the same organization instead
+      // of overwriting an earlier conversation. The initial workflow state is New and the reply array starts empty.
       const [inquiry] = await trx('inquiry')
         .insert({
           contact_id: contact.contact_id,
@@ -485,6 +562,9 @@ router.post('/inquiry', async (req, res) => {
         })
         .returning(['inquiry_id']);
 
+      // Resolve the selected human-readable pillar names to database IDs. Compare counts to detect a deleted or
+      // misconfigured pillar; if any requested value is missing, throw so the contact and inquiry writes roll back.
+      // Then CREATE one junction row per selected pillar to represent the many-to-many association.
       const pillarRows = await trx('pillar').select('pillar_id', 'pillar_name').whereIn('pillar_name', selectedPillars);
       if (pillarRows.length !== selectedPillars.length) throw new Error('One or more selected pillars are missing from the database.');
       await trx('inquiry_pillar').insert(pillarRows.map(pillar => ({ inquiry_id: inquiry.inquiry_id, pillar_id: pillar.pillar_id })));
@@ -493,6 +573,9 @@ router.post('/inquiry', async (req, res) => {
     console.error('Could not save website inquiry:', error.code || error.message || error.name);
     return res.status(503).send('Your inquiry could not be saved right now. Please try again in a few minutes.');
   }
+  // Optional local preview branch logs a fake acknowledgement for developers without sending external email.
+  // It is explicitly limited to non-production and a separate opt-in flag so normal inquiry creation has no
+  // accidental email side effect during local testing.
   if (process.env.NODE_ENV !== 'production' &&
     process.env.INQUIRY_EMAIL_PREVIEW === '1') {
   console.info('[Inquiry acknowledgment preview]', {
@@ -557,8 +640,11 @@ if (fromEmail && staffEmail) {
 const adminStatuses = ['New', 'Contacted', 'In conversation', 'Partner/Donor', 'Closed'];
 const entryStatuses = ['pending', 'approved', 'rejected', 'all'];
 
-// Join field entries to projects, consent, staff, and private photo references for admin.ejs.
-// READ helper: join entries to projects, pillars, staff, consent, and private photo references for the admin review cards.
+// READ helper for the staff dashboard's field-entry queue. The main query joins each entry to its project and
+// optional pillar/staff labels; follow-up queries collect consent presence and photo references in batches.
+// Photo rows contain private S3 keys, so this helper exchanges those keys for short-lived signed preview URLs
+// before returning them to the admin template. Each optional data source is isolated with a catch so missing
+// consent/photo support can show a notice without discarding all otherwise-readable entry records.
 async function loadDatabaseFieldEntries() {
   const rows = await db('field_entry as entry')
     .join('project as project', 'project.project_id', 'entry.project_id')
@@ -574,6 +660,8 @@ async function loadDatabaseFieldEntries() {
     .orderBy('entry.entry_date', 'desc')
     .orderBy('entry.entry_id', 'desc');
 
+  // Start with empty collections so the page can still render if the optional consent/photo tables are missing.
+  // A Set makes checking whether an entry has at least one recorded consent row efficient during mapping.
   let consentEntryIds = new Set();
   let entryPhotos = new Map();
   if (rows.length) {
@@ -599,6 +687,9 @@ async function loadDatabaseFieldEntries() {
     }
   }
 
+  // Convert every joined database row into the admin view model: format metrics into a summary, translate dates,
+  // substitute safe display values, and attach consent/photo state. This transformation is read-only; review and
+  // edit POST routes below are responsible for database changes.
   return rows.map(row => {
     const metrics = [];
     if (row.people_served !== null) metrics.push(`${row.people_served} people served`);
@@ -622,7 +713,10 @@ async function loadDatabaseFieldEntries() {
   });
 }
 
-// Build a safe return URL after a dashboard form submission, preserving filters and showing a one-time status message.
+// Build the dashboard's post/redirect/get destination after a successful or failed admin form action. Using a
+// 303 tells the browser to follow with GET, which prevents accidental resubmission on refresh. The helper keeps
+// validated filter state, anchor/scroll location, and one-time notice in the URL; unrecognized query values are
+// discarded so they cannot become unchecked template state.
 function redirectAdmin(req, res, notice, anchor, options = {}) {
   const query = new URLSearchParams();
   query.set('notice', notice);
@@ -641,9 +735,11 @@ function redirectAdmin(req, res, notice, anchor, options = {}) {
   res.redirect(303, `/admin?${query.toString()}${fragment}`);
 }
 
-// Gather database-backed queues with graceful notices when an individual data source is unavailable.
-// READ / GET /admin: load queues and summary values, apply requested filters, and render admin.ejs.
-// If one data source is unavailable, keep the other dashboard sections available and show a section-level notice.
+// READ /admin: gather the field-entry queue, question inbox, project choices, donor/visitor inquiry CRM, summary
+// metrics, and current filters, then render admin.ejs. Each source is fetched in its own try/catch so (for example)
+// a missing question migration produces a section notice instead of blanking the field-entry and inquiry sections.
+// The query string is validated against known workflow options before filtering, and the EJS template receives
+// the pre-filtered lists plus original lists needed for counts and filter controls.
 router.get('/admin', requireStaff, async (req, res) => {
   const selectedPillar = req.query.pillar || req.cookies.srca_last_pillar || '';
   const status = adminStatuses.includes(req.query.status) ? req.query.status : '';
@@ -699,8 +795,9 @@ router.get('/admin', requireStaff, async (req, res) => {
   });
 });
 
-// Save the admin/editor response; the Field app receives it during its next question sync.
-// UPDATE / Field question answer: save the response and staff attribution for the Field app to fetch on its next sync.
+// UPDATE /admin/questions/:id/answer saves a staff reply to one Field app question. Validation requires a UUID
+// and a trimmed 1–1,000-character answer. The WHERE answer_text IS NULL condition means an existing answer is
+// not silently overwritten by a repeated submission. The Field app reads this saved text on its next sync.
 router.post('/admin/questions/:id/answer', requireEditor, async (req, res) => {
   const id = String(req.params.id || '');
   const answer = typeof req.body.answer === 'string' ? req.body.answer.trim() : '';
@@ -719,8 +816,10 @@ router.post('/admin/questions/:id/answer', requireEditor, async (req, res) => {
   }
 });
 
-// Review actions update pending records. Editing is handled by the more specific route below.
-// UPDATE / review decision: only approve or reject a known pending entry; other actions pass to the more specific edit route.
+// UPDATE /admin/entries/:id/:action handles approval or rejection. The `edit` case is deliberately passed to the
+// more specific route below; this handler should not process its body as a review decision. Database and sample
+// entries follow separate branches because only database records are durable. Stories require recorded consent
+// before approval, and the status change is saved in PostgreSQL for database-backed entries.
 router.post('/admin/entries/:id/:action', requireEditor, async (req, res, next) => {
   // This general route is registered first, so let the more specific edit route below handle it.
   if (req.params.action === 'edit') return next();
@@ -746,7 +845,11 @@ router.post('/admin/entries/:id/:action', requireEditor, async (req, res, next) 
   entry.status = req.params.action === 'approve' ? 'approved' : 'rejected';
   return redirectAdmin(req, res, `Entry ${entry.status}. The pending review list is still open.`, 'entries-title', { entryStatus: 'pending' });
 });
-// UPDATE / field entry: validate changed project/type/date/metrics, persist the field_entry columns, and return reviewed records to the queue when appropriate.
+// UPDATE /admin/entries/:id/edit persists editable details for a field entry. The database branch validates IDs,
+// category, date, note length, and nonnegative numeric metrics before updating the row. Any edit to a previously
+// approved/rejected database record returns it to pending review, so changed impact numbers are checked again.
+// The separate sample-data branch maintains only in-memory fallback records and applies its own corresponding
+// validation; those sample changes are not durable and disappear when Node restarts.
 router.post('/admin/entries/:id/edit', requireEditor, async (req, res) => {
   if (req.params.id.startsWith('db-')) {
     const databaseId = Number(req.params.id.slice(3));
@@ -805,8 +908,9 @@ router.post('/admin/entries/:id/edit', requireEditor, async (req, res) => {
     : 'Field entry updated.';
   return redirectAdmin(req, res, notice, `entry-${entry.id}`, { entryStatus: wasReviewed ? 'pending' : undefined });
 });
-// UPDATE / CRM status: validate the requested workflow value and save it on the selected persisted inquiry.
-// CRM actions update workflow state or prepare/send a reply to the inquiry contact.
+// UPDATE /admin/inquiries/:id/status changes the donor/visitor inquiry's CRM workflow state. It accepts only
+// one of the configured status labels and only IDs with the database view-model prefix. This route changes the
+// inquiry row's status field; it does not send an email or alter the separate staff question inbox.
 router.post('/admin/inquiries/:id/status', requireEditor, async (req, res) => {
   const inquiryId = parseDatabaseInquiryId(req.params.id);
   if (!inquiryId) return res.status(404).send('Inquiry not found');
@@ -821,7 +925,9 @@ router.post('/admin/inquiries/:id/status', requireEditor, async (req, res) => {
     return redirectAdmin(req, res, 'The inquiry status could not be saved.', `inquiry-${req.params.id}`);
   }
 });
-// UPDATE / reply draft: generate suggested text and save it in reply_draft. Draft generation never sends email.
+// UPDATE /admin/inquiries/:id/draft-reply creates and saves suggested wording in reply_draft. The generated text
+// is only a draft: this route does not contact the visitor and does not call SES. An admin/editor should review
+// or edit the wording before the distinct send-reply route is used.
 router.post('/admin/inquiries/:id/draft-reply', requireEditor, async (req, res) => {
   const inquiryId = parseDatabaseInquiryId(req.params.id);
   if (!inquiryId) return res.status(404).send('Inquiry not found');
@@ -840,8 +946,11 @@ router.post('/admin/inquiries/:id/draft-reply', requireEditor, async (req, res) 
   }
   return redirectAdmin(req, res, 'Draft ready. Review it before sending.', `inquiry-${inquiry.id}`, { draftId: inquiry.id });
 });
-// SEND + UPDATE / reply: submit the reviewed message to AWS SES, then append a successful send to inquiry reply history.
-// Email is an external side effect, so email and database failures are handled and reported separately.
+// SEND + UPDATE /admin/inquiries/:id/send-reply sends the staff-reviewed text through AWS SES, then records the
+// outgoing message and response timestamps in PostgreSQL. Since SES and PostgreSQL cannot share a transaction,
+// the email call is handled first and the history write second; if the first succeeds but the second fails, the
+// dashboard explicitly warns staff that email may have gone out without a saved history row. SES acceptance is
+// not proof of final delivery, so the success notice carefully says “submitted to SES.”
 router.post('/admin/inquiries/:id/send-reply', requireEditor, async (req, res) => {
   const inquiryId = parseDatabaseInquiryId(req.params.id);
   if (!inquiryId) return res.status(404).send('Inquiry not found');
@@ -888,8 +997,10 @@ router.post('/admin/inquiries/:id/send-reply', requireEditor, async (req, res) =
   }
   return redirectAdmin(req, res, `Email submitted to SES for ${inquiry.email}. This confirms submission, not final delivery.`, `inquiry-${inquiry.id}`, { clearInquiryStatus: true });
 });
-// Admin-only export; spreadsheet formula-like values are prefixed to reduce CSV injection risk.
-// READ / export: give authorized staff a spreadsheet snapshot, neutralizing formula-like values to reduce CSV injection risk.
+// READ /admin/inquiries.csv exports a point-in-time snapshot of inquiry records for an administrator. The route
+// first enforces staff sign-in, then separately requires the admin role. CSV cell quoting doubles embedded quote
+// characters, and the q() helper prefixes cells that spreadsheet programs might interpret as formulas. The
+// output remains a downloadable CSV and does not update or delete any inquiry rows.
 router.get('/admin/inquiries.csv', requireStaff, async (req, res) => {
   if (req.session.user.role !== 'admin') return res.status(403).send('Admin role required');
   let inquiries;
@@ -917,8 +1028,11 @@ router.get('/admin/inquiries.csv', requireStaff, async (req, res) => {
   res.type('text/csv').attachment('srca-inquiries.csv').send(rows.map(row => row.map(q).join(',')).join('\r\n'));
 });
 
-// Render public impact totals and best-effort local weather context for the Our Work page.
-// READ / public impact page: aggregate approved entries only and render the numbers with best-effort weather context.
+// READ /our-work assembles the public impact page. It optionally remembers a valid pillar filter, requests a small
+// current-weather summary with a short timeout, and calculates impact counts from approved sample records. Weather
+// is ancillary context: any timeout or remote API failure uses the fallback message and does not stop the page.
+// The current metrics helper can receive database entries elsewhere, but this page currently calls its default
+// sample-data source; changes to data sourcing should be reviewed separately from the view rendering.
 router.get('/our-work', async (req, res) => {
   const selectedPillar = req.query.pillar || '';
   if (pillars.includes(selectedPillar)) res.cookie('srca_last_pillar', selectedPillar, { sameSite: 'lax', maxAge: 30 * 24 * 60 * 60 * 1000 });
