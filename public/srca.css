@@ -4,6 +4,7 @@
 .srca-nav-link { display: inline-flex; align-items: center; color: #596d65; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .srca-nav-link:hover, .srca-nav-link.active { color: var(--flag-blue); }
 
+/* Shared content width and typography for SR&C pages; page-specific classes layer their layouts below. */
 .srca-page { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
 .srca-page h1 { font-size: clamp(38px, 5.2vw, 58px); }
 .srca-page h2 { font-size: clamp(24px, 3vw, 34px); letter-spacing: -.045em; }
@@ -22,6 +23,7 @@
 .srca-hero-hill::after { content: ''; position: absolute; left: 4%; bottom: -30px; width: 110%; height: 95px; border-radius: 50% 50% 0 0; background: #688c70; transform: rotate(8deg); }
 .srca-hero-water { position: absolute; left: 0; right: 0; bottom: 0; height: 47px; background: #a9d2e2; border-top: 1px solid rgba(255,255,255,.7); }
 .srca-hero-caption { position: relative; z-index: 1; align-self: flex-end; padding: 8px 11px; border-radius: 4px; color: #355b4d; background: rgba(255,254,250,.92); font-size: 9px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+/* Public impact summary: cards are visually grouped, but their figures are supplied by the route, not CSS. */
 .srca-impact { padding-block: 28px 70px; border-top: 1px solid var(--line); }
 .srca-preview-data-note { margin: 0 0 16px; padding: 11px 14px; border-left: 4px solid var(--yellow); color: var(--muted); background: #fff8db; font-size: 11px; line-height: 1.6; }
 .srca-preview-data-note strong { color: var(--blue); }
@@ -35,6 +37,7 @@
 .srca-stat-card h3 { margin-bottom: 7px; font-size: 13px; letter-spacing: -.02em; }
 .srca-stat-card strong { display: block; margin-bottom: 3px; color: var(--flag-green); font: 700 31px/1.1 "Barlow Condensed",sans-serif; letter-spacing: -.05em; }
 .srca-stat-card p { margin: 0; color: var(--muted); font-size: 10px; }
+/* Three-column pillar area and its card grid; media queries later collapse this to fewer columns on small screens. */
 .srca-pillar-section { padding-block: 63px 68px; background: #edf0e7; }
 .srca-pillar-inner { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
 .srca-pillar-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 15px; }
@@ -88,6 +91,7 @@
 .srca-credential-list code { color: #315b4c; font: 600 10px 'Lato',sans-serif; overflow-wrap: anywhere; }
 .srca-demo-accounts .srca-code-note { margin-top: 11px; }
 .srca-error { padding: 10px 12px; color: #792a20; background: #fff0ed; border-left: 3px solid #bf6d5e; font-size: 11px; }
+/* Admin dashboard component styles follow the content structure in admin.ejs: totals, records, forms, and status labels. */
 .srca-dashboard { padding-block: 48px 78px; }
 .srca-dashboard-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 35px; }
 .srca-dashboard-heading h1 { margin-bottom: 9px; }
@@ -646,6 +650,7 @@ h1 em, h2 em, h3 em { font-family: Georgia, 'Times New Roman', serif !important;
 }
 
 /* Staff dashboard refresh */
+/* Admin dashboard component styles follow the content structure in admin.ejs: totals, records, forms, and status labels. */
 .srca-dashboard {
   width: min(100% - 40px, 1280px);
   padding-block: clamp(28px, 4vw, 52px) 72px;
@@ -827,6 +832,7 @@ h1 em, h2 em, h3 em { font-family: Georgia, 'Times New Roman', serif !important;
 .srca-dashboard .srca-record-card { scroll-margin-top: 105px; }
 .srca-dashboard .srca-status.approved { color: #17623c; background: #e1f5e9; }
 .srca-dashboard .srca-status.rejected { color: #9a302a; background: #fde9e5; }
+/* Entry-review filters are links, so their selected state is represented by the active class from the server response. */
 .srca-entry-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
 .srca-entry-filters a {
   display: inline-flex;

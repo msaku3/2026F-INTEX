@@ -1,5 +1,7 @@
 // Shared contact-form choices. Keep these labels and values aligned with the
 // inquiry form and the server-side validation/storage code.
+// Store country identifiers compactly, then split them into values for form-option generation.
+// Submitted codes remain stable even if English display names change.
 const countryCodes = (
   'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ ' +
   'BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM ' +
@@ -13,12 +15,14 @@ const countryCodes = (
 ).split(' ');
 const countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
 
-// Export one canonical set of options so pages do not maintain conflicting lists.
+// Export canonical types, countries, pillars, support choices, ranges, and page sources.
+// EJS uses them to build controls and routes/srca.js uses the same values to validate submissions.
 module.exports = {
   types: {
     donor: 'Donor', funder: 'Funder', university: 'University',
     business: 'Business', 'volunteer-mentor': 'Volunteer / mentor', other: 'Other'
   },
+  // Convert codes to English labels and sort alphabetically for an easy-to-scan select list.
   countries: Object.fromEntries(countryCodes
     .map(code => [code, countryNames.of(code)])
     .sort((a, b) => a[1].localeCompare(b[1]))),

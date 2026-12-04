@@ -211,16 +211,19 @@
     <div class="wrap nav">
       <a class="brand" href="/" aria-label="Solomon Rise and Care Association home"><img class="brand-logo" src="/images/srca-logo.svg" alt=""><span class="brand-copy">Solomon Rise &amp; Care<small>Association</small></span></a>
       <button class="menu" type="button" aria-expanded="false" aria-controls="site-links">Menu</button>
-      <nav class="links <%= user ? 'authenticated' : '' %>" id="site-links" aria-label="Main navigation"><a href="/">Home</a><a href="/about">About</a><a href="/explore">Explore</a><a class="current" href="/explore-map" aria-current="page">Impact Map</a><a href="/contact">Contact</a><a class="nav-cta" href="/get-involved">Get Involved</a><a href="/donate">Donate</a><a href="/our-work">Our Work</a><% if (user && ['admin', 'editor', 'viewer'].includes(user.role)) { %><a class="login staff-dashboard" href="/admin">Admin Dashboard</a><a class="logout" href="/logout">Log Out</a><% } else if (user && user.role === 'member') { %><a class="login my-account" href="/account">My Account</a><a class="logout" href="/logout">Log Out</a><% } else { %><a class="login" href="/signin">Sign In</a><% } %></nav>
+  <!-- The navigation is authored here rather than using the shared nav partial because the map has its own visual shell. EJS still picks the proper links from the session role. -->
+  <nav class="links <%= user ? 'authenticated' : '' %>" id="site-links" aria-label="Main navigation"><a href="/">Home</a><a href="/about">About</a><a href="/explore">Explore</a><a class="current" href="/explore-map" aria-current="page">Impact Map</a><a href="/contact">Contact</a><a class="nav-cta" href="/get-involved">Get Involved</a><a href="/donate">Donate</a><a href="/our-work">Our Work</a><% if (user && ['admin', 'editor', 'viewer'].includes(user.role)) { %><a class="login staff-dashboard" href="/admin">Admin Dashboard</a><a class="logout" href="/logout">Log Out</a><% } else if (user && user.role === 'member') { %><a class="login my-account" href="/account">My Account</a><a class="logout" href="/logout">Log Out</a><% } else { %><a class="login" href="/signin">Sign In</a><% } %></nav>
     </div>
   </header>
 
   <main id="main">
+    <!-- Page introduction explains what the map includes and how its data is reviewed. -->
     <section class="page-intro">
       <div class="wrap"><p class="eyebrow">Explore the Solomon Islands</p><h1>Local businesses<br><em>&amp; projects</em></h1><p class="intro-copy">Browse community projects and businesses with updates approved by Solomon Rise and Care staff.</p></div>
     </section>
 
     <!-- Introductory map context and featured impact information. -->
+    <!-- Featured cards are built in JavaScript from the same approved API response as the map markers. -->
     <section class="featured" aria-labelledby="featured-title">
       <div class="wrap">
         <div class="section-top"><h2 id="featured-title">Featured approved listings</h2><p>Photos and details appear here only from field updates staff have approved for sharing.</p></div>
@@ -229,6 +232,7 @@
     </section>
 
     <!-- The interactive map is populated from approved, geolocated field updates. -->
+    <!-- Search, category filters, marker map, and matching record list are the interactive map workspace. -->
     <section class="map-section" id="where" aria-labelledby="map-title">
       <div class="wrap">
         <div class="map-heading"><div><p class="eyebrow">Find a listing</p><h2 id="map-title">Where are they?</h2></div><p>Choose a marker to view an approved listing. Search by name or focus, or filter by business and project type.</p></div>
@@ -272,6 +276,7 @@
     </section>
 
     <!-- Listing inquiries are sent to the contact workflow; this is not a direct database listing editor. -->
+    <!-- Suggestions route to the public Contact form. The map does not directly add or edit public listings. -->
     <section class="form-section" id="suggest" aria-label="Contact about map listings">
       <div class="wrap"><div class="listing-cta"><div><strong>Have a project or business to share?</strong><span>Send SR&amp;C a message. Staff will review information before it appears on the map.</span></div><a class="button" href="/contact?topic=partnerships&amp;from=/explore-map">Send an inquiry</a></div></div>
     </section>
@@ -288,12 +293,14 @@
     const markerById = new Map();
     const listHost = document.querySelector('#listing-results');
 
+    // Create elements with textContent so public record strings are treated as text, not executable markup.
     function textElement(tag, className, text) {
       const element = document.createElement(tag);
       if (className) element.className = className;
       element.textContent = text;
       return element;
     }
+    // Build accessible, lazy-loaded images for map popups, featured cards, and result rows.
     function makePhoto(url, title) {
       const photo = document.createElement('img');
       photo.className = 'listing-photo';
@@ -303,6 +310,7 @@
       photo.decoding = 'async';
       return photo;
     }
+    // Assemble one map-marker popup from an approved listing and any approved photo URLs.
     function popupContent(item) {
       const content = document.createElement('div');
       content.append(textElement('strong', '', item.title));
@@ -311,6 +319,7 @@
       (item.photos || []).forEach(url => content.append(makePhoto(url, item.title)));
       return content;
     }
+    // Show up to four approved listings that include photos, or a helpful empty-state message when none qualify.
     function showFeaturedListings() {
       const host = document.querySelector('#featured-listings');
       const withPhotos = listings.filter(item => item.photos && item.photos.length).slice(0, 4);
@@ -333,6 +342,7 @@
         host.append(card);
       });
     }
+    // Apply both the selected type button and free-text search to the API data already held in memory.
     function filteredListings() {
       const query = document.querySelector('#listing-search').value.trim().toLowerCase();
       return listings.filter(item => {
@@ -341,6 +351,7 @@
         return matchesType && matchesText;
       });
     }
+    // Rebuild the list after a search/filter change, then keep visible map markers in sync with visible rows.
     function showListings() {
       const rows = filteredListings();
       listHost.replaceChildren();
@@ -376,6 +387,7 @@
       showListings();
     }));
 
+    // Leaflet needs a web server and its library. When either is missing, keep the record-list fallback usable.
     if (window.location.protocol === 'file:' || !window.L) {
       document.querySelector('#map-fallback').style.display = 'block';
       document.querySelector('#map-error').style.display = 'block';
@@ -388,6 +400,7 @@
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
       }).addTo(map);
     }
+    // READ: fetch the server-curated public dataset. The endpoint filters out unapproved and private records before sending it to this browser.
     fetch('/api/public/impact-map', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
       .then(response => {
         if (!response.ok) throw new Error('Map records unavailable');
@@ -416,6 +429,7 @@
         listHost.replaceChildren(textElement('p', 'form-help', 'Approved records could not be loaded. Please try again later.'));
       });
 
+    // The map page has a custom responsive menu; update its ARIA state and close it after navigation or Escape.
     const menu = document.querySelector('.menu');
     const links = document.querySelector('#site-links');
     menu.addEventListener('click', () => {

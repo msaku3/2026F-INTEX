@@ -17,6 +17,7 @@ const fieldPhotos = require('./fieldPhotos');
 
 const router = express.Router();
 
+// Multer keeps incoming image bytes in RAM only for the duration of this request; never depend on instance disk storage.
 //Keep photos in memory, not on the server's disk (Beanstalk wipes the disk every deploy)
 //The limits stop anyone from sending huge files
 const upload = multer({
@@ -25,6 +26,7 @@ const upload = multer({
 });
 
 //Has to match the CHECK constraint on field_entry.entry_type
+// Keep this allowlist synchronized with the database CHECK constraint and the field app's update-type controls.
 const ENTRY_TYPES = ['visit', 'people served', 'business metrics', 'story'];
 
 //For now every entry gets saved under staff_id 3 (Joseph Taro in the sample data)
@@ -34,6 +36,7 @@ const FIELD_STAFF_ID = Number(process.env.FIELD_STAFF_ID || 3);
 
 //Turns blanks into null, otherwise makes it a number
 function toNumber(value) {
+  // Empty form fields should become SQL NULL; non-empty values become numeric types for PostgreSQL columns.
   if (value === '' || value === null || value === undefined) return null;
   return Number(value);
 }
@@ -45,6 +48,7 @@ router.post(
   '/api/field-entries',
   upload.fields([{ name: 'entry', maxCount: 1 }, { name: 'photos', maxCount: 5 }]),
   async (req, res) => {
+    // The request is multipart because it may contain both JSON entry data and image files.
     //Step 1: read the entry (the app sends it as a file part called "entry")
     let entry;
     try {
@@ -79,6 +83,7 @@ router.post(
       photo_consent: entry.photoConsent === true
     };
 
+    // Run all validation before the first INSERT/UPDATE so invalid phone data cannot create a partial entry.
     const numbers = [row.people_served, row.employees, row.hours, row.monthly_revenue];
     if (!isUuid.test(row.client_entry_id || '')) {
       return res.status(400).json({ error: 'Entry ID must be a UUID.' });
@@ -100,12 +105,14 @@ router.post(
     }
 
     try {
+      // READ before CREATE/UPDATE: the client UUID tells us whether this is a new phone submission or an offline retry.
       //Step 3: see if we already have this entry
       const existing = await db('field_entry')
         .where({ client_entry_id: row.client_entry_id })
         .first();
 
       if (!existing) {
+        // CREATE the field_entry first so photo rows can reference its generated database primary key.
         //New entry, save it as pending
         const [saved] = await db('field_entry')
           .insert({ ...row, review_status: 'pending' })
@@ -116,6 +123,7 @@ router.post(
       }
 
       if (existing.review_status === 'pending') {
+        // UPDATE only entries still awaiting review; a phone edit must never silently change an admin's final decision.
         //Still pending, so the edit from the phone just updates it
         await db('field_entry')
           .where({ entry_id: existing.entry_id })

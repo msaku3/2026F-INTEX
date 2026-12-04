@@ -1,8 +1,9 @@
-<!-- Contact and inquiry form. Prefilled topic/type/source values come from the referring page. -->
+<!-- EJS contact page: the GET /contact route supplies contact details, inquiry options, and any preselected topic/type. The form below gathers data; the POST /inquiry route validates it and performs the database CREATE. -->
 <%- include('partials/head', { title: 'Contact' }) %>
 <%- include('partials/nav') %>
 
 <main id="main" class="contact-page">
+  <!-- Intro area: contact details can come from server data; fallback email is used when no configured address is available. -->
   <section class="contact-hero page-shell">
     <div>
       <p class="eyebrow"><span></span> Contact SR&amp;C</p>
@@ -34,16 +35,18 @@
     </div>
   </section>
 
-  <!-- The form posts to /inquiry; server validation and database persistence live in routes/srca.js. -->
+  <!-- CREATE / website inquiry: a visitor submits a new message here. The server validates the form, finds or creates a contact, inserts an inquiry and its pillar links, then redirects back with a confirmation. This is separate from staff_question records sent by the Field app. -->
   <section id="inquiry" class="page-shell contact-inquiry" aria-labelledby="inquiry-title">
     <h2 id="inquiry-title">Send us a message</h2>
     <p>Interested in donating or partnering with SR&amp;C? Tell us how you’d like to help.</p>
+    <!-- The GET route consumes the one-time session flag after a successful POST and displays this confirmation. -->
     <% if (inquirySent) { %>
       <p role="status"><strong>Thanks, your inquiry was sent.</strong></p>
     <% } %>
   <details class="contact-inquiry-toggle" <%= inquiryOpen ? "open" : "" %>>
     <summary class="srca-primary-button">Send an inquiry</summary>
 
+    <!-- Standard POST form: each name attribute becomes a key in req.body for the /inquiry route. Hidden sourcePage records which site page sent the visitor here. -->
     <form class="mt-4" action="/inquiry" method="POST">
       <input type="hidden" name="sourcePage" value="<%= sourcePage %>">
       <div class="mb-3">
@@ -56,6 +59,7 @@
         </select>
       </div>
 
+      <!-- Conditional donor-specific fields are disabled for other inquiry types so irrelevant values are not submitted or validated. Client-side script toggles this; the server independently validates all submitted values. -->
       <fieldset class="donation-inquiry-fields" id="donation-inquiry-fields" <%= inquiryType === 'donor' ? '' : 'hidden disabled' %>>
         <legend>Donation details</legend>
         <p>These details help our team understand what you have in mind. This form does not take a payment or ask for financial account details.</p>
@@ -137,6 +141,7 @@
       <label for="inquiry-state">State or province (if applicable)</label>
       <input id="inquiry-state" name="state" maxlength="100" autocomplete="address-level1">
 
+      <!-- These option lists are generated from the same approved values the server uses for validation. Each checkbox submits a repeated field name. -->
       <fieldset class="mb-3">
         <legend>Pillars of interest (select one or more)</legend>
         <% for (const pillar of inquiryOptions.pillars) { %>
@@ -194,6 +199,7 @@
   </details>
   </section>
 
+      <!-- Informational founder section; it is static content and does not create or update a database record. -->
       <section class="page-shell contact-details-grid contact-founders" aria-labelledby="founders-title">
         <div class="founders-bio">
           <h2 id="founders-title" class="contact-heading mb-3">Meet the founders</h2>
@@ -229,12 +235,14 @@
   <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><%- include('partials/footer-links') %><span class="copyright">© 2026 SR&amp;C Association</span></div>
 </footer>
 <script>
+  // Connect the inquiry type selection to the donor-only fields and keep the details panel button text in sync with its open/closed state.
   const inquiryDetails = document.querySelector('.contact-inquiry-toggle');
   const inquirySummary = inquiryDetails.querySelector('summary');
   const inquiryForm = inquiryDetails.querySelector('form');
   const inquiryTopicSelect = inquiryForm.querySelector('#inquiry-type');
   const donationInquiryFields = inquiryForm.querySelector('#donation-inquiry-fields');
   function updateDonationFields() {
+    // Disabled fields are omitted from form submission, preventing donor-only values from being sent for unrelated inquiry types.
     const isDonationInquiry = inquiryTopicSelect.value === 'donor';
     donationInquiryFields.hidden = !isDonationInquiry;
     donationInquiryFields.disabled = !isDonationInquiry;
@@ -260,6 +268,7 @@
   const universityField = document.getElementById('inquiry-university');
 
   function updateInquiryFields() {
+    // Show and require organization, giving-range, and university details only when the selected inquiry needs them.
     const type = inquiryType.value;
     organizationField.required = organizationCheckbox.checked || ['university', 'business'].includes(type);
     const showGiving = type === 'funder';

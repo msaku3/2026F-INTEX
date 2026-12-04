@@ -238,8 +238,9 @@
     }
   </style>
 </head>
-<body>
+  <body>
   <a class="skip" href="#main">Skip to content</a>
+  <!-- Header contains the brand and responsive navigation; EJS chooses account links from the user session. -->
   <header class="header">
     <div class="wrap nav">
       <a class="brand" href="#home" aria-label="Solomon Rise and Care Association home">
@@ -255,7 +256,9 @@
     </div>
   </header>
 
+  <!-- Main page is organized into independent editorial sections; none of these blocks directly writes to the database. -->
   <main id="main">
+    <!-- Hero combines the slideshow, mission headline, and primary links to public actions. -->
     <section class="hero" id="home" aria-labelledby="hero-title">
       <div class="hero-slideshow" role="img" aria-label="Students, field officers, and community projects in the Solomon Islands">
         <div class="hero-slideshow-track" id="hero-slideshow-track" aria-hidden="true">
@@ -281,6 +284,7 @@
       <div class="wrap hero-bottom"><span>Honiara · Solomon Islands</span><a href="https://www.youtube.com/watch?v=Oa0FL1pBg7o" target="_blank" rel="noreferrer">Video: Visit Solomons ↗</a></div>
     </section>
 
+    <!-- Mission section gives the visitor the short explanation of why the organization exists. -->
     <section class="mission" aria-labelledby="mission-title">
       <div class="wrap mission-grid">
         <div>
@@ -293,6 +297,7 @@
       </div>
     </section>
 
+    <!-- Impact narrative intentionally uses no live totals; verified metrics are shown on the database-backed Our Work page. -->
     <section class="impact" id="impact" aria-labelledby="impact-title">
       <div class="wrap">
         <p class="label" style="color:#c5d1a4">Impact made</p>
@@ -308,6 +313,7 @@
       </div>
     </section>
 
+    <!-- Business introduction links visitors toward more information without exposing private or unapproved records. -->
     <section class="business" id="businesses" aria-labelledby="business-title">
       <div class="wrap business-grid">
         <img class="photo" src="/images/hero-business-classes.webp" alt="Community members gathered for a small business class" loading="lazy" decoding="async">
@@ -320,6 +326,7 @@
       </div>
     </section>
 
+    <!-- Image cards preview the kinds of community work; their text and images are static content in this template. -->
     <section class="work" id="work" aria-labelledby="work-title">
       <div class="wrap">
         <div class="work-heading"><p class="label">Where care takes shape</p><h2 id="work-title">A closer look at the work.</h2><p>These images show community, learning, and service. Approved stories and details can connect each image to a specific program or local business.</p></div>
@@ -331,6 +338,7 @@
       </div>
     </section>
 
+    <!-- About preview gives context and routes to the full story page. -->
     <section class="about" id="about" aria-labelledby="about-title">
       <div class="wrap about-row">
         <div><p class="label">About the association</p><h2 id="about-title">Rooted in service and partnership.</h2><p>Corey and Janis Lindley founded Solomon Rise and Care with support from Solomon Islander citizens after serving in the islands. The association works with local leaders, volunteers, donors, and partners to understand needs and extend support with humility.</p></div>
@@ -338,6 +346,7 @@
       </div>
     </section>
 
+    <!-- Closing action takes the visitor to /contact, where a separate form creates a saved inquiry. -->
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="wrap"><p class="label" style="color:#e1e3c9">Get involved</p><h2 id="contact-title">Let’s care for families together.</h2><p>Contact Solomon Rise and Care Association to learn more about its programs, partnerships, and ways to support families in the Solomon Islands.</p><a class="pill" href="/contact">Contact the association</a></div>
     </section>
@@ -350,7 +359,9 @@
       <div class="footer-bottom"><span>Rising Together, Caring Forever</span><span>© Solomon Rise and Care Association</span></div>
     </div>
   </footer>
+  <!-- This script controls only the menu and decorative hero slideshow; it does not submit forms or persist data. -->
   <script>
+    // Keep the mobile navigation button's accessible state aligned with whether its link panel is open.
     const menu = document.querySelector('.menu');
     const links = document.querySelector('#site-links');
     menu.addEventListener('click', () => {
@@ -369,6 +380,7 @@
         menu.focus();
       }
     });
+    // Respect the device's reduced-motion preference unless the visitor chooses to start the slideshow.
     const slideshow = document.querySelector('#hero-slideshow-track');
     const toggle = document.querySelector('#slideshow-toggle');
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');

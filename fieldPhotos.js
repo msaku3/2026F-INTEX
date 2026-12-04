@@ -9,16 +9,20 @@ const region = process.env.FIELD_PHOTOS_REGION || process.env.AWS_REGION || proc
 const prefix = (process.env.FIELD_PHOTOS_PREFIX || 'field-entries').replace(/^\/+|\/+$/g, '');
 const client = new S3Client({ region });
 const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']);
+// Map accepted image MIME types to safe file extensions; uploaded names are not trusted for S3 object keys.
 const extensions = {
   'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp',
   'image/heic': 'heic', 'image/heif': 'heif'
 };
 
 // Keep upload validation and S3 key construction in one module for both new and retried entries.
+// Let the API report clearly when deployment has no photo bucket configured.
 function isConfigured() { return Boolean(bucket); }
+// Reject the entire photo set if any file is not one of the allowed image formats.
 function validatePhotoFiles(files = []) {
   return files.every(file => allowedTypes.has(String(file.mimetype || '').toLowerCase()));
 }
+// Derive a deterministic object key from the entry ID, offline client ID, and photo slot for safe retries.
 function makeKey(entryId, clientEntryId, index, mimeType) {
   return `${prefix}/${entryId}/${clientEntryId}/${index + 1}.${extensions[mimeType]}`;
 }
@@ -26,6 +30,7 @@ function makeKey(entryId, clientEntryId, index, mimeType) {
 // Store private image objects and their database references. Stable keys make a retry
 // overwrite the same image slot instead of creating duplicate objects.
 async function storeEntryPhotos(entryId, clientEntryId, files, db) {
+  // Read existing links first so updates can preserve current objects and remove only stale photos later.
   const existing = await db('photo').where({ entry_id: entryId }).select('photo_id', 's3_key');
   if (files.length && !bucket) throw new Error('FIELD_PHOTOS_BUCKET is not configured.');
   if (existing.length && !bucket) throw new Error('S3 is required to update or remove saved photos.');
@@ -46,12 +51,14 @@ async function storeEntryPhotos(entryId, clientEntryId, files, db) {
     }));
   }
 
+  // Persist one relational photo row for every object uploaded to S3; the stable key handles repeated syncs.
   if (objects.length) {
     await db('photo')
       .insert(objects.map(object => ({ entry_id: entryId, s3_key: object.key })))
       .onConflict('s3_key').merge({ entry_id: entryId });
   }
 
+  // Any previous key omitted from this submission is stale; remove its S3 object and database row.
   const keep = new Set(objects.map(object => object.key));
   const stale = existing.filter(photo => !keep.has(photo.s3_key));
   if (stale.length) {
@@ -67,6 +74,7 @@ async function storeEntryPhotos(entryId, clientEntryId, files, db) {
 // Preview links expire quickly; this keeps the S3 bucket private while allowing the UI to display images.
 async function signedReadUrl(key) {
   if (!bucket) return null;
+  // Generate short-lived read access without making the underlying S3 bucket public.
   return getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), { expiresIn: 300 });
 }
 

@@ -349,12 +349,14 @@
 </head>
 <body>
   <!-- Single-page PWA: the app switches between these screens without a full-page reload. -->
+  <!-- Sign-in screen: pilot IDs and PINs are checked in browser code for the demo; this is not the server's user authentication system. -->
   <section class="login" id="login-screen" aria-labelledby="login-title">
     <div class="login-card"><img id="login-logo" class="login-logo" src="src-logo.png" alt="Solomon Rise and Care logo"><h1 id="login-title">SR&amp;C Field</h1><p>Sign in to add a project update.</p><form class="login-form" id="login-form"><div class="field"><label for="staff-id">Staff ID</label><input id="staff-id" required autocomplete="username" placeholder="Staff ID"></div><div class="field"><label for="staff-pin">PIN</label><input id="staff-pin" required type="password" inputmode="numeric" minlength="4" maxlength="8" autocomplete="current-password" placeholder="PIN"></div><button class="button full" type="submit">Sign in</button></form></div>
   </section>
   <div class="app" id="app" hidden>
     <header class="topbar"><div class="brand"><img id="header-logo" src="" alt=""><div class="app-name">SR&amp;C Field</div></div><div class="top-right"><span class="staff" id="staff-label"></span><span class="offline-badge" id="connection">ONLINE</span><button class="signout" id="signout" type="button">Sign out</button></div></header>
     <main>
+      <!-- Admin overview summarizes only the records and unanswered questions cached on this phone. -->
       <section class="screen" id="admin-screen">
         <div class="page-head"><div><h1>Admin overview</h1><p>See staff updates, today's checklists, and open questions.</p></div></div>
         <div class="admin-note">Pilot admin view · data is stored on this phone</div>
@@ -362,6 +364,7 @@
         <div class="panel"><div class="panel-title">Today’s staff checklist <small>Marked tasks</small></div><div class="record-list" id="admin-checklist"></div></div><div class="panel"><div class="panel-title">Recent staff activity <small>Most recent first</small></div><div class="record-list" id="admin-activity"></div></div>
         <div class="quick-grid"><button class="quick" data-go="records"><strong>View staff updates</strong><span>Open, edit, or review saved records</span></button><button class="quick" data-go="help"><strong>Answer questions</strong><span>Open the staff question inbox</span></button></div>
       </section>
+      <!-- Staff Today screen contains the date, daily checklist, note area, and shortcuts to create or review updates. -->
       <section class="screen active" id="today-screen">
         <div class="page-head"><div><h1 id="welcome">Today</h1><p id="today-date"></p><p>Your to-do list, notes for the day, and a quick way to start a new update.</p></div><div class="today-actions"><button class="agenda-icon new-update-icon" aria-label="New update" title="New update" type="button" data-go="field"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></button><button class="agenda-icon saved-records-icon" aria-label="Saved records" title="Saved records" type="button" data-go="records"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div></div>
         <div class="today-progress"><p class="progress-copy">Check off each task below. Your progress updates as you go.</p><div class="progress-meta"><span>Checklist complete</span><span id="agenda-progress-count">0 / 4</span></div><div class="progress-track" id="agenda-progress-track" role="progressbar" aria-label="Today’s checklist progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div class="progress-fill" id="agenda-progress"></div></div><p class="progress-foot" id="agenda-progress-message">Mark a task when you finish it.</p></div>
@@ -379,6 +382,7 @@
         <div class="panel"><div class="panel-title">Daily notes <small>Saved on this phone</small></div><textarea id="daily-notes" class="daily-note" maxlength="1000" placeholder="Add a note for your day"></textarea><p id="notes-saved" class="saved-msg"></p></div>
       </section>
 
+      <!-- Field update form collects project metrics, consent, GPS, and optional photos before a local save. -->
       <section class="screen" id="field-screen">
         <div class="page-head"><div><h1>Field update</h1><p>Save updates and photos on this phone, even without internet.</p><p class="photo-consent-note"><strong>* Only take or share photos with consent from everyone pictured. For children, get consent from a parent or guardian.</strong></p></div></div>
         <form class="form" id="entry-form">
@@ -408,7 +412,9 @@
         </form>
       </section>
 
+      <!-- Saved records screen reads browser storage and provides local edit/delete controls; its local deletion does not remove a server record. -->
       <section class="screen" id="records-screen"><div class="page-head"><div><h1>Saved records</h1><p>Tap a record to see its details. Use the pencil to edit or the trash icon to delete. A clock means the record is waiting to upload when you have a mobile signal or Wi-Fi.</p><p class="record-order">Most recently saved records appear first.</p></div></div><div class="record-list" id="record-list"></div><button class="button field-icon-button records-new-update" type="button" data-go="field"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>New update</span></button></section>
+      <!-- Help screen combines static office contact details with the Field app question/answer workflow. -->
       <section class="screen" id="help-screen">
         <div class="page-head"><div><h1>Help</h1><p>Common questions, plus a place to ask the office for help.</p></div></div>
         <div class="panel"><div class="panel-title">Frequently asked questions</div><div class="faq-list">
@@ -422,6 +428,7 @@
         <div class="panel" id="my-question-panel"><div class="panel-title">My questions</div><div class="record-list" id="my-questions-list"></div></div>
         <div class="panel contact-card"><div class="panel-title">SR&amp;C contact information</div><p><strong>Office</strong><br>Unit F, Ace Compound, Kukum Highway<br>Honiara, Solomon Islands</p><p><strong>Mail</strong><br>PO Box 739, Honiara, Solomon Islands</p><p><strong>Phone</strong><br><a href="tel:+6777150132">+677 715 0132</a><br><a href="tel:+6777566868">+677 756 6868</a></p><p><strong>Email</strong><br><a href="mailto:solomonriseandcare@gmail.com">solomonriseandcare@gmail.com</a></p></div>
       </section>
+      <!-- Profile screen reports the browser storage/sync state and renders photo previews already saved on this phone. -->
       <section class="screen" id="profile-screen"><div class="page-head"><div><h1>Profile</h1><p>Your staff ID, what's saved on this phone, and if it's synced.</p></div></div><div class="panel"><dl class="profile-meta"><dt>Staff ID</dt><dd id="profile-staff"></dd><dt>Saved records</dt><dd id="profile-record-count">0</dd><dt>On this phone</dt><dd id="storage-status">Starting</dd><dt>Sync</dt><dd id="profile-sync">Not connected</dd></dl></div><div class="panel"><div class="panel-title">Saved photos</div><div id="saved-photos" class="photo-gallery"></div><p id="no-photos" class="small">Photos from saved field entries appear here.</p></div><div class="panel contact-card"><div class="panel-title">SR&amp;C contact information</div><p><strong>Office</strong><br>Unit F, Ace Compound, Kukum Highway<br>Honiara, Solomon Islands</p><p><strong>Mail</strong><br>PO Box 739, Honiara, Solomon Islands</p><p><strong>Phone</strong><br><a href="tel:+6777150132">+677 715 0132</a><br><a href="tel:+6777566868">+677 756 6868</a></p><p><strong>Email</strong><br><a href="mailto:solomonriseandcare@gmail.com">solomonriseandcare@gmail.com</a></p></div></section>
     </main>
     <nav class="nav" aria-label="Main navigation"><div class="nav-inner" id="nav-inner"><button class="active" data-screen="today" data-role="staff"><span class="nav-mark">T</span>Today</button><button data-screen="records" data-role="staff"><span class="nav-mark">R</span>Records</button><button data-screen="help" data-role="staff"><span class="nav-mark">?</span>Help</button><button data-screen="admin" data-role="admin" class="hidden"><span class="nav-mark">A</span>Overview</button><button data-screen="records" data-role="admin" class="hidden"><span class="nav-mark">R</span>Activity</button><button data-screen="help" data-role="admin" class="hidden"><span class="nav-mark">?</span>Questions</button><button data-screen="profile"><span class="nav-mark">M</span>Profile</button></div></nav>
@@ -437,6 +444,7 @@
   <script>
     'use strict';
     // Pilot IDs are checked in this browser only; they do not authenticate the API requests to the server.
+    // These sample credentials only choose the pilot staff/admin screens in this browser; API access is not authenticated by these values.
     const PILOT_ID='PILOT01';
     const PILOT_PIN='2468';
     const ADMIN_ID='ADMIN01';
@@ -454,8 +462,10 @@
     let gps=null;
     let previewUrls=[];
     let cameraStream=null;
+    // Short DOM lookup helper keeps later screen handlers readable; this line copies the sign-in logo to the app header.
     const $=q=>document.querySelector(q);
     $('#header-logo').src=$('#login-logo').src;
+    // Date-scoped storage keys keep each staff member's agenda and notes separate by day.
     const dayKey=()=>new Date().toLocaleDateString('en-CA');
     const agendaKeyFor=(id,date=dayKey())=>`srca-agenda-${id}-${date}`;
     const agendaKey=()=>agendaKeyFor(staffId,dayKey());
@@ -469,26 +479,47 @@
       }
       return{tasks:[...defaultAgendaTasks],done:defaultAgendaTasks.map(()=>false)};
     }
+    // READ one staff member's saved checklist for the current date. The caller can pass an alternate key
+    // when the pilot dashboard needs to inspect another staff member; invalid JSON falls back to defaults.
     function readAgendaState(key=agendaKey()){try{return normalizeAgenda(JSON.parse(readLocal(key,'null')))}catch(err){return normalizeAgenda(null)}}
+    // Scope personal notes by both staff and date so one person's daily notes never overwrite another's.
     const dailyNoteKey=()=>`srca-daily-note-${staffId}-${dayKey()}`;
+    // Build a date using local calendar parts rather than UTC, which can shift the displayed day near midnight.
     const localDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+    // Track which browser persistence strategy succeeded; the app uses this to explain how durable a saved update is.
     let storageMode='local';
+    // Do not read or write user data until init() has selected IndexedDB, localStorage, or memory fallback.
     let storageReady=false;
+    // These arrays are a last-resort session-only store when browser storage APIs are unavailable or blocked.
     let memoryRecords=[];
     let memoryQuestions=[];
     let memoryValues={};
+    // sessionStorage may also be blocked; this variable preserves sign-in only until the page is closed.
     let currentSession='';
+    // IndexedDB is the preferred offline database; localStorage and in-memory arrays are fallback layers for restricted browsers.
+    // Create or upgrade two local object stores. The phone-generated id is the key so a retry updates the same item.
     const openDb=()=>new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,2);request.onupgradeneeded=()=>{const database=request.result;if(!database.objectStoreNames.contains('records'))database.createObjectStore('records',{keyPath:'id'});if(!database.objectStoreNames.contains('questions'))database.createObjectStore('questions',{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);request.onblocked=()=>reject(new Error('Database upgrade is blocked'))});
+    // Convert a photo Blob to an encoded data URL for localStorage, which cannot hold raw Blob objects.
     const fileToDataUrl=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob)});
+    // Decode an image data URL back into a Blob when the record is read from localStorage.
     const dataUrlToBlob=data=>{const [head,body]=data.split(',');const mime=(head.match(/data:([^;]+)/)||[])[1]||'image/jpeg';const raw=atob(body);const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new Blob([bytes],{type:mime})};
+    // Use memory values when available, then localStorage, and finally the supplied fallback if browser storage is blocked.
     const readLocal=(key,fallback=null)=>{if(Object.prototype.hasOwnProperty.call(memoryValues,key))return memoryValues[key];try{return localStorage.getItem(key)??fallback}catch(err){return fallback}};
+    // Write string values to the memory fallback and attempt localStorage without crashing in restricted browsers.
     const writeLocal=(key,value)=>{memoryValues[key]=String(value);try{localStorage.setItem(key,String(value))}catch(err){}};
+    // Read a JSON string from local storage and parse it into an array for legacy record storage.
     const loadJson=(key)=>JSON.parse(readLocal(key,'[]'));
+    // READ local entries newest-first, restoring photos as Blobs when the browser needed a text-only storage fallback.
     const getAll=async()=>{if(db)return new Promise((resolve,reject)=>{try{const r=db.transaction('records','readonly').objectStore('records').getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>b.updatedAt-a.updatedAt));r.onerror=()=>reject(r.error)}catch(err){reject(err)}});const rows=storageMode==='memory'?[...memoryRecords]:loadJson('srca-records');const hydrated=await Promise.all(rows.map(async row=>({...row,photos:await Promise.all((row.photos||[]).map(async photo=>({...photo,blob:photo.blob instanceof Blob?photo.blob:photo.dataUrl?dataUrlToBlob(photo.dataUrl):new Blob([], {type:photo.type||'image/jpeg'})})))})));return hydrated.sort((a,b)=>b.updatedAt-a.updatedAt)};
+    // Create or update a local entry by ID; this writes to browser storage only, while syncPending sends queued copies to the server.
     const put=async record=>{if(db)return new Promise((resolve,reject)=>{const tx=db.transaction('records','readwrite');tx.objectStore('records').put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});if(storageMode==='memory'){const i=memoryRecords.findIndex(x=>x.id===record.id);if(i<0)memoryRecords.push(record);else memoryRecords[i]=record;return}const rows=loadJson('srca-records');const packed={...record,photos:await Promise.all((record.photos||[]).map(async photo=>({name:photo.name,type:photo.type,dataUrl:photo.dataUrl||await fileToDataUrl(photo.blob)})))};const i=rows.findIndex(x=>x.id===record.id);if(i<0)rows.push(packed);else rows[i]=packed;writeLocal('srca-records',JSON.stringify(rows))};
+    // DELETE from browser storage only; the dashboard server record remains and is not removed by this local action.
     const del=async id=>{if(db)return new Promise((resolve,reject)=>{const tx=db.transaction('records','readwrite');tx.objectStore('records').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});if(storageMode==='memory'){memoryRecords=memoryRecords.filter(x=>x.id!==id);return}writeLocal('srca-records',JSON.stringify(loadJson('srca-records').filter(x=>x.id!==id)))};
+    // Read locally cached questions newest-first so the app can show them without a network connection.
     const getQuestions=()=>{if(db)return new Promise((resolve,reject)=>{try{const r=db.transaction('questions','readonly').objectStore('questions').getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>b.createdAt-a.createdAt));r.onerror=()=>reject(r.error)}catch(err){reject(err)}});try{return Promise.resolve((storageMode==='memory'?[...memoryQuestions]:loadJson('srca-questions')).sort((a,b)=>b.createdAt-a.createdAt))}catch(err){return Promise.reject(err)}};
+    // Create or update one local question; keeping it here first makes the message resilient to offline use.
     const putQuestion=q=>{if(db)return new Promise((resolve,reject)=>{const tx=db.transaction('questions','readwrite');tx.objectStore('questions').put(q);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});const rows=storageMode==='memory'?memoryQuestions:loadJson('srca-questions');const i=rows.findIndex(x=>x.id===q.id);if(i<0)rows.push(q);else rows[i]=q;if(storageMode==='memory')memoryQuestions=rows;else writeLocal('srca-questions',JSON.stringify(rows));return Promise.resolve()};
+    // Create stable client-side IDs so saved records and questions can be safely retried during sync.
     const makeId=()=>globalThis.crypto?.randomUUID?globalThis.crypto.randomUUID():`srca-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     // Send unsent local questions first, then refresh the server's question and answer list.
     async function syncQuestions(){
@@ -510,19 +541,32 @@
         return submitted;
       }catch(err){return submitted}
     }
+    // Read the browser-tab pilot identity, falling back to in-memory state if sessionStorage is unavailable.
     const readSession=()=>{try{return sessionStorage.getItem('srca-pilot-staff')||currentSession}catch(err){return currentSession}};
+    // Persist the selected demo identity for this tab so page refreshes do not immediately sign the pilot out.
     const saveSession=id=>{currentSession=id;try{sessionStorage.setItem('srca-pilot-staff',id)}catch(err){}};
+    // Remove the demo identity on sign-out and clear the in-memory fallback as well.
     const clearSession=()=>{currentSession='';try{sessionStorage.removeItem('srca-pilot-staff')}catch(err){}};
+    // READ navigator.onLine and update both the visible badge and its explanatory tooltip; this only reports
+    // device connectivity, while the server endpoint determines whether a queued submission can actually sync.
     function setConnection(){const online=navigator.onLine;$('#connection').textContent=online?'ONLINE':'OFFLINE';$('#connection').classList.toggle('offline',!online);$('#connection').title=!online?'No internet. Updates stay saved on this phone.':SYNC_ENDPOINT?'Internet is available. Upload service is enabled.':'Internet is available. Updates stay on this phone until an upload server is connected.'}
+    // Switch the visible app panel, highlight its navigation button, reset scroll, and refresh data that may have changed.
+    // This is a local view change; it does not create or submit a field entry by itself.
     function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===name+'-screen'));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));window.scrollTo(0,0);if(name==='records')renderRecords();if(name==='profile')renderProfile();if(name==='help')renderQuestions();if(name==='admin')renderAdminDashboard()}
+    // Bind every bottom-navigation or screen shortcut to the same central screen-switching function.
     document.querySelectorAll('[data-screen]').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
+    // Bind shortcuts that lead to another panel; starting a fresh field update clears the previous form first.
     document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.go==='field')resetEntry();showScreen(b.dataset.go)}));
+    // Older locally saved updates used numeric project IDs. Translate them to today's human-readable names
+    // so existing offline records remain understandable after project labels change in the app.
     const legacyProjects=new Map([
       ['1','School tuition sponsorships'],['2','Rural water tanks'],['3','Home repair program'],
       ['4','Community bakery'],['5','Sewing cooperative']
     ]);
+    // DISPLAY adapter: turn a legacy ID into its label but preserve current free-text values unchanged.
     const projectName=value=>legacyProjects.get(String(value))||
       (value==='project'?'Project':value==='business'?'Business':value);
+    // CATEGORY adapter: older project IDs 4 and 5 refer to businesses; all other old IDs are projects.
     const projectCategory=value=>legacyProjects.has(String(value))
       ? (['4','5'].includes(String(value))?'business':'project')
       : value;
@@ -541,10 +585,14 @@
       $('#note').disabled=type==='story';
       $('#story-photos').disabled=type!=='story';
     }
+    // READ an enabled form value after trimming whitespace. Disabled controls are omitted so irrelevant metrics
+    // are saved as empty values instead of leaking stale numbers from a previous entry type.
     function entryFieldValue(id){
       const field=$('#'+id);
       return field.disabled?'':field.value.trim();
     }
+    // CREATE one consent-name row and return its input so callers can focus it immediately.
+    // Only rows after the first get a Remove button; removing a row moves keyboard focus to the next useful control.
     function addConsentName(value=''){
       const list=$('#consent-name-list');
       const isFirst=list.childElementCount===0;
@@ -575,6 +623,7 @@
       list.append(row);
       return input;
     }
+    // REPLACE the consent-name editor contents from saved data. A blank first row keeps the form ready for new input.
     function setConsentNames(names=[]){
       $('#consent-name-list').replaceChildren();
       for(const name of names.length?names:[''])addConsentName(name);
@@ -584,8 +633,14 @@
     setConsentNames();
     updateEntryFields();
 
+    // Apply staff or pilot-admin mode, restore local data, and choose the first screen.
+    // SESSION transition: save the selected demo identity, hide sign-in, apply role-specific navigation,
+    // refresh local panels, then take staff to Today or the pilot admin to its dashboard.
     function startSession(id){staffId=id;isAdmin=id===ADMIN_ID;saveSession(id);$('#login-screen').classList.add('hidden');$('#app').hidden=false;$('#app').classList.toggle('admin-mode',isAdmin);$('#nav-inner').classList.toggle('admin-nav',isAdmin);document.querySelectorAll('.nav [data-role=staff]').forEach(b=>b.classList.toggle('hidden',isAdmin));document.querySelectorAll('.nav [data-role=admin]').forEach(b=>b.classList.toggle('hidden',!isAdmin));$('#staff-label').textContent=id;$('#welcome').textContent='Today';$('#profile-staff').textContent=id;$('#admin-question-panel').classList.toggle('hidden',!isAdmin);$('#my-question-panel').classList.toggle('hidden',isAdmin);$('#question-form').classList.toggle('hidden',isAdmin);renderRecords();renderProfile();if(!isAdmin){updateAgenda();$('#daily-notes').value=readLocal(dailyNoteKey(),'')||'';writeLocal('srca-staff-ids',JSON.stringify([...new Set([...JSON.parse(readLocal('srca-staff-ids','[]')),id])]))}showScreen(isAdmin?'admin':'today')}
+    // Authenticate the pilot-only local sign-in form against the demo IDs/PINs above.
+    // This is a front-end demonstration check, not production authentication or a database-backed staff login.
     $('#login-form').addEventListener('submit',e=>{e.preventDefault();const id=$('#staff-id').value.trim().toUpperCase();const pin=$('#staff-pin').value;const valid=(id===PILOT_ID&&pin===PILOT_PIN)||(id===ADMIN_ID&&pin===ADMIN_PIN);if(!valid){$('#login-title').textContent='Sign-in details did not match';$('#staff-pin').value='';return}startSession(id);$('#staff-pin').value=''});
+    // End the local demo session, reset sensitive form fields, and return keyboard focus to the staff ID box.
     $('#signout').addEventListener('click',()=>{clearSession();staffId='';$('#app').hidden=true;$('#login-screen').classList.remove('hidden');$('#staff-id').value='';$('#staff-pin').value='';$('#login-title').textContent='SR&C Field';isAdmin=false;$('#staff-id').focus()});
     let agendaDraft=[];
     // Render today's checklist and save progress under the current staff ID and date.
@@ -609,6 +664,8 @@
       });
       updateAgendaCount();
     }
+    // Derive the checklist count, accessible progress values, visual bar width, and guidance sentence
+    // from the actual checkbox state instead of maintaining separate totals that could drift out of sync.
     function updateAgendaCount(){
       const checks=[...$('#agenda-list').querySelectorAll('input')];
       const done=checks.filter(x=>x.checked).length;
@@ -619,12 +676,16 @@
       $('#agenda-progress-message').textContent=done===checks.length?'Checklist complete. Nice work.':done===0?'Mark a task when you finish it.':`${checks.length-done} ${checks.length-done===1?'task':'tasks'} left for today.`;
       $('#agenda-status').textContent=done===checks.length?'Checklist complete. Nice work.':'Your progress updates as you check off tasks.';
     }
+    // READ a boolean for each editor checkbox, preserving the same order as agendaDraft.
     function selectedAgendaTasks(){
       return [...$('#agenda-edit-list').querySelectorAll('input[type="checkbox"]')].map(input=>input.checked);
     }
+    // Disable bulk delete until the user has selected at least one task row.
     function updateAgendaDeleteButton(){
       $('#agenda-delete-tasks').disabled=!selectedAgendaTasks().includes(true);
     }
+    // Render editable task labels and optional deletion checkboxes from agendaDraft.
+    // Event handlers update the draft only; saveAgenda() is the point where browser storage changes.
     function renderAgendaEditor(selection=[]){
       const host=$('#agenda-edit-list');host.replaceChildren();
       agendaDraft.forEach((task,i)=>{
@@ -640,6 +701,8 @@
       });
       updateAgendaDeleteButton();
     }
+    // Start an edit session by copying today's saved tasks into a separate draft array.
+    // This lets Cancel discard unsaved edits without damaging the saved checklist.
     function openAgendaEditor(){
       agendaDraft=[...readAgendaState().tasks];
       renderAgendaEditor();
@@ -648,6 +711,7 @@
       $('#agenda-edit-message').textContent='';
       $('#agenda-edit-list input[type="text"]')?.focus();
     }
+    // Discard the draft and restore the read-only checklist controls without writing to storage.
     function closeAgendaEditor(){
       agendaDraft=[];
       $('#agenda-editor').hidden=true;
@@ -655,6 +719,8 @@
       $('#agenda-edit-message').textContent='';
       $('#agenda-open-edit').focus();
     }
+    // VALIDATE and UPDATE the saved checklist. Keep completion state for task labels that remain unchanged,
+    // while new labels start unchecked; blank rows are ignored and the UI allows at most twelve tasks.
     function saveAgenda(){
       const tasks=agendaDraft.map(task=>task.trim()).filter(Boolean).slice(0,12);
       if(!tasks.length){$('#agenda-edit-message').textContent='Keep at least one task in your agenda.';return}
@@ -702,17 +768,23 @@
     $('#camera-dialog').addEventListener('click',event=>{if(event.target===$('#camera-dialog'))closeCamera()});
     $('#capture-photo').addEventListener('click',async()=>{const video=$('#camera-video');if(!cameraStream||!video.videoWidth)return;const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.9));if(!blob){$('#camera-status').textContent='Could not capture the photo. Please try again.';return}if(photos.length>=MAX_PHOTOS){$('#camera-status').textContent=`You can add up to ${MAX_PHOTOS} photos to one update.`;return}const file=new File([blob],`camera-${Date.now()}.jpg`,{type:'image/jpeg'});photos.push(await resizePhoto(file));showPhotoPreview();$('#form-message').textContent=`${photos.length} photo${photos.length===1?'':'s'} ready. Save the update to keep them on this device.`;closeCamera()});
     $('#choose-photo').addEventListener('click',()=>$('#photo-input').click());
+    // Compress large images before storage/upload; return the original file if browser conversion is unavailable or fails.
     async function resizePhoto(file){if(!file.type.startsWith('image/')||!globalThis.createImageBitmap)return{name:file.name,type:file.type,blob:file};try{const bitmap=await createImageBitmap(file);const maxSide=1600;const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));if(scale===1&&file.size<650000){bitmap.close?.();return{name:file.name,type:file.type,blob:file}}const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const context=canvas.getContext('2d');context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();const compressed=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.78));if(!compressed||compressed.size>=file.size)return{name:file.name,type:file.type,blob:file};const jpgName=file.name.replace(/\.[^.]+$/,'')+'.jpg';return{name:jpgName,type:compressed.type,blob:compressed}}catch(err){return{name:file.name,type:file.type,blob:file}}}
+    // Read selected image files, enforce the photo-count limit, compress them, and refresh local previews.
     async function addPhotoFiles(input){const selected=[...input.files];input.value='';if(!selected.length)return;if(photos.length+selected.length>MAX_PHOTOS){$('#form-message').textContent=`Add up to ${MAX_PHOTOS} photos to one update.`;return}$('#form-message').textContent='Preparing photo…';try{const ready=await Promise.all(selected.map(resizePhoto));photos=photos.concat(ready);showPhotoPreview();$('#form-message').textContent=`${photos.length} photo${photos.length===1?'':'s'} ready. Save the update to keep them on this device.`}catch(err){$('#form-message').textContent='Could not open that photo. Try another image.'}}
     $('#photo-input').addEventListener('change',e=>addPhotoFiles(e.target));
+    // Rebuild photo thumbnails from the in-memory list and bind each Remove button.
     function showPhotoPreview(){clearUrls();const host=$('#photo-preview');host.replaceChildren();photos.forEach((photo,index)=>{const tile=document.createElement('div');tile.className='photo-tile';const img=document.createElement('img');img.src=URL.createObjectURL(photo.blob);img.alt=photo.name||'Field photo';previewUrls.push(img.src);const remove=document.createElement('button');remove.type='button';remove.className='photo-remove';remove.textContent='Remove';remove.setAttribute('aria-label',`Remove ${photo.name||'photo'}`);remove.addEventListener('click',()=>{photos.splice(index,1);showPhotoPreview();$('#form-message').textContent=photos.length?`${photos.length} photo${photos.length===1?'':'s'} ready.`:'Photo removed.'});tile.append(img,remove);host.appendChild(tile)})}
+    // Request device GPS coordinates and store them in form state for the next local save.
     $('#get-location').addEventListener('click',()=>{if(!navigator.geolocation){$('#location-text').textContent='GPS not available';return}$('#location-text').textContent='Getting location';navigator.geolocation.getCurrentPosition(p=>{gps={latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy};$('#location-text').textContent=`${gps.latitude.toFixed(5)}, ${gps.longitude.toFixed(5)}`},()=>$('#location-text').textContent='Could not get location; try again',{enableHighAccuracy:true,timeout:15000,maximumAge:60000})});
+    // Validate consent/location and create or update the local copy first; syncPending later submits it to the website.
     $('#entry-form').addEventListener('submit',async e=>{e.preventDefault();const isStory=$('#type').value==='story';const consentNames=[...$('#consent-name-list').querySelectorAll('input')].map(input=>input.value.trim()).filter(Boolean);if(isStory&&(!$('#photo-consent').checked||!consentNames.length)){$('#form-message').textContent='Confirm consent and enter the names before saving.';return}const prior=activeEntryId?(await getAll()).find(r=>r.id===activeEntryId):null;const latitude=gps?.latitude??prior?.latitude;
     const longitude=gps?.longitude??prior?.longitude;
     if(!Number.isFinite(latitude)||!Number.isFinite(longitude)){$('#form-message').textContent='Add GPS location before saving.';return}
     const entry={id:activeEntryId||makeId(),project:prior&&projectCategory(prior.project)===$('#project').value?prior.project:$('#project').value,pillar:$('#pillar').value,type:$('#type').value,visitDate:$('#date').value,peopleServed:entryFieldValue('people'),employees:entryFieldValue('employees'),hours:entryFieldValue('hours'),revenue:entryFieldValue('revenue'),name:prior?.name||'',note:entryFieldValue('note'),photos:isStory?photos:(prior?.photos||[]),photoConsent:isStory?$('#photo-consent').checked:Boolean(prior?.photoConsent),consentNames:isStory?consentNames:(prior?.consentNames||[]),latitude,longitude,reviewStatus:'pending',createdBy:prior?.createdBy||staffId,lastEditedBy:staffId,syncState:'queued',createdAt:prior?.createdAt||Date.now(),updatedAt:Date.now(),revision:(prior?.revision||0)+1};try{await put(entry);$('#form-message').textContent=storageMode==='memory'?'Saved for this session only. Browser storage is unavailable.':SYNC_ENDPOINT?'Saved on this phone. Waiting to upload.':'Saved on this phone. Server upload is not connected yet.';setTimeout(()=>showScreen('records'),300)}catch(err){$('#form-message').textContent='Could not save. Check device storage and try again.'}});
     $('#cancel-entry').addEventListener('click',()=>showScreen('today'));
     function fmtDate(value){if(!value)return '';const [y,m,d]=value.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
+    // Format a record timestamp as a clock time for today or a short date for older updates.
     function recordTimestamp(value,now=new Date()){
       if(!value)return '';
       const created=new Date(value);
@@ -812,10 +884,14 @@
         host.appendChild(card);
       }
     }
+    // Load a saved record into the editor and retain its ID so Save updates it instead of duplicating it.
     function editEntry(r){activeEntryId=r.id;$('#entry-id').value=r.id;$('#project').value=projectCategory(r.project);$('#pillar').value=r.pillar==='Basic needs'?'Basic human needs':r.pillar;$('#type').value=r.type;$('#date').value=r.visitDate;$('#people').value=r.peopleServed;$('#employees').value=r.employees;$('#hours').value=r.hours||'';$('#photo-consent').checked=Boolean(r.photoConsent);$('#revenue').value=r.revenue;$('#note').value=r.note;photos=r.photos||[];gps=r.latitude==null?null:{latitude:r.latitude,longitude:r.longitude};$('#location-text').textContent=gps?`${gps.latitude.toFixed(5)}, ${gps.longitude.toFixed(5)}`:'No location added';setConsentNames(Array.isArray(r.consentNames)?r.consentNames:[]);updateEntryFields();showPhotoPreview();showScreen('field')}
+    // Read the local record count and show temporary previews for saved photo blobs.
     async function renderProfile(){if(!storageReady)return;const entries=await getAll();$('#profile-record-count').textContent=entries.length;const host=$('#saved-photos');host.replaceChildren();let found=0;entries.forEach(entry=>(entry.photos||[]).forEach(photo=>{const img=document.createElement('img');img.src=URL.createObjectURL(photo.blob);img.alt=photo.name||'Saved field photo';host.appendChild(img);found++}));$('#no-photos').classList.toggle('hidden',found>0)}
+    // Read activity cached on this device; this pilot overview is not a cross-device admin dashboard.
     async function renderAdminDashboard(){if(!db&&!storageReady)return;const [records,questions]=await Promise.all([getAll(),getQuestions()]);const today=localDate();$('#admin-total').textContent=records.length;$('#admin-today').textContent=records.filter(r=>new Date(r.updatedAt).toLocaleDateString()===new Date().toLocaleDateString()).length;$('#admin-open-questions').textContent=questions.filter(q=>!q.answer).length;const checkHost=$('#admin-checklist');checkHost.replaceChildren();const staffList=JSON.parse(readLocal('srca-staff-ids','[]'));if(!staffList.length){checkHost.innerHTML='<div class="empty">No staff activity yet.</div>'}else staffList.forEach(id=>{const agenda=readAgendaState(agendaKeyFor(id));const row=document.createElement('div');row.className='admin-activity';const title=document.createElement('strong');title.textContent=id;const detail=document.createElement('span');detail.textContent=`${agenda.done.filter(Boolean).length} of ${agenda.tasks.length} checklist items marked`;row.append(title,detail);checkHost.append(row)});const host=$('#admin-activity');host.replaceChildren();if(!records.length){host.innerHTML='<div class="empty">No staff updates saved yet.</div>';return}records.slice(0,8).forEach(r=>{const row=document.createElement('div');row.className='admin-activity';const title=document.createElement('strong');title.textContent=`${r.createdBy||'Staff'} · ${r.type||'Update'}`;const detail=document.createElement('span');detail.textContent=`${projectName(r.project)} · ${fmtDate(r.visitDate)}${r.lastEditedBy&&r.lastEditedBy!==r.createdBy?` · edited by ${r.lastEditedBy}`:''}${r.photos?.length?` · ${r.photos.length} photo${r.photos.length===1?'':'s'}`:''}`;row.append(title,detail);host.append(row)})}
     // Staff see their own questions; the pilot admin sees questions synchronized on this device.
+    // Read the local/server question cache; staff see their own messages and the pilot admin sees the synchronized inbox.
     async function renderQuestions(){
       if(!storageReady||!staffId)return;
       try{
@@ -884,10 +960,13 @@
         }
       }catch{}
     }
+    // Create a locally stored question first, then attempt server sync so network failure does not lose the message.
     $('#question-form').addEventListener('submit',async e=>{e.preventDefault();const text=$('#question-text').value.trim();if(!text)return;try{await putQuestion({id:makeId(),staffId,text,createdAt:Date.now(),answer:'',answeredBy:'',answeredAt:null});$('#question-text').value='';const sent=await syncQuestions();$('#question-message').textContent=sent?'Question sent to the office.':'Question saved on this phone. It will send when you are online.';renderQuestions()}catch(err){$('#question-message').textContent='Could not save. Please try again.'}});
+    // Send queued records as multipart requests and leave local copies when the server cannot confirm receipt.
     async function syncPending(){if(!SYNC_ENDPOINT||!navigator.onLine||!storageReady)return;const list=await getAll();for(const entry of list.filter(x=>x.syncState==='queued')){try{const data=new FormData();const copy={...entry,photos:entry.photos.map(p=>({name:p.name,type:p.type}))};data.append('entry',new Blob([JSON.stringify(copy)],{type:'application/json'}));entry.photos.forEach((p,i)=>data.append('photos',p.blob,p.name||`photo-${i+1}.jpg`));const response=await fetch(SYNC_ENDPOINT,{method:'POST',body:data});if(response.status===409){entry.syncState='conflict';entry.serverVersion=await response.json()}else if(response.ok){entry.syncState='review'}else break;entry.updatedAt=Date.now();await put(entry)}catch(err){break}}renderRecords()}
     window.addEventListener('online',()=>{setConnection();syncPending();syncQuestions().then(()=>renderQuestions())});window.addEventListener('offline',setConnection);
     window.setInterval(()=>{if(staffId&&navigator.onLine)syncQuestions().then(()=>{if($('#help-screen').classList.contains('active'))renderQuestions()})},60000);
+    // Select browser storage, restore the demo session, enable offline caching, and retry queued uploads.
     async function init(){setConnection();try{if('indexedDB'in window)db=await openDb()}catch(err){db=null}if(db){storageMode='idb';if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{})}else{try{const key='srca-storage-check';localStorage.setItem(key,'ok');localStorage.removeItem(key);storageMode='local'}catch(err){storageMode='memory'}}storageReady=true;$('#storage-status').textContent=storageMode==='idb'?'Offline storage ready':storageMode==='local'?'Browser storage fallback':'Session only; browser storage is blocked';const session=readSession();if(session===PILOT_ID||session===ADMIN_ID)startSession(session);if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});syncPending()}
     // Initialize local storage, restore a pilot session, register offline caching, and begin synchronization.
     init();

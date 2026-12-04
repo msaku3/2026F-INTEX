@@ -23,6 +23,7 @@ function mapQuestion(row) {
 // The app fetches the configured pilot staff member's questions and any saved answers.
 router.get('/api/field-questions', async (req, res) => {
   try {
+    // Restrict this pilot endpoint to the configured staff account, then return its questions and saved replies newest first.
     const rows = await db('staff_question as question')
       .join('staff_user as staff', 'staff.staff_id', 'question.staff_id')
       .select('question.client_question_id', 'question.staff_id', 'question.question_text',
@@ -39,17 +40,20 @@ router.get('/api/field-questions', async (req, res) => {
 
 // Accept a question from the phone. The unique client UUID makes offline retries safe.
 router.post('/api/field-questions', async (req, res) => {
+  // Normalize and validate the phone payload before writing; stable client UUIDs make offline retries idempotent.
   const id = String(req.body?.id || '');
   const questionText = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
   if (!UUID.test(id) || questionText.length < 1 || questionText.length > 1000) {
     return res.status(400).json({ error: 'Provide a valid question ID and a question of 1–1000 characters.' });
   }
   try {
+    // Insert once. A repeated UUID usually means the phone retried after losing the original response.
     const [row] = await db('staff_question')
       .insert({ client_question_id: id, staff_id: FIELD_STAFF_ID, question_text: questionText })
       .onConflict('client_question_id').ignore()
       .returning(['client_question_id', 'staff_id', 'question_text', 'submitted_at', 'answer_text', 'answered_by', 'answered_at']);
     if (row) return res.status(201).json(mapQuestion({ ...row, staff_name: null }));
+    // Return the original row for a valid retry instead of creating duplicate questions.
     const existing = await db('staff_question as question')
       .join('staff_user as staff', 'staff.staff_id', 'question.staff_id')
       .select('question.client_question_id', 'question.staff_id', 'question.question_text',

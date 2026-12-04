@@ -1,4 +1,4 @@
-<!-- Shared navigation. Active links use currentPath; account/admin links depend on the session user role. -->
+<!-- Shared navigation partial: index.js middleware supplies currentPath and user for each request. EJS highlights the active route and shows staff, member, or guest links based on the signed-in session. These links are navigation only; protected routes still enforce access on the server. -->
 <header class="site-header srca-header">
   <div class="nav-wrap">
     <a class="brand" href="/" aria-label="Solomon Rise and Care Association home">

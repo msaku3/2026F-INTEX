@@ -2,6 +2,7 @@
 <%- include('partials/head') %>
 <%- include('partials/nav') %>
 <main id="main" class="srca-page srca-login-layout">
+  <!-- Shared staff sign-in screen; the conditional text indicates whether the user is entering credentials or a second-step verification code. -->
   <section class="srca-login-intro">
     <p class="eyebrow"><span></span> Staff workspace</p>
     <h1><%= pendingMfa ? 'One more step to sign in.' : 'Welcome back to the work.' %></h1>
@@ -15,12 +16,14 @@
     </div>
   </section>
 
+  <!-- The same POST endpoint handles two steps. Before verification, email/password are sent; once the server marks MFA pending, this template asks for the one-time code. -->
   <section class="srca-form-card" aria-labelledby="signin-title">
     <p class="eyebrow"><span></span> SR&amp;C team</p>
     <h2 id="signin-title"><%= pendingMfa ? 'Verify your sign in' : 'Staff sign in' %></h2>
     <p><%= pendingMfa ? 'Enter the 6-digit code.' : 'Sign in to continue to the staff dashboard.' %></p>
     <% if (error) { %><p class="srca-error" role="alert"><%= error %></p><% } %>
 
+    <!-- EJS renders exactly one form: the verification form for a pending login or the credential form for a new login attempt. The server validates either submission. -->
     <% if (pendingMfa) { %>
       <form action="/login" method="post">
         <label for="code">6-digit verification code</label>

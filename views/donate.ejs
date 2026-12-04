@@ -1,4 +1,4 @@
-<!-- Donation-interest page. This version records an inquiry; it does not process a card or bank payment. -->
+<!-- Donation-interest page. This version records an inquiry; it does not process a card or bank payment. Its form is an entry point to the contact/inquiry CREATE flow, not a donation transaction. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,7 +34,9 @@
     </div>
   </header>
 
+  <!-- Donation page content: this introduces ways to support SR&C and collects interest only. -->
   <main id="main">
+    <!-- Hero explains the giving process and directs visitors toward the inquiry form. -->
     <section class="donation-layout page-shell">
       <div class="donation-story">
         <p class="eyebrow"><span></span> Give with care</p>
@@ -56,6 +58,7 @@
 
         <p class="payment-readiness-note"><strong>Online payments are not connected yet.</strong> The choices below are a checkout preview only. This page does not collect card or bank details and will not charge you.</p>
 
+        <!-- This client-side choice form provides non-binding giving options. It has no action or payment processor, so it does not create a donation row or charge a payment method. -->
         <form class="gift-choice-form" aria-label="Donation options">
           <fieldset class="frequency-options">
             <legend>Giving frequency</legend>
@@ -100,6 +103,7 @@
       </aside>
     </section>
 
+    <!-- Closing call to action sends visitors to the Contact workflow, where staff can follow up. -->
     <section class="donation-bottom page-shell">
       <a class="back-link" href="/get-involved"><span aria-hidden="true">←</span> Back to Get involved</a>
     </section>
@@ -108,6 +112,7 @@
   <footer class="site-footer">
     <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><%- include('partials/footer-links') %><span class="copyright">© 2026 SR&amp;C Association</span></div>
   </footer>
+  <!-- Browser behavior only updates the giving-choice presentation; database persistence is handled by the separate Contact inquiry form. -->
   <script>
     const customGiftAmount = document.querySelector('#custom-gift-amount');
     const customGiftChoice = document.querySelector('input[name="giftAmount"][value="custom"]');

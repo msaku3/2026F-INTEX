@@ -11,6 +11,7 @@ let knex = require('knex');
 let secret = {};
 if (process.env.DB_SECRET) {
   try {
+    // AWS gives the app one JSON secret; parsing it here lets those settings override local defaults below.
     secret = JSON.parse(process.env.DB_SECRET);
   } catch (err) {
     console.log('DB_SECRET is set but it is not valid JSON');
@@ -23,7 +24,7 @@ const host = secret.host || process.env.DB_HOST || 'localhost';
 const isLocal = ['localhost', '127.0.0.1'].includes(host) || host.startsWith('/');
 const onAws = process.env.DB_SSL ? process.env.DB_SSL === 'true' : !isLocal;
 
-// Knex selects the local or AWS connection values above and manages a small pool.
+// Knex creates one reusable PostgreSQL client for every route and manages a small connection pool.
 const db = knex({
   client: 'pg',
   connection: {
@@ -32,7 +33,7 @@ const db = knex({
     user: secret.username || process.env.DB_USER || 'postgres',
     password: secret.password || process.env.DB_PASSWORD,
     database: secret.dbname || process.env.DB_NAME || 'srca',
-    //SSL for RDS, no SSL for local
+    // Use TLS for RDS and no TLS for local PostgreSQL; DB_SSL can explicitly override the detection above.
     ssl: onAws ? { rejectUnauthorized: false } : false
   },
   pool: { min: 0, max: 5 }

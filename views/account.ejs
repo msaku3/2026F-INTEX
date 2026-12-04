@@ -1,8 +1,9 @@
-<!-- Member account and sign-in view; the server supplies user state, notices, and validation messages. -->
+<!-- EJS account page: the server passes the current session user and any validation messages into this template. EJS control blocks choose which screen to render; the account POST routes handle authentication and database writes. -->
 <%- include('partials/head', { title }) %>
 <%- include('partials/nav') %>
 
 <main id="main" class="srca-page srca-account-page">
+  <!-- READ / signed-in member: when the session already contains a member, show their account landing view instead of registration forms. -->
   <% if (user && user.role === 'member') { %>
     <section class="srca-account-welcome">
       <p class="eyebrow"><span></span> Donor &amp; member space</p>
@@ -11,6 +12,7 @@
       <div class="srca-account-actions"><a class="srca-primary-button" href="/our-work">Explore our work</a><a class="srca-outline-button" href="/logout">Sign out</a></div>
       <p class="srca-account-note">Donations and payment details are not collected here.</p>
     </section>
+  <!-- Staff session: keep staff and donor/member access separate and link staff to the admin dashboard. -->
   <% } else if (user) { %>
     <section class="srca-account-welcome">
       <p class="eyebrow"><span></span> Supporter accounts</p>
@@ -18,6 +20,7 @@
       <p>Donor and member accounts are separate from employee access. Sign out of the staff workspace before creating a supporter account.</p>
       <div class="srca-account-actions"><a class="srca-primary-button" href="/admin">Admin Dashboard</a><a class="srca-outline-button" href="/logout">Sign Out</a></div>
     </section>
+  <!-- Signed-out visitor: show separate sign-in and account-creation forms, plus the staff sign-in panel. -->
   <% } else { %>
     <section class="srca-account-intro">
       <p class="eyebrow"><span></span> One sign-in page</p>
@@ -27,6 +30,7 @@
     </section>
 
     <div class="srca-account-forms">
+      <!-- READ/authenticate: POST /account/login looks up the supporter account and verifies its password hash. This form does not create an account. -->
       <section class="srca-form-card" aria-labelledby="member-login-title">
         <p class="eyebrow"><span></span> Returning supporter</p>
         <h2 id="member-login-title">Sign in</h2>
@@ -41,6 +45,7 @@
         </form>
       </section>
 
+      <!-- CREATE / supporter account: POST /account/register validates name, email, password, and privacy consent; it creates or links the contact and stores a password hash in supporter_account. The browser's required/minlength rules improve the form, while the server repeats validation. -->
       <section class="srca-form-card" aria-labelledby="member-register-title">
         <p class="eyebrow"><span></span> New to SR&amp;C?</p>
         <h2 id="member-register-title">Create an account</h2>
@@ -63,8 +68,10 @@
           </div>
         </form>
       </section>
+      <!-- This prototype creates supporter profiles only; no donation payment is processed here. -->
       <p class="srca-account-note">This site does not collect donations or payment details.</p>
     </div>
+    <!-- Staff sign-in is a different POST flow. /login checks employee credentials and starts the verification step before creating a staff session. -->
     <details class="srca-staff-access" <%= staffError ? 'open' : '' %>>
       <summary><span><strong>SR&amp;C staff sign in</strong><small>Employee access · verification required</small></span><span class="srca-staff-toggle" aria-hidden="true">+</span></summary>
       <div class="srca-staff-panel" aria-labelledby="staff-sign-in">

@@ -2,6 +2,7 @@
 <%- include('partials/head') %>
 <%- include('partials/nav') %>
 <main id="main">
+  <!-- Public summary page. The GET /our-work route calculates these values from approved database entries; this view formats them and never changes review data. -->
   <section class="srca-page srca-work-hero">
     <div>
       <p class="eyebrow"><span></span> Learn · meet needs · build livelihoods</p>
@@ -15,6 +16,7 @@
     </figure>
   </section>
 
+  <!-- READ / impact metrics: only approved records are counted so unreviewed reports do not appear as public results. -->
   <section class="srca-page srca-impact" aria-labelledby="impact-title">
     <div class="srca-section-heading">
       <div><p class="eyebrow"><span></span> Results so far</p><h2 id="impact-title">Progress, led locally.</h2></div>
@@ -29,6 +31,7 @@
     <p class="srca-muted">Together, approved entries account for <strong><%= numbers.approvedPeople.toLocaleString() %></strong> people served.</p>
   </section>
 
+  <!-- Static descriptions explain the three program pillars; they are not records from the project table. -->
   <section class="srca-pillar-section" aria-labelledby="pillars-title">
     <div class="srca-pillar-inner">
       <div class="srca-section-heading"><div><p class="eyebrow"><span></span> Three connected priorities</p><h2 id="pillars-title">Work that meets people where they are.</h2></div></div>
@@ -40,6 +43,7 @@
     </div>
   </section>
 
+  <!-- Project gallery is curated page content. The client-side filter below hides cards by category without sending a database request. -->
   <section class="srca-page srca-projects" aria-labelledby="projects-title">
     <div class="srca-section-heading">
       <div><p class="eyebrow"><span></span> Work in the community</p><h2 id="projects-title">Small steps. Practical change.</h2></div>
@@ -80,6 +84,7 @@
     <p class="srca-project-note">Photos show example activities; descriptions are illustrative and should be confirmed with SR&amp;C before formal reporting.</p>
   </section>
 
+  <!-- Featured business story shows a more detailed example beyond the project-card summary. -->
   <section class="srca-page srca-feature-section" id="solosidequests" aria-labelledby="solo-title">
     <div class="srca-feature">
       <div>
@@ -95,6 +100,7 @@
     </div>
   </section>
 
+  <!-- Supporting context explains the local approach and the intended outcomes of the featured work. -->
   <section class="srca-page srca-project-detail" aria-labelledby="why-title">
     <div><p class="eyebrow"><span></span> Designed for local context</p><h2 id="why-title">Build on what is already here.</h2></div>
     <div>
@@ -108,6 +114,7 @@
     </div>
   </section>
 
+  <!-- Visitors can continue to the Contact inquiry flow or learn more about ways to get involved. -->
   <section class="srca-support-section" aria-labelledby="support-title">
     <div class="srca-support-inner">
       <div class="srca-section-heading"><div><p class="eyebrow"><span></span> A partner, not the lead</p><h2 id="support-title">How SR&amp;C supports the pilot.</h2></div><p>Community members lead the experiences; SR&amp;C helps local entrepreneurs get started and connect with partners.</p></div>
@@ -124,6 +131,7 @@
   <div class="page-shell footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span class="brand-name">Solomon Rise <i>&amp;</i> Care<small>ASSOCIATION</small></span></a><%- include('partials/footer-links') %><span class="copyright">© 2026 SR&amp;C Association</span></div>
 </footer>
 <script>
+  // Filter only the already-rendered project cards, so this interaction works without a server call or page reload.
   // Tiny client-side filter keeps the project gallery usable without adding a library or another request.
   (() => {
     const buttons = document.querySelectorAll('[data-project-filter]');
