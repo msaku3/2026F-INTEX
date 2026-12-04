@@ -7,6 +7,7 @@ const router = express.Router();
 const FIELD_STAFF_ID = Number(process.env.FIELD_STAFF_ID || 3);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// Convert database column names and timestamps to the shape expected by the PWA.
 function mapQuestion(row) {
   return {
     id: row.client_question_id,
@@ -19,6 +20,7 @@ function mapQuestion(row) {
   };
 }
 
+// The app fetches the configured pilot staff member's questions and any saved answers.
 router.get('/api/field-questions', async (req, res) => {
   try {
     const rows = await db('staff_question as question')
@@ -35,6 +37,7 @@ router.get('/api/field-questions', async (req, res) => {
   }
 });
 
+// Accept a question from the phone. The unique client UUID makes offline retries safe.
 router.post('/api/field-questions', async (req, res) => {
   const id = String(req.body?.id || '');
   const questionText = typeof req.body?.text === 'string' ? req.body.text.trim() : '';

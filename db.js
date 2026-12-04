@@ -1,6 +1,7 @@
 //db.js - connects the website to our Postgres database on RDS
 //Every file that needs the database uses this one connection
 
+// Export one shared Knex client so routes use the same PostgreSQL configuration and pool.
 let knex = require('knex');
 
 //On AWS, Beanstalk gives us DB_SECRET from Secrets Manager (srca/db-credentials)
@@ -22,6 +23,7 @@ const host = secret.host || process.env.DB_HOST || 'localhost';
 const isLocal = ['localhost', '127.0.0.1'].includes(host) || host.startsWith('/');
 const onAws = process.env.DB_SSL ? process.env.DB_SSL === 'true' : !isLocal;
 
+// Knex selects the local or AWS connection values above and manages a small pool.
 const db = knex({
   client: 'pg',
   connection: {

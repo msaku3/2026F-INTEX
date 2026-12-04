@@ -1,3 +1,5 @@
+// Main SR&C router: public data, member/staff sessions, inquiry handling,
+// admin workflows, and the public impact summary are kept together here.
 const express = require('express');
 const router = express.Router();
 const crypto = require('crypto');
@@ -11,6 +13,8 @@ const ses = new SESClient({ region: process.env.SES_REGION || 'ap-southeast-2' }
 
 // Structured in-memory demo data keeps every page usable while the schema is finalized.
 // TODO: Replace with Knex PostgreSQL query
+// Sample records keep the dashboard preview usable if the database is unavailable.
+// Production totals should come from loadDatabaseFieldEntries below.
 const entries = [
   { id: 'E-101', project: 'Kukum Learning Centre', pillar: 'Education', type: 'People served', date: '2026-11-28', gps: '-9.4333, 159.9500', metricLabel: 'Learners', metricValue: 42, consent: true, submittedBy: 'M. Ramo', status: 'approved' },
   { id: 'E-102', project: 'Gizo Safe Water', pillar: 'Basic Human Needs', type: 'Households reached', date: '2026-11-30', gps: '-8.1030, 156.8419', metricLabel: 'Households', metricValue: 18, consent: true, submittedBy: 'L. Talo', status: 'pending' },
@@ -22,6 +26,8 @@ const businesses = [
   { name: 'SoloSideQuests', status: 'active' }, { name: 'Gizo Coconut Crafts', status: 'active' },
   { name: 'Malaita Market Garden', status: 'active' }, { name: 'Honiara Weaving Circle', status: 'inactive' }
 ];
+// Demonstration-only staff accounts. Replace this map with managed staff authentication
+// before real staff use; these credentials are not suitable for production.
 const demoUsers = {
   'admin@srca.org': { password: 'admin123', role: 'admin', name: 'SR&C Administrator' },
   'editor@srca.org': { password: 'editor123', role: 'editor', name: 'Field Editor' },
@@ -30,6 +36,7 @@ const demoUsers = {
 const staffRoles = ['admin', 'editor', 'viewer'];
 const pillars = ['Education', 'Basic Human Needs', 'Job Creation'];
 
+// A signed-in staff role can view the dashboard; the editor guard below protects writes.
 function requireStaff(req, res, next) {
   if (!req.session.user || !staffRoles.includes(req.session.user.role)) return res.redirect('/login');
   next();
@@ -47,6 +54,7 @@ function setMemberSession(req, res, account) {
   res.cookie('srca_role', 'member', { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 8 * 60 * 60 * 1000 });
   req.session.save(() => res.redirect('/account'));
 }
+// Count weekdays only for the dashboard's inquiry follow-up indicator.
 function businessDaysBetween(startValue, end = new Date()) {
   const start = new Date(`${startValue}T00:00:00Z`);
   let count = 0;
@@ -66,6 +74,7 @@ function dateOnly(value) {
   const date = value instanceof Date ? value : new Date(value);
   return Number.isNaN(date.getTime()) ? String(value).slice(0, 10) : date.toISOString().slice(0, 10);
 }
+// Adapt the normalized contact/inquiry rows to the presentation shape used by admin.ejs.
 function mapDatabaseInquiry(row, selectedPillars = []) {
   const details = parseJsonValue(row.details, {});
   return {
@@ -99,6 +108,7 @@ function mapDatabaseInquiry(row, selectedPillars = []) {
     draft: row.reply_draft || ''
   };
 }
+// Load inquiry/contact records and their many-to-many pillar labels for the admin CRM.
 async function loadDatabaseInquiries(inquiryId = null) {
   const query = db('inquiry as inquiry')
     .join('contact as contact', 'contact.contact_id', 'inquiry.contact_id')
@@ -127,6 +137,7 @@ function parseDatabaseInquiryId(id) {
   const value = Number(String(id).slice(3));
   return Number.isSafeInteger(value) && value > 0 ? value : null;
 }
+// Dashboard and public impact totals use approved entries only for impact counts.
 function metrics(fieldEntries = entries, inquiries = []) {
   const approved = fieldEntries.filter(entry => entry.status === 'approved');
   return {
@@ -149,6 +160,7 @@ router.get('/login', (req, res) => res.redirect('/signin#staff-sign-in'));
 
 // Public map data is limited to reviewed field entries. It deliberately omits
 // staff names, beneficiary details, and unapproved locations.
+// Return only approved, geolocated project updates; private staff and beneficiary details stay out.
 router.get('/api/public/impact-map', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   try {
@@ -228,6 +240,7 @@ router.get('/api/public/impact-map', async (req, res) => {
     return res.status(503).json({ error: 'Approved map records are temporarily unavailable.' });
   }
 });
+// Demo staff sign-in is a two-step flow: password first, then the fixed pilot code.
 router.post('/login', (req, res) => {
   if (req.body.code !== undefined) {
     const pending = req.session.pendingMfa;
@@ -252,6 +265,7 @@ router.get('/account', (req, res) => {
   res.render('account', { title: 'My Account', error: null, staffError: null, notice: null, user: req.session.user });
 });
 //ROUTE: POST /account/register (make a new donor account)
+// Donor/member registration and login are separate from staff roles and admin access.
 router.post('/account/register', (req, res) => {
   const name = String(req.body.name || '').trim().replace(/\s+/g, ' ');
   const email = String(req.body.email || '').trim().toLowerCase();
@@ -352,6 +366,7 @@ const donationInquiryOptions = {
   method: ['Card, when online giving is available', 'Check or money order', 'Bank transfer', 'Discuss options with SR&C', 'Not sure yet']
 };
 
+// Validate the public form, save the contact and inquiry, and optionally send an SES acknowledgement.
 router.post('/inquiry', async (req, res) => {
   const body = req.body || {};
   const text = key => typeof body[key] === 'string' ? body[key].trim() : '';
@@ -516,6 +531,7 @@ if (fromEmail && staffEmail) {
 const adminStatuses = ['New', 'Contacted', 'In conversation', 'Partner/Donor', 'Closed'];
 const entryStatuses = ['pending', 'approved', 'rejected', 'all'];
 
+// Join field entries to projects, consent, staff, and private photo references for admin.ejs.
 async function loadDatabaseFieldEntries() {
   const rows = await db('field_entry as entry')
     .join('project as project', 'project.project_id', 'entry.project_id')
@@ -597,6 +613,7 @@ function redirectAdmin(req, res, notice, anchor, options = {}) {
   res.redirect(303, `/admin?${query.toString()}${fragment}`);
 }
 
+// Gather database-backed queues with graceful notices when an individual data source is unavailable.
 router.get('/admin', requireStaff, async (req, res) => {
   const selectedPillar = req.query.pillar || req.cookies.srca_last_pillar || '';
   const status = adminStatuses.includes(req.query.status) ? req.query.status : '';
@@ -652,6 +669,7 @@ router.get('/admin', requireStaff, async (req, res) => {
   });
 });
 
+// Save the admin/editor response; the Field app receives it during its next question sync.
 router.post('/admin/questions/:id/answer', requireEditor, async (req, res) => {
   const id = String(req.params.id || '');
   const answer = typeof req.body.answer === 'string' ? req.body.answer.trim() : '';
@@ -670,6 +688,7 @@ router.post('/admin/questions/:id/answer', requireEditor, async (req, res) => {
   }
 });
 
+// Review actions update pending records. Editing is handled by the more specific route below.
 router.post('/admin/entries/:id/:action', requireEditor, async (req, res, next) => {
   // This general route is registered first, so let the more specific edit route below handle it.
   if (req.params.action === 'edit') return next();
@@ -753,6 +772,7 @@ router.post('/admin/entries/:id/edit', requireEditor, async (req, res) => {
     : 'Field entry updated.';
   return redirectAdmin(req, res, notice, `entry-${entry.id}`, { entryStatus: wasReviewed ? 'pending' : undefined });
 });
+// CRM actions update workflow state or prepare/send a reply to the inquiry contact.
 router.post('/admin/inquiries/:id/status', requireEditor, async (req, res) => {
   const inquiryId = parseDatabaseInquiryId(req.params.id);
   if (!inquiryId) return res.status(404).send('Inquiry not found');
@@ -831,6 +851,7 @@ router.post('/admin/inquiries/:id/send-reply', requireEditor, async (req, res) =
   }
   return redirectAdmin(req, res, `Email submitted to SES for ${inquiry.email}. This confirms submission, not final delivery.`, `inquiry-${inquiry.id}`, { clearInquiryStatus: true });
 });
+// Admin-only export; spreadsheet formula-like values are prefixed to reduce CSV injection risk.
 router.get('/admin/inquiries.csv', requireStaff, async (req, res) => {
   if (req.session.user.role !== 'admin') return res.status(403).send('Admin role required');
   let inquiries;
@@ -858,6 +879,7 @@ router.get('/admin/inquiries.csv', requireStaff, async (req, res) => {
   res.type('text/csv').attachment('srca-inquiries.csv').send(rows.map(row => row.map(q).join(',')).join('\r\n'));
 });
 
+// Render public impact totals and best-effort local weather context for the Our Work page.
 router.get('/our-work', async (req, res) => {
   const selectedPillar = req.query.pillar || '';
   if (pillars.includes(selectedPillar)) res.cookie('srca_last_pillar', selectedPillar, { sameSite: 'lax', maxAge: 30 * 24 * 60 * 60 * 1000 });

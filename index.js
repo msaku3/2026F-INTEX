@@ -8,16 +8,22 @@ const db = require('./db');
 const fieldEntries = require('./fieldEntries');
 const fieldQuestions = require('./fieldQuestions');
 
+// This file is the web server's composition point: it connects middleware,
+// page routes, API routes, and the database health check in one Express app.
 const app = express();
 const port = process.env.PORT || 3000;
 
 // Keep the team's existing EJS pages and static assets available alongside the new SRCA module.
+// EJS templates live in /views; everything under /public is served as a static asset.
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public')));
+// Parse regular HTML forms and JSON API bodies with modest request-size limits.
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
 app.use(express.json({ limit: '20kb' }));
 app.use(cookieParser());
+// The session stores the signed-in user and temporary sign-in state on the server.
+// Production must supply a private secret and a persistent session store.
 app.use(session({
   secret: process.env.SESSION_SECRET || 'srca-demo-change-this-secret',
   resave: false,
@@ -33,6 +39,7 @@ app.use((req, res, next) => {
 });
 
 // Use the team's new home page while preserving their public page routes.
+// Public page routes render EJS views; the contact route also prepares form defaults.
 app.get('/', (req, res) => res.render('home'));
 app.get('/home', (req, res) => res.redirect('/'));
 app.get('/about', (req, res) => res.render('about'));
@@ -65,11 +72,11 @@ app.get('/contact', (req, res) => {
   });
 });
 
-//Field app routes (entries and questions sent from the phone)
+// Field API routes accept offline submissions when the phone reconnects.
 app.use(fieldEntries);
 app.use(fieldQuestions);
 
-//ROUTE: GET /health/db (quick check that the site can reach the database)
+// Lightweight operational check used to confirm the server can query PostgreSQL.
 app.get('/health/db', (req, res) => {
   db('pillar').count('* as total').first()
     .then((result) => {

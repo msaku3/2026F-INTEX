@@ -1,3 +1,4 @@
+<!-- Staff dashboard. The route supplies database-backed metrics, queues, filters, and notices. -->
 <%- include('partials/head') %>
 <%- include('partials/nav') %>
 <main id="main" class="srca-page srca-dashboard">
@@ -11,6 +12,7 @@
   </header>
   <% if (notice) { %><p class="srca-notice" role="status"><%= notice %></p><% } %>
 
+  <!-- Summary cards link to the corresponding entry or inquiry queue below. -->
   <section class="srca-dashboard-section" aria-labelledby="metrics-title">
     <div class="srca-dashboard-section-heading"><div><p class="eyebrow"><span></span> At a glance</p><h2 id="metrics-title">Current service metrics</h2></div></div>
     <div class="srca-dashboard-metrics">
@@ -29,6 +31,7 @@
     </div>
   </section>
 
+  <!-- Field app questions and saved replies; only admin/editor roles see the response form. -->
   <section class="srca-dashboard-section" aria-labelledby="questions-title">
     <div class="srca-dashboard-section-heading">
       <div><p class="eyebrow"><span></span> Field app inbox</p><h2 id="questions-title">Staff questions</h2></div>
@@ -65,6 +68,7 @@
     <% } %>
   </section>
 
+  <!-- Field review queue; approve/reject/edit actions post back to protected server routes. -->
   <section class="srca-dashboard-section" aria-labelledby="entries-title">
     <div class="srca-dashboard-section-heading">
       <div><p class="eyebrow"><span></span> Review queue</p><h2 id="entries-title">Field entries</h2></div>
@@ -152,6 +156,7 @@
     <p class="srca-section-note">Approving an entry updates the public impact totals. Check consent and supporting details before approval.</p>
   </section>
 
+  <!-- Donor/partner inquiry CRM: filters, status updates, reply drafts, email replies, and admin export. -->
   <section class="srca-dashboard-section" aria-labelledby="crm-title">
     <div class="srca-dashboard-section-heading">
       <div><p class="eyebrow"><span></span> Partner follow-up</p><h2 id="crm-title">Inquiries</h2></div>

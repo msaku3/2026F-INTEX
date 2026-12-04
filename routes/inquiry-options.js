@@ -1,3 +1,5 @@
+// Shared contact-form choices. Keep these labels and values aligned with the
+// inquiry form and the server-side validation/storage code.
 const countryCodes = (
   'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ ' +
   'BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM ' +
@@ -11,6 +13,7 @@ const countryCodes = (
 ).split(' ');
 const countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
 
+// Export one canonical set of options so pages do not maintain conflicting lists.
 module.exports = {
   types: {
     donor: 'Donor', funder: 'Funder', university: 'University',

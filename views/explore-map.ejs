@@ -1,3 +1,4 @@
+<!-- Impact map interface. Approved map data is provided by GET /api/public/impact-map. -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -219,6 +220,7 @@
       <div class="wrap"><p class="eyebrow">Explore the Solomon Islands</p><h1>Local businesses<br><em>&amp; projects</em></h1><p class="intro-copy">Browse community projects and businesses with updates approved by Solomon Rise and Care staff.</p></div>
     </section>
 
+    <!-- Introductory map context and featured impact information. -->
     <section class="featured" aria-labelledby="featured-title">
       <div class="wrap">
         <div class="section-top"><h2 id="featured-title">Featured approved listings</h2><p>Photos and details appear here only from field updates staff have approved for sharing.</p></div>
@@ -226,6 +228,7 @@
       </div>
     </section>
 
+    <!-- The interactive map is populated from approved, geolocated field updates. -->
     <section class="map-section" id="where" aria-labelledby="map-title">
       <div class="wrap">
         <div class="map-heading"><div><p class="eyebrow">Find a listing</p><h2 id="map-title">Where are they?</h2></div><p>Choose a marker to view an approved listing. Search by name or focus, or filter by business and project type.</p></div>
@@ -268,6 +271,7 @@
       </div>
     </section>
 
+    <!-- Listing inquiries are sent to the contact workflow; this is not a direct database listing editor. -->
     <section class="form-section" id="suggest" aria-label="Contact about map listings">
       <div class="wrap"><div class="listing-cta"><div><strong>Have a project or business to share?</strong><span>Send SR&amp;C a message. Staff will review information before it appears on the map.</span></div><a class="button" href="/contact?topic=partnerships&amp;from=/explore-map">Send an inquiry</a></div></div>
     </section>
@@ -276,6 +280,7 @@
   <footer><div class="wrap"><div class="footer-row"><p><strong>Solomon Rise and Care Association</strong><br>Unit F, Ace Compound, Kukum Highway<br>Honiara, Solomon Islands</p><p><a href="mailto:solomonriseandcare@gmail.com">solomonriseandcare@gmail.com</a><br>+677 715 0132 &nbsp;·&nbsp; +677 756 6868</p></div><div class="footer-navigation"><%- include('partials/footer-links') %></div><div class="footer-bottom"><span>Rising Together, Caring Forever</span><span>© Solomon Rise and Care Association</span></div></div></footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- Client-side map rendering and filtering; the public API response contains only approved listings. -->
   <script>
     let listings = [];
     let activeFilter = 'all';

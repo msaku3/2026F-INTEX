@@ -1,3 +1,5 @@
+// Adds accessible open/close behavior to the shared small-screen navigation.
+// The markup owns the button state; this script keeps aria-expanded and the menu class in sync.
 (() => {
   function initializeMenus() {
     document.querySelectorAll('.mobile-menu-toggle').forEach(button => {

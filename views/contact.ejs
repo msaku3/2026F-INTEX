@@ -1,3 +1,4 @@
+<!-- Contact and inquiry form. Prefilled topic/type/source values come from the referring page. -->
 <%- include('partials/head', { title: 'Contact' }) %>
 <%- include('partials/nav') %>
 
@@ -33,6 +34,7 @@
     </div>
   </section>
 
+  <!-- The form posts to /inquiry; server validation and database persistence live in routes/srca.js. -->
   <section id="inquiry" class="page-shell contact-inquiry" aria-labelledby="inquiry-title">
     <h2 id="inquiry-title">Send us a message</h2>
     <p>Interested in donating or partnering with SR&amp;C? Tell us how you’d like to help.</p>

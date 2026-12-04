@@ -3,6 +3,7 @@
 const { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectsCommand } = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 
+// Bucket details come from deployment configuration; an empty bucket disables uploads.
 const bucket = process.env.FIELD_PHOTOS_BUCKET || '';
 const region = process.env.FIELD_PHOTOS_REGION || process.env.AWS_REGION || process.env.SES_REGION || 'ap-southeast-2';
 const prefix = (process.env.FIELD_PHOTOS_PREFIX || 'field-entries').replace(/^\/+|\/+$/g, '');
@@ -13,6 +14,7 @@ const extensions = {
   'image/heic': 'heic', 'image/heif': 'heif'
 };
 
+// Keep upload validation and S3 key construction in one module for both new and retried entries.
 function isConfigured() { return Boolean(bucket); }
 function validatePhotoFiles(files = []) {
   return files.every(file => allowedTypes.has(String(file.mimetype || '').toLowerCase()));
@@ -21,6 +23,8 @@ function makeKey(entryId, clientEntryId, index, mimeType) {
   return `${prefix}/${entryId}/${clientEntryId}/${index + 1}.${extensions[mimeType]}`;
 }
 
+// Store private image objects and their database references. Stable keys make a retry
+// overwrite the same image slot instead of creating duplicate objects.
 async function storeEntryPhotos(entryId, clientEntryId, files, db) {
   const existing = await db('photo').where({ entry_id: entryId }).select('photo_id', 's3_key');
   if (files.length && !bucket) throw new Error('FIELD_PHOTOS_BUCKET is not configured.');
@@ -60,6 +64,7 @@ async function storeEntryPhotos(entryId, clientEntryId, files, db) {
   return objects.map(object => object.key);
 }
 
+// Preview links expire quickly; this keeps the S3 bucket private while allowing the UI to display images.
 async function signedReadUrl(key) {
   if (!bucket) return null;
   return getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), { expiresIn: 300 });

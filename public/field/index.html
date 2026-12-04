@@ -348,6 +348,7 @@
   </style>
 </head>
 <body>
+  <!-- Single-page PWA: the app switches between these screens without a full-page reload. -->
   <section class="login" id="login-screen" aria-labelledby="login-title">
     <div class="login-card"><img id="login-logo" class="login-logo" src="src-logo.png" alt="Solomon Rise and Care logo"><h1 id="login-title">SR&amp;C Field</h1><p>Sign in to add a project update.</p><form class="login-form" id="login-form"><div class="field"><label for="staff-id">Staff ID</label><input id="staff-id" required autocomplete="username" placeholder="Staff ID"></div><div class="field"><label for="staff-pin">PIN</label><input id="staff-pin" required type="password" inputmode="numeric" minlength="4" maxlength="8" autocomplete="current-password" placeholder="PIN"></div><button class="button full" type="submit">Sign in</button></form></div>
   </section>
@@ -435,6 +436,7 @@
   </dialog>
   <script>
     'use strict';
+    // Pilot IDs are checked in this browser only; they do not authenticate the API requests to the server.
     const PILOT_ID='PILOT01';
     const PILOT_PIN='2468';
     const ADMIN_ID='ADMIN01';
@@ -443,6 +445,7 @@
     const QUESTIONS_ENDPOINT='/api/field-questions'; // Shared staff Q&A API
     const DB_NAME='srca-field-records';
     const MAX_PHOTOS=5;
+    // Shared state for the offline record editor, camera, and screen renderers.
     let db;
     let staffId='';
     let isAdmin=false;
@@ -457,6 +460,7 @@
     const agendaKeyFor=(id,date=dayKey())=>`srca-agenda-${id}-${date}`;
     const agendaKey=()=>agendaKeyFor(staffId,dayKey());
     const defaultAgendaTasks=['Check today’s assigned visits','Record project updates','Add photos if needed','Review saved entries'];
+    // Normalize saved checklist data and cap user-created tasks at the supported maximum.
     function normalizeAgenda(value){
       if(Array.isArray(value))return{tasks:[...defaultAgendaTasks],done:defaultAgendaTasks.map((_,i)=>Boolean(value[i]))};
       if(value&&Array.isArray(value.tasks)&&Array.isArray(value.done)){
@@ -486,6 +490,7 @@
     const getQuestions=()=>{if(db)return new Promise((resolve,reject)=>{try{const r=db.transaction('questions','readonly').objectStore('questions').getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>b.createdAt-a.createdAt));r.onerror=()=>reject(r.error)}catch(err){reject(err)}});try{return Promise.resolve((storageMode==='memory'?[...memoryQuestions]:loadJson('srca-questions')).sort((a,b)=>b.createdAt-a.createdAt))}catch(err){return Promise.reject(err)}};
     const putQuestion=q=>{if(db)return new Promise((resolve,reject)=>{const tx=db.transaction('questions','readwrite');tx.objectStore('questions').put(q);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});const rows=storageMode==='memory'?memoryQuestions:loadJson('srca-questions');const i=rows.findIndex(x=>x.id===q.id);if(i<0)rows.push(q);else rows[i]=q;if(storageMode==='memory')memoryQuestions=rows;else writeLocal('srca-questions',JSON.stringify(rows));return Promise.resolve()};
     const makeId=()=>globalThis.crypto?.randomUUID?globalThis.crypto.randomUUID():`srca-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    // Send unsent local questions first, then refresh the server's question and answer list.
     async function syncQuestions(){
       if(!navigator.onLine||!storageReady)return false;
       let submitted=false;
@@ -525,6 +530,7 @@
       ['people served',['people']],
       ['business metrics',['people','employees','hours','revenue']]
     ]);
+    // Show only the measurements that apply to the selected update type.
     function updateEntryFields(){
       const type=$('#type').value;
       const enabled=metricsByType.get(type)||[];
@@ -582,6 +588,7 @@
     $('#login-form').addEventListener('submit',e=>{e.preventDefault();const id=$('#staff-id').value.trim().toUpperCase();const pin=$('#staff-pin').value;const valid=(id===PILOT_ID&&pin===PILOT_PIN)||(id===ADMIN_ID&&pin===ADMIN_PIN);if(!valid){$('#login-title').textContent='Sign-in details did not match';$('#staff-pin').value='';return}startSession(id);$('#staff-pin').value=''});
     $('#signout').addEventListener('click',()=>{clearSession();staffId='';$('#app').hidden=true;$('#login-screen').classList.remove('hidden');$('#staff-id').value='';$('#staff-pin').value='';$('#login-title').textContent='SR&C Field';isAdmin=false;$('#staff-id').focus()});
     let agendaDraft=[];
+    // Render today's checklist and save progress under the current staff ID and date.
     function updateAgenda(){
       const state=readAgendaState();
       const host=$('#agenda-list');
@@ -680,6 +687,7 @@
     function clearUrls(){previewUrls.forEach(URL.revokeObjectURL);previewUrls=[]}
     function resetEntry(){activeEntryId=null;photos=[];gps=null;$('#entry-form').reset();setConsentNames();updateEntryFields();$('#entry-id').value='';$('#date').value=localDate();$('#location-text').textContent='No location added';$('#photo-preview').replaceChildren();$('#form-message').textContent='';clearUrls()}
     function stopCamera(){if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null}$('#camera-video').srcObject=null;$('#capture-photo').disabled=true}
+    // Camera capture needs HTTPS and browser permission; stopCamera releases the media stream.
     async function openCamera(){
       if(photos.length>=MAX_PHOTOS){$('#form-message').textContent=`You can add up to ${MAX_PHOTOS} photos to one update.`;return}
       if(!navigator.mediaDevices?.getUserMedia){$('#form-message').textContent='Camera access is not available here. Open the app from a secure HTTPS address, or choose a photo instead.';return}
@@ -713,6 +721,7 @@
         ? created.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true})
         : created.toLocaleDateString('en-US',{month:'short',day:'numeric'});
     }
+    // Render device-local entries newest first and attach edit/delete controls.
     async function renderRecords(){
       if(!storageReady)return;
       const list=await getAll();
@@ -806,6 +815,7 @@
     function editEntry(r){activeEntryId=r.id;$('#entry-id').value=r.id;$('#project').value=projectCategory(r.project);$('#pillar').value=r.pillar==='Basic needs'?'Basic human needs':r.pillar;$('#type').value=r.type;$('#date').value=r.visitDate;$('#people').value=r.peopleServed;$('#employees').value=r.employees;$('#hours').value=r.hours||'';$('#photo-consent').checked=Boolean(r.photoConsent);$('#revenue').value=r.revenue;$('#note').value=r.note;photos=r.photos||[];gps=r.latitude==null?null:{latitude:r.latitude,longitude:r.longitude};$('#location-text').textContent=gps?`${gps.latitude.toFixed(5)}, ${gps.longitude.toFixed(5)}`:'No location added';setConsentNames(Array.isArray(r.consentNames)?r.consentNames:[]);updateEntryFields();showPhotoPreview();showScreen('field')}
     async function renderProfile(){if(!storageReady)return;const entries=await getAll();$('#profile-record-count').textContent=entries.length;const host=$('#saved-photos');host.replaceChildren();let found=0;entries.forEach(entry=>(entry.photos||[]).forEach(photo=>{const img=document.createElement('img');img.src=URL.createObjectURL(photo.blob);img.alt=photo.name||'Saved field photo';host.appendChild(img);found++}));$('#no-photos').classList.toggle('hidden',found>0)}
     async function renderAdminDashboard(){if(!db&&!storageReady)return;const [records,questions]=await Promise.all([getAll(),getQuestions()]);const today=localDate();$('#admin-total').textContent=records.length;$('#admin-today').textContent=records.filter(r=>new Date(r.updatedAt).toLocaleDateString()===new Date().toLocaleDateString()).length;$('#admin-open-questions').textContent=questions.filter(q=>!q.answer).length;const checkHost=$('#admin-checklist');checkHost.replaceChildren();const staffList=JSON.parse(readLocal('srca-staff-ids','[]'));if(!staffList.length){checkHost.innerHTML='<div class="empty">No staff activity yet.</div>'}else staffList.forEach(id=>{const agenda=readAgendaState(agendaKeyFor(id));const row=document.createElement('div');row.className='admin-activity';const title=document.createElement('strong');title.textContent=id;const detail=document.createElement('span');detail.textContent=`${agenda.done.filter(Boolean).length} of ${agenda.tasks.length} checklist items marked`;row.append(title,detail);checkHost.append(row)});const host=$('#admin-activity');host.replaceChildren();if(!records.length){host.innerHTML='<div class="empty">No staff updates saved yet.</div>';return}records.slice(0,8).forEach(r=>{const row=document.createElement('div');row.className='admin-activity';const title=document.createElement('strong');title.textContent=`${r.createdBy||'Staff'} · ${r.type||'Update'}`;const detail=document.createElement('span');detail.textContent=`${projectName(r.project)} · ${fmtDate(r.visitDate)}${r.lastEditedBy&&r.lastEditedBy!==r.createdBy?` · edited by ${r.lastEditedBy}`:''}${r.photos?.length?` · ${r.photos.length} photo${r.photos.length===1?'':'s'}`:''}`;row.append(title,detail);host.append(row)})}
+    // Staff see their own questions; the pilot admin sees questions synchronized on this device.
     async function renderQuestions(){
       if(!storageReady||!staffId)return;
       try{
@@ -879,6 +889,7 @@
     window.addEventListener('online',()=>{setConnection();syncPending();syncQuestions().then(()=>renderQuestions())});window.addEventListener('offline',setConnection);
     window.setInterval(()=>{if(staffId&&navigator.onLine)syncQuestions().then(()=>{if($('#help-screen').classList.contains('active'))renderQuestions()})},60000);
     async function init(){setConnection();try{if('indexedDB'in window)db=await openDb()}catch(err){db=null}if(db){storageMode='idb';if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{})}else{try{const key='srca-storage-check';localStorage.setItem(key,'ok');localStorage.removeItem(key);storageMode='local'}catch(err){storageMode='memory'}}storageReady=true;$('#storage-status').textContent=storageMode==='idb'?'Offline storage ready':storageMode==='local'?'Browser storage fallback':'Session only; browser storage is blocked';const session=readSession();if(session===PILOT_ID||session===ADMIN_ID)startSession(session);if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});syncPending()}
+    // Initialize local storage, restore a pilot session, register offline caching, and begin synchronization.
     init();
   </script>
 </body>

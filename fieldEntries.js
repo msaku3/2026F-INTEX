@@ -39,6 +39,8 @@ function toNumber(value) {
 }
 
 //ROUTE: POST /api/field-entries (the phone sends saved entries here)
+// Receives one offline-first field update. Multer reads uploaded images into
+// memory so the app server never depends on temporary disk files.
 router.post(
   '/api/field-entries',
   upload.fields([{ name: 'entry', maxCount: 1 }, { name: 'photos', maxCount: 5 }]),
@@ -108,6 +110,7 @@ router.post(
         const [saved] = await db('field_entry')
           .insert({ ...row, review_status: 'pending' })
           .returning('entry_id');
+        // The entry must exist first because photo rows reference its database ID.
         await fieldPhotos.storeEntryPhotos(saved.entry_id, row.client_entry_id, photos, db);
         return res.status(201).json({ status: 'received', entryId: saved.entry_id });
       }
@@ -121,7 +124,7 @@ router.post(
         return res.status(200).json({ status: 'updated', entryId: existing.entry_id });
       }
 
-      //Already approved or rejected, so don't overwrite it. Send back the office's copy
+      // Once staff have reviewed an entry, a phone retry must not overwrite that decision.
       return res.status(409).json(existing);
     } catch (err) {
       //Two copies came in at the same time. The first one saved, so this is fine
